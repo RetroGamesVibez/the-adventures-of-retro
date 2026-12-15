@@ -114,6 +114,30 @@ const Sound = (() => {
              A5 - . G5 A5 - C6 - . B5 A5 - E5 - . . C6 - B5 - A5 - G5 - E5 - . . . . . .
              D5 - F5 - A5 - D6 - - - C6 - A5 - . . E5 - G#5 - B5 - E6 - - - D6 - B5 - G#5 -`
     },
+    l3: {
+      bpm: 132, chords: ['Am', 'F', 'C', 'G', 'Am', 'F', 'Dm', 'E'], bass: 'r r o r r o r 5 r r o r r o 5 o',
+      drums: 'k . h . s . h . k . h k s . h o', arp: true, leadType: 'p25',
+      lead: `E5 - - - A5 - - - C6 - B5 - A5 - G5 - F5 - - - A5 - C6 - F6 - - - E6 - C6 -
+             G5 - - - C6 - E6 - G6 - - - E6 - C6 - D6 - - - B5 - G5 - D6 - - - B5 - . .
+             A5 - C6 - E6 - A6 - - - G6 - E6 - . . F6 - E6 - C6 - A5 - - - C6 - F6 - . .
+             D6 - - - F6 - A6 - - - F6 - D6 - . . E6 - - - G#5 - B5 - E6 - - - - - . .`
+    },
+    l4: {
+      bpm: 112, chords: ['D', 'Bm', 'G', 'A', 'D', 'F#m', 'G', 'A'], bass: 'r . 5 . o . 5 . r . 5 . o . 5 .',
+      drums: 'k . . h s . . h k . k h s . . h', arp: true, leadType: 'triangle',
+      lead: `F#5 - - - A5 - D6 - - - C#6 - A5 - - - B5 - - - D6 - F#6 - - - E6 - D6 - - -
+             G5 - B5 - D6 - - - B5 - D6 - G6 - F#6 - E6 - - - C#6 - A5 - - - B5 - C#6 - - -
+             F#6 - - - E6 - D6 - - - A5 - F#5 - - - A5 - - - C#6 - F#6 - - - A6 - F#6 - - -
+             D6 - B5 - G5 - B5 - E6 - - - D6 - - - C#6 - - - - - A5 - B5 - C#6 - E6 - - -`
+    },
+    l5: {
+      bpm: 150, chords: ['Em', 'Em', 'C', 'B', 'Em', 'Em', 'Am', 'B'], bass: 'r r r o r r 5 r r r r o r 5 o r',
+      drums: 'k h s h k k s h k h s h k s s s', arp: false, leadType: 'p12',
+      lead: `E5 - G5 - B5 - - - A5 - G5 - F#5 - E5 - . . E5 - G5 - B5 - E6 - - - D6 - B5 -
+             C6 - - - E6 - - - G6 - - - E6 - C6 - B5 - - - D#6 - - - F#6 - - - D#6 - B5 -
+             E6 - D6 - B5 - G5 - E5 - G5 - B5 - E6 - G6 - F#6 - E6 - D6 - B5 - - - . . . .
+             A5 - C6 - E6 - A6 - G6 - E6 - C6 - A5 - B5 - D#6 - F#6 - B6 - A6 - F#6 - D#6 - B5 -`
+    },
     boss: {
       bpm: 168, chords: ['Am', 'Am', 'Bb', 'Bb', 'Am', 'Am', 'E', 'E'], bass: 'r r o r r o r 5 r r o r 5 o r 5',
       drums: 'k h s h k k s h k h s h k k s s', arp: false, leadType: 'p12',

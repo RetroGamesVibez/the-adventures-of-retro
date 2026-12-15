@@ -6,16 +6,38 @@ const THEMES = {
     earth: '#e9a15b', band: '#c25a34', bandHi: '#f6c58a', speck: '#a8462a',
     top: '#5ed23c', topHi: '#b6f56a', topLo: '#2b8f2a', lip: '#3aa82e',
     sky: ['#4fa3ff', '#bfe6ff'], haze: 'rgba(200,232,255,', hills: ['#7ccf6a', '#4fae5a'],
-    sun: [0.78, 0.12], sunCol: 'rgba(255,244,200,', fg: '#1d5a2a', grade: 'rgba(255,220,160,0.06)'
+    sun: [0.78, 0.12], sunCol: 'rgba(255,244,200,', fg: '#1d5a2a', grade: 'rgba(255,220,160,0.06)', flora: 'flowers'
   },
   canyon: {
     far: 'l2_far', mid: 'l2_mid', music: 'l2',
     earth: '#c4553a', band: '#8e2f24', bandHi: '#e88a5a', speck: '#6e2018',
     top: '#f1b867', topHi: '#ffe2a0', topLo: '#b9763a', lip: '#d4914a',
     sky: ['#ff7a7a', '#ffd29a'], haze: 'rgba(255,170,140,', hills: ['#c0603f', '#93402e'],
-    sun: [0.52, 0.26], sunCol: 'rgba(255,214,150,', fg: '#4a1a18', grade: 'rgba(255,120,80,0.07)'
+    sun: [0.52, 0.26], sunCol: 'rgba(255,214,150,', fg: '#4a1a18', grade: 'rgba(255,120,80,0.07)', flora: 'pebbles'
+  },
+  neon: {
+    far: 'l3_far', mid: 'l3_mid', music: 'l3', pattern: 'grid',
+    earth: '#2a1650', band: '#ff3dd0', bandHi: '#7af6ff', speck: '#140a2c',
+    top: '#3b2a78', topHi: '#7af6ff', topLo: '#22164a', lip: '#ff3dd0', glowEdge: true,
+    sky: ['#1a0a3a', '#5a1a7a'], haze: 'rgba(120,40,190,', hills: ['#2a1458', '#120830'],
+    sun: [0.5, 0.42], sunCol: 'rgba(255,110,220,', fg: '#07031a', grade: 'rgba(60,0,110,0.1)', flora: 'lights'
+  },
+  snow: {
+    far: 'l4_far', mid: 'l4_mid', music: 'l4', ice: true, weather: 'snow',
+    earth: '#86a6d4', band: '#5c79ac', bandHi: '#dcefff', speck: '#3e5583',
+    top: '#eef8ff', topHi: '#ffffff', topLo: '#a9c8e8', lip: '#d4eaff',
+    sky: ['#8fb4e8', '#ffd6e6'], haze: 'rgba(235,242,255,', hills: ['#d2e3f7', '#a7c2e4'],
+    sun: [0.45, 0.3], sunCol: 'rgba(255,225,235,', fg: '#22385c', grade: 'rgba(170,200,255,0.06)', flora: 'snow'
+  },
+  castle: {
+    far: 'l5_far', mid: 'l5_mid', music: 'l5', pattern: 'bricks', weather: 'embers',
+    earth: '#40364a', band: '#1e1724', bandHi: '#8a7590', speck: '#352c3e',
+    top: '#5d4d66', topHi: '#a690ad', topLo: '#2a2030', lip: '#463a50',
+    sky: ['#2a0a1a', '#6a1a1a'], haze: 'rgba(255,70,50,', hills: ['#3a1424', '#1c0810'],
+    sun: [0.32, 0.62], sunCol: 'rgba(255,90,50,', fg: '#10050a', grade: 'rgba(255,40,20,0.07)', flora: 'rubble'
   }
 };
+const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle'];
 
 function buildLevel(id) {
   const L = {
@@ -136,7 +158,7 @@ function buildLevel(id) {
     L.goal = { x: 12850, y: gy(12850), hit: false, t: 0 };
     L.width = 13400;
     L.cps.sort((a, b) => a.x - b.x);
-  } else {
+  } else if (id === 2) {
     L.name = 'Cassette Canyon'; L.zone = 'World 1-2'; L.theme = THEMES.canyon; L.time = 400;
     G([[-300, 560], [700, 560], [1100, 500], [1400, 560], [1900, 650], [2150, 650], [2420, 540, 'q']]);
     T(-60, 'cactus', 1); T(330, 'rock', 1); T(800, 'cactus', 1.2); T(1500, 'rock', 1.3); T(1800, 'cactus', 0.9);
@@ -178,9 +200,109 @@ function buildLevel(id) {
     // boss arena
     G([[11800, 600], [13600, 600]]);
     T(12100, 'rock', 1.4); T(13300, 'cactus', 1.3);
-    L.boss = { arena: [12000, 13360], trigger: 12250, x: 12950, y: -200, hp: 6, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
+    L.boss = { name: 'ARCADE BRUTE', img: 'e_boss', spd: 140, shotN: 1, arena: [12000, 13360], trigger: 12250, x: 12950, y: -200, hp: 5, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
     L.goal = null; L.goalX = 12950;
     L.width = 13400;
+  } else if (id === 3) {
+    L.name = 'Neon Arcade'; L.zone = 'World 1-3'; L.theme = THEMES.neon; L.time = 360;
+    G([[-300, 560], [900, 560], [1300, 640], [2000, 640], [2300, 540, 'q']]);
+    T(-80, 'lamp', 1); T(300, 'cab', 1, 566); T(700, 'lamp', 1, 566); T(1150, 'cab', 1.1); T(2150, 'lamp', 1);
+    row(320, 4, 60); B(520, 356, 'box', 'v'); B(584, 356, 'box', 'mix'); B(648, 356, 'brick'); B(712, 356, 'box', 'c');
+    E('hop', 820); D(1000, 1);
+    const lp = O(1650, 200); ring(lp.cx, lp.cy, 148, 12, 'v');
+    arc(2330, 2460, 130, 4, 'v', 440);
+    M(2440, 520, 160, 0, 140, 3); M(2690, 430, 160, 200, 0, 3.6); M(3080, 520, 160, 0, -150, 3.2);
+    row(2470, 2, 60, 'v', 0, 430); row(2740, 3, 50, 'c', 0, 340);
+    E('bat', 2850, 0); L.enemies[L.enemies.length - 1].ay = 300;
+    G([[3300, 600], [4300, 600]]);
+    T(3400, 'cab', 1.2); T(3800, 'lamp', 1.1); T(4200, 'cab', 1);
+    B(3520, 376, 'brick'); B(3584, 376, 'box', 'v'); B(3648, 376, 'brick'); B(3584, 184, 'box', 'c');
+    E('crt', 3700); E('hop', 3900); E('pad', 4100);
+    S(4230, 1480);
+    P(4320, 250, 150, 34, 'pink'); P(4560, 200, 150, 34, 'blue'); P(4800, 250, 150, 34, 'pink');
+    row(4340, 3, 50, 'v', 0, 200); it(4635, 120, 'g'); row(4820, 3, 50, 'v', 0, 200);
+    G([[4300, 600], [4800, 600], [5200, 520], [5600, 600], [6200, 600]]);
+    E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 360; E('crt', 5500); E('hop', 5800);
+    arc(5000, 5400, 100, 7, 'v'); T(5300, 'lamp', 1); T(5700, 'cab', 1.1); C(5950);
+    M(6300, 540, 160, 0, 150, 3); M(6560, 420, 160, 0, -110, 2.8, 1); M(6830, 500, 160, 220, 0, 3.5); M(7220, 460, 160, 0, 140, 3);
+    row(6330, 2, 60, 'v', 0, 470); row(6590, 2, 60, 'v', 0, 350); row(6880, 3, 50, 'c', 0, 420); row(7250, 2, 60, 'v', 0, 390);
+    E('bat', 6700, 0); L.enemies[L.enemies.length - 1].ay = 300; E('bat', 7100, 0); L.enemies[L.enemies.length - 1].ay = 320;
+    G([[7450, 600], [8000, 600], [8300, 680], [8900, 680], [9200, 600], [9600, 600]]);
+    T(7600, 'cab', 1); T(9300, 'lamp', 1.1);
+    D(8340, 1); const lp2 = O(8600, 200); ring(lp2.cx, lp2.cy, 148, 12, 'v');
+    E('hop', 9400);
+    G([[9600, 600], [11300, 600]]);
+    S(9760, 1380); BR(9900, 312, 4, 'brick'); it(10060, 120, 'g'); row(9920, 4, 64, 'v', 0, 250);
+    B(10300, 376, 'box', 'glasses'); BR(10364, 376, 2, 'brick');
+    E('crt', 10500); E('hop', 10650); E('crt', 10800); E('pad', 10950); E('hop', 11100);
+    row(10500, 8, 70, 'v'); T(10200, 'cab', 1.1); T(11000, 'lamp', 1);
+    P(11420, 500, 140, 34, 'blue'); it(11490, 380, 'g'); row(11440, 2, 60, 'v', 0, 450);
+    G([[11700, 620], [13400, 620]]);
+    stair(12100, 5, 620); C(11800);
+    T(12700, 'cab', 1.2); T(13100, 'lamp', 1);
+    L.goal = { x: 12850, y: 620, hit: false, t: 0 };
+    L.width = 13400;
+  } else if (id === 4) {
+    L.name = 'Frosty Floppy Peaks'; L.zone = 'World 1-4'; L.theme = THEMES.snow; L.time = 380;
+    G([[-300, 540], [800, 540], [1200, 610], [1600, 560], [2200, 650], [2600, 650], [2900, 540, 'q']]);
+    T(-60, 'pine', 1); T(380, 'snowman', 1); T(1000, 'pine', 1.2); T(1450, 'pine', 0.9); T(2400, 'pine', 1.1);
+    row(300, 4, 60); B(520, 336, 'box', 'v'); B(584, 336, 'brick'); B(648, 336, 'box', 'mix');
+    E('hop', 900); E('pad', 1400); D(2350, 1); arc(2950, 3300, 190, 6, 'v', 470);
+    G([[3350, 600], [4450, 600]]);
+    T(3500, 'pine', 1.2); T(4000, 'snowman', 0.9);
+    B(3700, 376, 'box', 'c'); B(3764, 376, 'brick'); B(3828, 376, 'box', 'v');
+    E('pad', 3900); E('crt', 4150); C(3600);
+    G([[4450, 400], [5350, 400]]); S(4390, 1260);
+    row(4550, 7, 60, 'v'); E('hop', 4900); E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 220;
+    it(5250, 100, 'g'); B(5186, 208, 'stone'); B(5250, 208, 'stone');
+    G([[5350, 600], [5550, 640], [6300, 640], [6500, 600]]);
+    D(5600, 1); const lp = O(5920, 200); ring(lp.cx, lp.cy, 148, 12, 'v'); T(6400, 'pine', 1.1);
+    M(6600, 540, 170, 0, 130, 3.2); M(6880, 450, 170, 230, 0, 4); M(7320, 520, 170, 0, -140, 3.3, 1);
+    row(6640, 2, 60, 'v', 0, 470); row(6930, 3, 55, 'c', 0, 370); row(7360, 2, 60, 'v', 0, 430);
+    E('bat', 7000, 0); L.enemies[L.enemies.length - 1].ay = 300;
+    G([[7600, 600], [8200, 600], [8600, 520], [9000, 600], [9800, 600], [10100, 740], [10400, 600], [11000, 600]]);
+    T(7800, 'pine', 1.2); T(8800, 'snowman', 1); T(9500, 'pine', 1);
+    E('pad', 8300); E('pad', 8450); E('hop', 9200); E('crt', 9600); C(9400);
+    row(9950, 5, 50, 'v', 40); arc(8400, 8800, 110, 7, 'v');
+    B(10600, 376, 'box', 'glasses'); BR(10664, 376, 2, 'brick'); E('crt', 10800);
+    P(11080, 520, 150, 34, 'blue'); P(11300, 450, 150, 34, 'pink'); it(11375, 330, 'g');
+    G([[11500, 600], [12900, 600]]);
+    stair(11700, 6, 600); T(12500, 'pine', 1.2); T(12800, 'snowman', 1);
+    L.goal = { x: 12400, y: 600, hit: false, t: 0 };
+    L.width = 12900;
+  } else {
+    L.name = 'Cartridge Castle'; L.zone = 'World 1-5'; L.theme = THEMES.castle; L.time = 450;
+    L.lava = 760; L.deathY = 900; L.camBottom = 840;
+    G([[-300, 560], [900, 560]]);
+    T(-60, 'torch', 1); T(300, 'pillar', 1); T(650, 'torch', 1); T(850, 'pillar', 0.9);
+    row(250, 4, 60); B(450, 336, 'box', 'mix'); B(514, 336, 'brick'); B(578, 336, 'box', 'v'); E('crt', 750);
+    P(990, 520, 120, 34, 'pink'); it(1050, 470, 'v');
+    G([[1150, 600], [2000, 600]]);
+    stair(1350, 3, 600); E('hop', 1650); E('crt', 1850); T(1600, 'torch', 1); B(1700, 312, 'box', 'c');
+    M(2080, 540, 150, 0, 120, 3); M(2340, 480, 150, 180, 0, 3.2);
+    row(2110, 2, 55, 'v', 0, 480); row(2390, 3, 50, 'v', 0, 420);
+    E('bat', 2300, 0); L.enemies[L.enemies.length - 1].ay = 330;
+    G([[2700, 560], [3000, 560], [3400, 640], [4100, 640], [4400, 560]]);
+    T(2800, 'pillar', 1); D(3450, 1); const lp = O(3750, 200); ring(lp.cx, lp.cy, 148, 12, 'v'); T(4300, 'torch', 1);
+    P(4520, 520, 140, 34, 'pink'); E('bat', 4600, 0); L.enemies[L.enemies.length - 1].ay = 360; it(4590, 420, 'g');
+    G([[4800, 600], [5800, 600]]);
+    BR(5000, 432, 9, 'brick'); B(5256, 432, 'box', 'v'); E('pad', 5150); E('pad', 5450); E('hop', 5700);
+    row(5040, 8, 64, 'v', 50); T(4900, 'torch', 1); T(5600, 'pillar', 1); C(5750);
+    M(5880, 520, 150, 0, 140, 3); M(6130, 440, 150, 0, -140, 3, 1.5); M(6380, 520, 150, 220, 0, 3.5); M(6760, 460, 150, 0, 120, 3);
+    row(5910, 2, 55, 'v', 0, 460); row(6160, 2, 55, 'v', 0, 330); row(6430, 3, 50, 'c', 0, 450); row(6790, 2, 55, 'v', 0, 400);
+    E('bat', 6250, 0); L.enemies[L.enemies.length - 1].ay = 300; E('bat', 6650, 0); L.enemies[L.enemies.length - 1].ay = 330;
+    G([[6950, 600], [7600, 600], [8000, 500], [8400, 600], [9000, 600]]);
+    T(7100, 'torch', 1); T(7800, 'pillar', 1.1); T(8700, 'torch', 1);
+    E('hop', 7300); E('crt', 7500); E('bat', 8000, 0); L.enemies[L.enemies.length - 1].ay = 330; E('crt', 8600); E('hop', 8800);
+    B(7400, 376, 'box', 'glasses'); arc(7700, 8300, 110, 9, 'v');
+    P(9100, 500, 130, 34, 'blue'); row(9120, 2, 50, 'v', 0, 450);
+    G([[9300, 600], [10050, 600]]);
+    T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); C(9800); S(9450, 1350); it(9450, 140, 't');
+    G([[10050, 600], [11600, 600]]);
+    T(10100, 'pillar', 1.2); T(11500, 'pillar', 1.2); T(10500, 'torch', 1); T(11100, 'torch', 1);
+    L.boss = { name: 'GLITCH KING', img: 'e_king', spd: 190, shotN: 2, double: true, jumpV: 1250, arena: [10150, 11500], trigger: 10380, x: 11150, y: -200, hp: 9, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
+    L.goal = null; L.goalX = 11150;
+    L.width = 11600;
   }
   L.gy = gy;
   // auto-decorate terrain tops (grass blades / flowers / pebbles)

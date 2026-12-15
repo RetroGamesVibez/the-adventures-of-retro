@@ -24,7 +24,7 @@ Then open http://localhost:8000.
 ## Layout
 - `index.html` — page shell, loader, touch controls
 - `js/game.js` — engine, physics, rendering, HUD, menus and game flow
-- `js/levels.js` — level builder + World 1-1 (Groove Hills) and World 1-2 (Cassette Canyon, boss)
+- `js/levels.js` — level builder + 5 stages: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King final boss)
 - `js/audio.js` — procedural chiptune music and sound effects (WebAudio)
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 
