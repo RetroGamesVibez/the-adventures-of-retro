@@ -161,7 +161,7 @@ addEventListener('keydown', e => {
 });
 addEventListener('keyup', e => { K[e.code] = false; });
 addEventListener('blur', () => { for (const k in K) K[k] = false; if (state === 'play') setState('pause'); });
-cv.addEventListener('pointerdown', () => { Sound.init(); TOUCH.tap = 1; });
+cv.addEventListener('pointerdown', e => { Sound.init(); TOUCH.tap = 1; TOUCH.dx = e.clientX; TOUCH.dy = e.clientY; });
 const isTouch = ('ontouchstart' in window) || navigator.maxTouchPoints > 0;
 if (isTouch) {
   document.getElementById('touch').classList.add('on');
@@ -186,10 +186,11 @@ function pollInput() {
     u: Kx.ArrowUp || Kx.KeyW || gu, d: Kx.ArrowDown || Kx.KeyS || TOUCH.d || gd,
     j: Kx.Space || Kx.KeyZ || Kx.KeyK || Kx.ArrowUp || Kx.KeyW || TOUCH.j || gj,
     f: Kx.KeyX || Kx.KeyJ || Kx.ShiftLeft || Kx.ShiftRight || TOUCH.f || gf,
-    p: Kx.Enter || Kx.Escape || Kx.KeyP || TOUCH.p || gp
+    p: Kx.Enter || Kx.Escape || Kx.KeyP || TOUCH.p || gp,
+    c: Kx.Space || Kx.KeyZ || Kx.KeyK || Kx.Enter || Kx.NumpadEnter || gj || gp // menu confirm: never Up/W
   };
-  for (const k of ['l', 'r', 'u', 'd', 'j', 'f', 'p']) { n[k] = n[k] ? 1 : 0; inp[k + 'p'] = n[k] && !inp[k] ? 1 : 0; inp[k] = n[k]; }
-  inp.any = inp.jp || inp.pp || TOUCH.tap; TOUCH.tap = 0;
+  for (const k of ['l', 'r', 'u', 'd', 'j', 'f', 'p', 'c']) { n[k] = n[k] ? 1 : 0; inp[k + 'p'] = n[k] && !inp[k] ? 1 : 0; inp[k] = n[k]; }
+  inp.any = inp.cp || inp.pp || TOUCH.tap; TOUCH.tap = 0;
   for (const k in KD) delete KD[k];
 }
 
@@ -197,7 +198,7 @@ function pollInput() {
 let state = 'load', stT = 0, T = 0, L = null, P = null, LV = null;
 const cam = { x: 0, y: 0, shake: 0 };
 let parts = [], pops = [], drops = [], shots = [], powers = [], popItems = [], trail = [];
-let game = null, menuSel = 0, menuMode = 'press', clearInfo = null, transition = 0, nextAction = null, combo = 0, hitStop = 0;
+let stageCol = 0, game = null, menuSel = 0, menuMode = 'press', clearInfo = null, transition = 0, nextAction = null, combo = 0, hitStop = 0;
 let save = { best: 0, unlocked: 1 };
 try { save = Object.assign(save, JSON.parse(localStorage.getItem('retro_save') || '{}')); } catch (e) {}
 const persist = () => { try { localStorage.setItem('retro_save', JSON.stringify(save)); } catch (e) {} };
@@ -1400,11 +1401,14 @@ function drawTitle() {
   const br = Math.sin(T * 2.2) * 0.012;
   ctx.drawImage(hero, hx - hw / 2 * (1 - br), hy - hh * (1 + br), hw * (1 - br), hh * (1 + br));
   const lw = Math.min(W * 0.6, 820);
-  drawLogo(W * 0.36, menuMode === 'stages' ? H * 0.27 : H * 0.37, menuMode === 'stages' ? lw * 0.72 : lw);
+  if (menuMode === 'stages') { ctx.fillStyle = 'rgba(14,4,30,.6)'; ctx.fillRect(0, 0, W, H); }
+  if (menuMode === 'stages') drawLogo(W * 0.5, H * 0.14, lw * 0.5); else drawLogo(W * 0.36, H * 0.37, lw);
   if (menuMode === 'press') {
     ctx.globalAlpha = 0.55 + 0.45 * Math.sin(T * 4);
     txt(isTouch ? 'TAP TO START' : 'PRESS ENTER', W * 0.36, H * 0.8, 40, { align: 'center', fill: '#fff', lw: 9 });
     ctx.globalAlpha = 1;
+  } else if (menuMode === 'stages') {
+    drawStageGrid();
   } else {
     const opts = menuOpts(), y0 = menuY0(opts.length), top = menuTop(opts.length);
     opts.forEach((o, i) => {
@@ -1428,9 +1432,33 @@ function menuOpts() {
     .concat([{ label: 'Back', go: () => { menuMode = 'menu'; menuSel = 1; } }]);
   return [
     { label: 'Start adventure', go: () => { newGame(1); setState('story'); } },
-    { label: 'Stage select', dis: save.unlocked < 2, go: () => { menuMode = 'stages'; menuSel = 0; } },
+    { label: 'Stage select', dis: save.unlocked < 2, go: () => { menuMode = 'stages'; menuSel = Math.min(LEVELS.length, save.unlocked) - 1; stageCol = Math.floor(menuSel / 5); } },
     { label: 'How to play', go: () => setState('help') }
   ];
+}
+// stage select grid: one column per world, 5 stages each, Back underneath
+function stageCell(i) {
+  const cw = Math.min(W * 0.31, 330), x0 = W / 2 - cw * 1.5, y0 = H * 0.36, rh = Math.min(64, H * 0.085);
+  if (i >= LEVELS.length) return { x: W / 2 - 110, y: y0 + rh * 5 + 34, w: 220, h: 46 };
+  return { x: x0 + Math.floor(i / 5) * cw + 8, y: y0 + (i % 5) * rh, w: cw - 16, h: rh - 10 };
+}
+function drawStageGrid() {
+  const opts = menuOpts(), cw = Math.min(W * 0.31, 330);
+  txt('Stage select', W / 2, H * 0.29, 34, { align: 'center', fill: '#ffd447', lw: 8 });
+  for (let w = 0; w < 3; w++) txt('World ' + (w + 1), W / 2 - cw * 1.5 + w * cw + cw / 2, H * 0.345, 22, { align: 'center', fill: '#9ff3ff', lw: 5 });
+  opts.forEach((o, i) => {
+    const c = stageCell(i), sel = i === menuSel, back = i >= LEVELS.length;
+    ctx.fillStyle = sel ? 'rgba(255,61,110,.9)' : o.dis ? 'rgba(20,10,40,.55)' : 'rgba(40,20,80,.75)';
+    rr(ctx, c.x, c.y, c.w, c.h, 14); ctx.fill();
+    if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
+    const fs = Math.min(22, c.h * 0.42);
+    if (back) txt('Back', c.x + c.w / 2, c.y + c.h * 0.68, 24, { align: 'center', lw: 6 });
+    else {
+      txt(levelZone(i + 1).slice(6), c.x + 14, c.y + c.h * 0.66, fs, { fill: o.dis ? 'rgba(255,255,255,.35)' : '#ffd447', lw: 5 });
+      txt(o.dis ? 'Locked' : LEVELS[i], c.x + 14 + fs * 2.4, c.y + c.h * 0.66, fs, { fill: o.dis ? 'rgba(255,255,255,.35)' : '#fff', lw: 5 });
+    }
+  });
+  txt(isTouch ? 'Tap a stage to play' : 'Arrows to choose  ·  Enter or Space to play', W / 2, H - 46, 18, { align: 'center', fill: 'rgba(255,255,255,.7)', lw: 4 });
 }
 const MENU_ROWS = 7, menuGap = n => n > 3 ? 40 : 50, menuY0 = n => n > 3 ? H * 0.5 : H * 0.7;
 const menuTop = n => n <= MENU_ROWS ? 0 : Math.max(0, Math.min(n - MENU_ROWS, menuSel - 3));
@@ -1530,9 +1558,17 @@ function update(dt) {
     if (menuMode === 'press') { if (inp.any) { menuMode = 'menu'; menuSel = 0; Sound.init(); Sound.play('title'); Sound.fx('confirm'); } }
     else {
       const o = menuOpts();
-      if (inp.dp || inp.rp) { do { menuSel = (menuSel + 1) % o.length; } while (o[menuSel].dis); Sound.fx('select'); }
-      if (inp.up || inp.lp) { do { menuSel = (menuSel - 1 + o.length) % o.length; } while (o[menuSel].dis); Sound.fx('select'); }
-      if ((inp.jp || inp.pp || TOUCH.tapSel) && !o[menuSel].dis && transition === 0) { Sound.fx('confirm'); o[menuSel].go(); }
+      if (menuMode === 'stages') {
+        const n = LEVELS.length, back = menuSel >= n, col = back ? stageCol : Math.floor(menuSel / 5), row = back ? 5 : menuSel % 5;
+        let nc = col, nr = row;
+        if (inp.dp) nr = Math.min(5, row + 1); if (inp.up) nr = Math.max(0, row - 1);
+        if (inp.rp && !back) nc = Math.min(2, col + 1); if (inp.lp && !back) nc = Math.max(0, col - 1);
+        if (nc !== col || nr !== row) { stageCol = nc; menuSel = nr === 5 ? n : nc * 5 + nr; Sound.fx('select'); }
+      } else {
+        if (inp.dp || inp.rp) { do { menuSel = (menuSel + 1) % o.length; } while (o[menuSel].dis); Sound.fx('select'); }
+        if (inp.up || inp.lp) { do { menuSel = (menuSel - 1 + o.length) % o.length; } while (o[menuSel].dis); Sound.fx('select'); }
+      }
+      if ((inp.cp || TOUCH.tapSel) && !o[menuSel].dis && transition === 0) { Sound.fx('confirm'); o[menuSel].go(); }
     }
     if (!Sound.current && menuMode === 'menu') Sound.play('title');
   } else if (state === 'help') { if (inp.any) setState('title'); }
@@ -1603,9 +1639,12 @@ function frame(now) {
 }
 cv.addEventListener('pointerup', e => {
   if (state !== 'title' || menuMode === 'press') return;
+  if (Math.hypot(e.clientX - (TOUCH.dx ?? e.clientX), e.clientY - (TOUCH.dy ?? e.clientY)) > 14) return; // a drag/scroll, not a tap
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
-  if (menuMode === 'stages') { const op0 = menuOpts(), t0 = menuTop(op0.length), y0 = menuY0(op0.length), g0 = menuGap(op0.length);
-    if (Math.abs(x - W * 0.36) < 210 && ((y < y0 - 34 && y > y0 - 80) || (y > y0 + (MENU_ROWS - 1) * g0 + 8 && y < y0 + (MENU_ROWS - 1) * g0 + 60))) { const dir = y < y0 - 34 ? -1 : 1; menuSel = clamp(menuSel + dir * 4, 0, op0.length - 1); while (op0[menuSel].dis && menuSel < op0.length - 1) menuSel++; Sound.fx('select'); return; } }
+  if (menuMode === 'stages') {
+    menuOpts().forEach((o, i) => { const c = stageCell(i); if (x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h) { menuSel = i; if (i < LEVELS.length) stageCol = Math.floor(i / 5); if (!o.dis) { Sound.fx('confirm'); o.go(); } else Sound.fx('bump'); } });
+    return;
+  }
   const op = menuOpts(), tp = menuTop(op.length); op.forEach((o, i) => { if (i < tp || i >= tp + MENU_ROWS) return; const yy = menuY0(op.length) + (i - tp) * menuGap(op.length); if (Math.abs(x - W * 0.36) < 210 && y > yy - 34 && y < yy + 8 && !o.dis) { menuSel = i; Sound.fx('confirm'); o.go(); } });
 });
 
