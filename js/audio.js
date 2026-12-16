@@ -205,13 +205,52 @@ const Sound = (() => {
       nextStep += sp; stepIdx++;
     }
   }
-  function play(name) {
-    init(); if (!ac) return;
-    if (song === SONGS[name]) return;
-    stop(); song = SONGS[name]; stepIdx = 0; nextStep = ac.currentTime + 0.06;
+  function playSynth(name) {
+    if (!SONGS[name] || song === SONGS[name]) return;
+    stopSynth(); song = SONGS[name]; stepIdx = 0; nextStep = ac.currentTime + 0.06;
     timer = setInterval(schedule, 30); schedule();
   }
-  function stop() { song = null; if (timer) clearInterval(timer); timer = null; }
+  function stopSynth() { song = null; if (timer) clearInterval(timer); timer = null; }
+
+  // ---------- streamed soundtrack ----------
+  // Each file is a seamless loop of TRACKS[name] seconds (plus a short tail pad so the decoder never runs dry).
+  const TRACKS = {"title": 46.0, "map1": 53.32, "map2": 50.99, "map3": 50.88, "boss": 45.6, "lv1": 64.29, "lv2": 45.23, "lv3": 51.41, "lv4": 47.22, "lv5": 57.47, "lv6": 45.42, "lv7": 52.09, "lv8": 48.09, "lv9": 53.99, "lv10": 46.47, "lv11": 51.7, "lv12": 48.43, "lv13": 45.01, "lv14": 49.96, "lv15": 50.74};
+  const raw = {}, bufs = {};
+  let trk = null, want = null, trackBus = null;
+  function fetchTrack(n) {
+    if (!raw[n]) raw[n] = fetch('assets/music/' + n + '.mp3').then(r => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); });
+    return raw[n];
+  }
+  function getBuf(n) {
+    if (!bufs[n]) bufs[n] = fetchTrack(n).then(ab => new Promise((res, rej) => ac.decodeAudioData(ab.slice(0), res, rej)));
+    bufs[n].catch(() => { delete bufs[n]; delete raw[n]; });
+    return bufs[n];
+  }
+  function preload(names) { for (const n of [].concat(names)) if (TRACKS[n]) fetchTrack(n).catch(() => {}); }
+  function startTrack(name, buf) {
+    if (!trackBus) { trackBus = ac.createGain(); trackBus.gain.value = 0.62; trackBus.connect(master); }
+    const t = ac.currentTime, g = ac.createGain(), s = ac.createBufferSource();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + 0.6); g.connect(trackBus);
+    s.buffer = buf; s.loop = true; s.loopStart = 0; s.loopEnd = Math.min(TRACKS[name], buf.duration);
+    s.connect(g); s.start(t); trk = { name, s, g };
+  }
+  function fadeTrack() {
+    if (!trk) return; const { s, g } = trk, t = ac.currentTime;
+    g.gain.cancelScheduledValues(t); g.gain.setValueAtTime(g.gain.value, t); g.gain.linearRampToValueAtTime(0, t + 0.3);
+    try { s.stop(t + 0.35); } catch (e) {}
+    trk = null;
+  }
+  // play(name[, fallback]): a streamed track when one exists, otherwise (or if it fails to load) the synth song
+  function play(name, fallback) {
+    init(); if (!ac) return;
+    if (TRACKS[name]) {
+      if (want === name) return;
+      stop(); want = name;
+      getBuf(name).then(buf => { if (want === name && !trk) startTrack(name, buf); })
+        .catch(() => { if (want === name) { want = null; playSynth(fallback || name); } });
+    } else { if (song === SONGS[name] && !want) return; stop(); playSynth(name); }
+  }
+  function stop() { want = null; fadeTrack(); stopSynth(); }
 
   // ---------- sound effects ----------
   const FX = {
@@ -257,5 +296,5 @@ const Sound = (() => {
     muted = !muted; try { localStorage.setItem('retro_mute', muted ? '1' : '0'); } catch (e) {}
     if (master) master.gain.value = muted ? 0 : 0.7; return muted;
   }
-  return { init, play, stop, fx, toggleMute, get muted() { return muted; }, get current() { return song; } };
+  return { init, play, stop, fx, toggleMute, preload, get muted() { return muted; }, get current() { return song || want; } };
 })();

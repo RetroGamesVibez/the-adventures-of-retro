@@ -252,7 +252,7 @@ function startLevel(n, fromCP) {
   };
   game.time = L.time;
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
-  Sound.play(L.theme.music);
+  Sound.play('lv' + L.id, L.theme.music); if (L.boss) Sound.preload('boss');
   setState('card');
 }
 
@@ -296,6 +296,10 @@ function bodyMove(o, dt, hw, h, bounce) {
 
 // ---------------- particles ----------------
 function part(o) { parts.push(Object.assign({ x: 0, y: 0, vx: 0, vy: 0, g: 0, life: 0.6, t: 0, s: 6, col: '#fff', k: 'dust', rot: 0, vr: 0 }, o)); }
+function starShape(x, y, r, col) {
+  ctx.beginPath(); for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr_ = i % 2 ? r * 0.45 : r; ctx.lineTo(x + Math.cos(a) * rr_, y + Math.sin(a) * rr_); }
+  ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.strokeStyle = 'rgba(90,40,0,.8)'; ctx.lineWidth = 2; ctx.stroke();
+}
 function sparkle(x, y, n = 8, col = '#fff6b0', sp = 260) { for (let i = 0; i < n; i++) { const a = rnd(0, TAU), v = rnd(sp * 0.4, sp); part({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: rnd(0.3, 0.6), s: rnd(3, 7), col, k: 'spark' }); } }
 function dust(x, y, n = 4, dir = 0) { for (let i = 0; i < n; i++) part({ x: x + rnd(-10, 10), y: y - rnd(0, 8), vx: rnd(-60, 60) - dir * rnd(40, 140), vy: rnd(-90, -20), life: rnd(0.35, 0.6), s: rnd(8, 16), col: 'rgba(255,250,240,', k: 'dust' }); }
 function popup(x, y, txt, col = '#fff') { pops.push({ x, y, txt, col, t: 0 }); }
@@ -339,14 +343,20 @@ function hurt(src) {
 }
 function die() {
   if (P.dead) return;
-  P.dead = true; P.vy = -950; P.vx = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
+  P.dead = true; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
+  sparkle(P.x, P.y - 70, 14, '#ffffff', 340);
   Sound.stop(); Sound.fx('die'); cam.shake = 6; setState('dying');
 }
 function giveGroove() { P.groove = true; Sound.fx('power'); sparkle(P.x, P.y - 50, 20, '#ff7ab0', 360); popup(P.x, P.y - 130, 'GROOVE!', '#ff7ab0'); addScore(1000); }
 function giveStar() { P.star = 11; Sound.fx('power'); sparkle(P.x, P.y - 50, 24, '#a0f0ff', 380); popup(P.x, P.y - 130, '3D MODE!', '#9ff3ff'); addScore(1000); }
 
 function updatePlayer(dt) {
-  if (P.dead) { P.vy += G * dt; P.y += P.vy * dt; P.spin += dt * 8; return; }
+  if (P.dead) {
+    // death: a short freeze in the hurt pose, then a hop up and a fall off the bottom of the screen
+    P.deadT += dt; if (P.deadT < 0.55) return;
+    if (!P.deadPop) { P.deadPop = true; P.vy = -1000; }
+    P.vy += G * 0.75 * dt; P.y += P.vy * dt; return;
+  }
   P.inv = Math.max(0, P.inv - dt); P.star = Math.max(0, P.star - dt); P.hurtT = Math.max(0, P.hurtT - dt);
   P.jumpBuf = Math.max(0, P.jumpBuf - dt); P.fireBuf = Math.max(0, P.fireBuf - dt); P.coyote = Math.max(0, P.coyote - dt);
   P.sq = lerp(P.sq, 1, Math.min(1, dt * 12)); P.skid = Math.max(0, P.skid - dt);
@@ -638,7 +648,7 @@ function updateBoss(dt) {
     if (B.t > 2.6) {
       B.alive = false; B.state = 'dead'; sparkle(B.x, B.y - 150, 60, '#fff3b0', 700); addScore(20000, B.x, B.y - 200);
       L.goal = { x: L.goalX, y: ground, hit: false, t: 0, drop: -700 };
-      Sound.play(L.theme.music);
+      Sound.play('lv' + L.id, L.theme.music);
     }
     return;
   }
@@ -1208,7 +1218,17 @@ function drawPlayer() {
     if (P.star > 0) { for (let i = 0; i < 5; i++) { const a = T * 6 + i * 1.256; ctx.globalAlpha = 0.9; ctx.fillStyle = `hsl(${(T * 300 + i * 72) % 360},100%,70%)`; ctx.beginPath(); ctx.arc(P.x + Math.cos(a) * 46, P.y - 46 + Math.sin(a) * 56, 5, 0, TAU); ctx.fill(); } }
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
-  if (P.dead) { drawRetroSprite('r_hurt', P.x, P.y, P.spin * 0.6, P.dir, 0); return; }
+  if (P.dead) {
+    const dt0 = P.deadT || 0, frozen = dt0 < 0.55;
+    const shx = frozen ? Math.sin(T * 70) * 5 * (1 - dt0 / 0.55) : 0, tilt = frozen ? 0 : Math.sin((dt0 - 0.55) * 7) * 0.16;
+    drawRetroSprite('r_hurt', P.x + shx, P.y, tilt, P.dir, 0);
+    // dizzy stars circling his head
+    for (let i = 0; i < 3; i++) {
+      const a = T * 5 + i * TAU / 3, x = P.x + shx + Math.cos(a) * 42, y = P.y - 168 + Math.sin(a) * 12, front = Math.sin(a) > 0;
+      ctx.globalAlpha = front ? 1 : 0.6; starShape(x, y, front ? 15 : 11, "#ffe14a"); ctx.globalAlpha = 1;
+    }
+    return;
+  }
   const ri = RUN.indexOf(key), py = P.y + (ri >= 0 ? RUN_BOB[ri] : 0);
   const breathe = key.startsWith('r_idle') ? 1 + Math.sin(T * 3.2) * 0.012 : 1;
   drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq * breathe);
@@ -1599,6 +1619,7 @@ function openMap(levelId, fresh) {
   MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
   if (fresh) { MAPV.reveal = { k: i, t: 0 }; MAPV.after = i + 1; }   // unlock animation, then walk on
   L = null; setState('map'); Sound.play(MAPS[w - 1].song);
+  Sound.preload([mapLevel(w, Math.max(0, i)), mapLevel(w, Math.min(4, i + 1))].map(id => 'lv' + id).concat(w < 3 ? [MAPS[w].song] : []));
 }
 function mapStartWalk(to) {
   const from = MAPV.stop, k = Math.min(from, to);
@@ -1843,7 +1864,7 @@ function update(dt) {
   } else if (state === 'dying') {
     const h = 1 / 120; acc += dt; while (acc >= h) { updatePlayer(h); acc -= h; }
     updateParticles(dt);
-    if (stT > 2.6 && transition === 0) {
+    if (stT > 2.35 && transition === 0) {
       game.lives--;
       if (game.lives < 0) { setState('gameover'); Sound.play('over'); }
       else fade(() => { const keep = game.vinyl; game.vinyl = 0; void keep; startLevel(game.level, true); });
@@ -1871,6 +1892,15 @@ function render() {
   else if (state === 'ending') drawEnding();
   else if (L) {
     renderWorld();
+    if (state === 'dying' && P.dead) {
+      if (stT < 0.12) { ctx.fillStyle = `rgba(255,255,255,${0.55 * (1 - stT / 0.12)})`; ctx.fillRect(0, 0, W, H); }
+      // iris closes on the spot where Retro fell
+      const k = clamp((stT - 1.15) / 1.0, 0, 1);
+      if (k > 0) {
+        const cx = clamp(P.deadAt.x - cam.x, 60, W - 60), cy = clamp(P.deadAt.y - cam.y, 60, H - 60), R = Math.hypot(W, H) * (1 - k * k * (3 - 2 * k)) * 1.05;
+        ctx.fillStyle = '#12061f'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(cx, cy, Math.max(0, R), 0, TAU, true); ctx.fill('evenodd');
+      }
+    }
     if (state !== 'clear' && state !== 'gameover') drawHUD();
     if (state === 'card') drawCard();
     if (state === 'pause') drawPause();
@@ -1918,6 +1948,7 @@ loadAll(async () => {
   prepSprites(); blockArt(); buildLogo();
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 500);
   setState('title'); menuMode = 'press';
+  Sound.preload(['title', 'map1', 'lv1']);
   // debug hooks for automated testing
   window.__retro = { openMap, drawDecor, setCtx: c => { const o = ctx; ctx = c; return o; }, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
   requestAnimationFrame(frame);
