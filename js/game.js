@@ -481,7 +481,8 @@ function collect(it) {
   if (it.t === 'v') { addVinyl(1); Sound.fx('vinyl'); addScore(10); sparkle(it.x, it.y, 5, '#fff3b0', 160); }
   else if (it.t === 'c') { addVinyl(5); Sound.fx('tape'); addScore(100); sparkle(it.x, it.y, 8, '#8ff6ff', 220); popup(it.x, it.y - 30, '+5', '#8ff6ff'); }
   else if (it.t === 't') { addVinyl(10); Sound.fx('cart'); addScore(250); sparkle(it.x, it.y, 10, '#ffd0ff', 240); popup(it.x, it.y - 30, '+10', '#ffb0ff'); }
-  else if (it.t === 'g') { game.golds[L.id + ':' + Math.round(it.bx)] = 1; Sound.fx('gold'); addScore(5000, it.x, it.y - 40); sparkle(it.x, it.y, 26, '#ffe066', 420); cam.shake = 4; hitStop = 0.05; }
+  else if (it.t === 'g') { game.golds[L.id + ':' + Math.round(it.bx)] = 1;
+    if (Object.keys(game.golds).filter(k => k.startsWith(L.id + ':')).length === 3 && !game['all' + L.id]) { game['all' + L.id] = 1; game.lives++; Sound.fx('oneup'); popup(it.x, it.y - 100, 'ALL 3 CARTS! 1UP', '#7dff8a'); } Sound.fx('gold'); addScore(5000, it.x, it.y - 40); sparkle(it.x, it.y, 26, '#ffe066', 420); cam.shake = 4; hitStop = 0.05; }
 }
 
 // ---------------- enemies ----------------
@@ -633,7 +634,8 @@ function step(dt) {
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
-  const cx = P.x, cy = P.y - ph() / 2;
+  let cx = P.x, cy = P.y - ph() / 2;
+  if (P.loop) { const lp = P.loop, k = ph() / 2 / lp.r; cx = P.x + (lp.cx - P.x) * k; cy = P.y + (lp.cy - P.y) * k; } // body centre follows the loop
   // items
   for (const it of L.items) {
     if (it.got) continue;
@@ -1484,7 +1486,7 @@ function drawHelp() {
     ['Move', 'Arrows / A D   ·   Gamepad stick'], ['Jump', 'Space / Z   ·   jump again in the air: Groove Spin (beats bats!)'],
     ['Roll', 'Hold Down while running — smash bricks and enemies'], ['Spin dash', 'Hold Down while still, tap Jump to rev, release Down'],
     ['Throw vinyl', 'X / Shift (with the Mixtape power-up)'], ['Pause', 'Enter / Esc   ·   M toggles sound'],
-    ['Collect', 'Vinyl = 1, Cassette = 5, Cartridge = 10 Nostalgia. 100 = extra life'],
+    ['Collect', 'Vinyl 1, Cassette 5, Cartridge 10 Nostalgia. 100 = 1UP. All 3 golden carts = 1UP'],
     ['Survive', 'Get hit with Nostalgia and it scatters — grab it back! Hit with none and you lose a life']
   ];
   rows.forEach((r, i) => { const y = 170 + i * 56; txt(r[0], W / 2 - 360, y, 26, { fill: '#9ff3ff', lw: 5 }); ctx.font = `20px Fredoka, sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(r[1], W / 2 - 180, y); });
