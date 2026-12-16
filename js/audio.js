@@ -177,6 +177,11 @@ const Sound = (() => {
     const s = SONGS[k]; s.L = parseLine(s.lead); s.D = s.drums.split(/\s+/); s.B = s.bass.split(/\s+/);
     s.steps = Math.max(s.L.len, s.chords.length * 16);
   }
+  // world-map songs: calmer, slower takes on each world's own tune
+  for (const [k, base] of [['map1', 'l1'], ['map2', 'l6'], ['map3', 'l7']]) {
+    const b = SONGS[base];
+    SONGS[k] = Object.assign({}, b, { bpm: Math.round(b.bpm * 0.78), leadType: 'triangle', D: 'k . . . . . h . . . k . . . h .'.split(' '), B: 'r . . . . . 5 . r . . . o . . .'.split(' ') });
+  }
 
   function schedule() {
     if (!song || !ac) return;

@@ -21,8 +21,8 @@ addEventListener('resize', resize);
 
 // ---------------- assets ----------------
 const IMG = {};
-const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
-  'r_runA', 'r_runB', 'r_runC', 'r_runD',
+const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
+  'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb',
   'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
@@ -42,7 +42,7 @@ function prepSprites() {
   SPR.head = hc;
   SPR.back = { v: darkOf(IMG.i_vinyl, 'rgba(0,0,0,0.25)'), c: darkOf(IMG.i_cassette, 'rgba(0,0,0,0.25)'), t: darkOf(IMG.i_cart, 'rgba(0,0,0,0.25)'), g: IMG.i_gold };
   SPR.anc = {};
-  for (const k of ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt']) {
+  for (const k of ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt', 'r_thumb']) {
     try {
       const im = IMG[k], c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data, y0 = k === 'r_ball' ? 0 : Math.floor(c.height * 0.15), y1 = k === 'r_ball' ? c.height : Math.floor(c.height * 0.6);
@@ -179,7 +179,7 @@ addEventListener('keydown', e => {
   if (state === 'controls' && (e.code === 'Backspace' || e.code === 'Delete') && ctrlSel < ACTS.length) {
     const a = ACTS[ctrlSel]; if (binds[a].length > 1 && binds[a][ctrlSlot]) { binds[a].splice(ctrlSlot, 1); saveBinds(); Sound.fx('select'); } e.preventDefault(); return;
   }
-  if (state === 'controls' && e.code === 'Escape') { KD.ctrlBack = true; e.preventDefault(); return; }
+  if ((state === 'controls' || state === 'map') && e.code === 'Escape') { KD.ctrlBack = true; e.preventDefault(); return; }
   if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code) || ACTS.some(a => binds[a].includes(e.code))) e.preventDefault();
   K[e.code] = true; if (!e.repeat) KD[e.code] = true; Sound.init();
   if (e.code === 'KeyM') Sound.toggleMute();
@@ -248,7 +248,7 @@ function startLevel(n, fromCP) {
   P = {
     x: sx, y: L.gy(sx), vx: 0, vy: 0, gs: 0, theta: 0, dth: 0, ground: true, dir: 1, rolling: false, ball: false, crouch: false,
     charge: 0, jumping: false, airSpun: false, jumpBuf: 0, fireBuf: 0, coyote: 0, inv: 0, hurtT: 0, groove: false, star: 0,
-    turbo: 0, anim: 0, spin: 0, loop: null, phi: 0, trav: 0, onM: null, dead: false, sq: 1, ctl: 0, auto: false, skid: 0, trailT: 0
+    turbo: 0, anim: 0, spin: 0, loop: null, phi: 0, trav: 0, onM: null, dead: false, sq: 1, ctl: 0, auto: false, pose: 0, skid: 0, trailT: 0
   };
   game.time = L.time;
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
@@ -351,7 +351,18 @@ function updatePlayer(dt) {
   P.jumpBuf = Math.max(0, P.jumpBuf - dt); P.fireBuf = Math.max(0, P.fireBuf - dt); P.coyote = Math.max(0, P.coyote - dt);
   P.sq = lerp(P.sq, 1, Math.min(1, dt * 12)); P.skid = Math.max(0, P.skid - dt);
   let L_ = inp.l, R_ = inp.r, D_ = inp.d, J_ = inp.j;
-  if (P.auto) { L_ = 0; R_ = 1; D_ = 0; J_ = 0; P.jumpBuf = 0; }
+  if (P.auto) {
+    // victory walk: stroll a little past the goal, stop, then thumbs-up to the camera
+    const stopX = L.goal ? L.goal.x + 150 : Infinity, past = P.x >= stopX;
+    L_ = 0; R_ = past ? 0 : 1; D_ = 0; J_ = 0; P.jumpBuf = 0;
+    if (past && P.ground) {
+      P.ball = P.rolling = false; P.gs *= Math.max(0, 1 - dt * 7);
+      if (Math.abs(P.gs) < 30) {
+        P.gs = 0; P.vx = 0; P.dir = 1;
+        if (!P.pose) { P.pose = T; P.sq = 1.12; Sound.fx('card'); sparkle(P.x - 40, P.y - 120, 14, '#fff3b0', 260); }
+      }
+    }
+  }
   if (P.ctl > 0) { P.ctl -= dt; L_ = R_ = D_ = 0; P.jumpBuf = 0; }
   if (P.hurtT > 0 && !P.ground) { L_ = R_ = 0; }
   const top = P.turbo >= 1 ? TURBO_TOP : TOP;
@@ -509,6 +520,7 @@ function collect(it) {
   else if (it.t === 'c') { addVinyl(5); Sound.fx('tape'); addScore(100); sparkle(it.x, it.y, 8, '#8ff6ff', 220); popup(it.x, it.y - 30, '+5', '#8ff6ff'); }
   else if (it.t === 't') { addVinyl(10); Sound.fx('cart'); addScore(250); sparkle(it.x, it.y, 10, '#ffd0ff', 240); popup(it.x, it.y - 30, '+10', '#ffb0ff'); }
   else if (it.t === 'g') { game.golds[L.id + ':' + Math.round(it.bx)] = 1;
+    save.golds = save.golds || {}; save.golds[L.id] = Math.max(save.golds[L.id] || 0, Object.keys(game.golds).filter(k => k.startsWith(L.id + ':')).length); persist();
     if (Object.keys(game.golds).filter(k => k.startsWith(L.id + ':')).length === 3 && !game['all' + L.id]) { game['all' + L.id] = 1; game.lives++; Sound.fx('oneup'); popup(it.x, it.y - 100, 'ALL 3 CARTS! 1UP', '#7dff8a'); } Sound.fx('gold'); addScore(5000, it.x, it.y - 40); sparkle(it.x, it.y, 26, '#ffe066', 420); cam.shake = 4; hitStop = 0.05; }
 }
 
@@ -545,7 +557,7 @@ function updateEnemies(dt) {
       }
     } else if (e.type === 'hop') {
       if (!e.init) { e.init = 1; e.ground = true; e.cd = rnd(0.4, 1.4); }
-      if (e.ground) { e.vx = 0; e.cd -= dt; if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
+      if (e.ground) { e.vx = 0; e.cd = Math.max(0, e.cd - dt); if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
       const w = bodyMove(e, dt, 22, 52, 0); if (w) e.vx = -e.vx;
     } else if (e.type === 'bat') {
       if (!e.mode) { e.mode = 'fly'; e.cd = 1; }
@@ -725,7 +737,7 @@ function step(dt) {
       g.hit = true; g.card = Math.floor(g.t * 9) % 3; P.auto = true; Sound.play('clear'); Sound.fx('card');
       sparkle(g.x, g.y - 250, 40, '#fff3b0', 520); hitStop = 0.1;
       game.cardBonus.push(g.card);
-      setTimeout(() => { if (state === 'play') finishLevel(); }, 3200);
+      setTimeout(() => { if (state === 'play') finishLevel(); }, 3600);
     }
   }
   // trail for speed
@@ -1085,7 +1097,7 @@ function drawEnemy(e) {
   } else if (e.type === 'hop') {
     shadowAt(e.x, e.y, 30);
     const im = IMG.e_hop, w = im.width * 0.46, h = im.height * 0.46;
-    const sq = e.ground ? 1 - Math.max(0, 0.35 - e.cd) * 0.6 : 1 + Math.min(0.18, Math.abs(e.vy) / 4000);
+    const sq = e.ground ? 1 - Math.min(0.35, Math.max(0, 0.35 - e.cd)) * 0.6 : 1 + Math.min(0.18, Math.abs(e.vy) / 4000);
     drawImg(im, e.x, e.y, w / Math.sqrt(sq), h * sq, e.dir > 0, e.ground ? 0 : -e.dir * 0.15);
   } else if (e.type === 'bat') {
     shadowAt(e.x, e.y + 20, 26, 0.18);
@@ -1117,6 +1129,7 @@ function drawBoss(B) {
 }
 const RUN = ['r_runA', 'r_runB', 'r_runC', 'r_runD'], RUN_BOB = [0, 3, -2, -5]; // contact, down, passing, push-off (repeat = other leg)
 function playerFrame() {
+  if (P.pose && P.auto && !P.dead) return 'r_thumb';
   if (P.dead || (P.hurtT > 0 && !P.ground)) return 'r_hurt';
   if (P.ball || P.crouch) return 'r_ball';
   if (!P.ground && !P.loop) return P.vy < 120 ? 'r_jump' : 'r_run4';
@@ -1150,7 +1163,7 @@ function drawPlayer() {
   // afterimages
   trail = trail.filter(t => T - t.t0 < 0.15);
   for (const t of trail) drawRetroSprite(t.img, t.x, t.y, t.th, t.dir, t.spin, 0.22 * (1 - (T - t.t0) / 0.15), 1);
-  if (P.inv > 0 && !P.dead && Math.floor(T * 22) % 2) return;
+  if (P.inv > 0 && !P.dead && !P.pose && Math.floor(T * 22) % 2) return;
   // auras
   if (P.groove || P.star > 0) {
     ctx.globalCompositeOperation = 'lighter';
@@ -1462,7 +1475,7 @@ function menuOpts() {
     .concat([{ label: 'Back', go: () => { menuMode = 'menu'; menuSel = 1; } }]);
   return [
     { label: 'Start adventure', go: () => { newGame(1); setState('story'); } },
-    { label: 'Stage select', dis: save.unlocked < 2, go: () => { menuMode = 'stages'; menuSel = Math.min(LEVELS.length, save.unlocked) - 1; stageCol = Math.floor(menuSel / 5); } },
+    { label: 'World map', dis: save.unlocked < 2, go: () => { newGame(1); fade(() => openMap(Math.min(LEVELS.length, save.unlocked), false)); } },
     { label: 'Controls', go: () => { ctrlSel = 0; ctrlSlot = 0; rebind = null; setState('controls'); } }
   ];
 }
@@ -1507,6 +1520,139 @@ function drawStory() {
   ctx.globalAlpha = 1;
   if (stT > 1.2) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt(isTouch ? 'Tap to continue' : 'Press jump to continue', W / 2, H - 40, 22, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
 }
+// ---------------- world map ----------------
+// Node and path coordinates are percentages of the painted map image.
+const MAPS = [
+  { img: 'map1', name: 'Nostalgia Valley', song: 'map1', nodes: [[18, 78], [28, 63], [40, 42], [50, 30], [74, 40]],
+    paths: [[[23, 71]], [[33, 56], [36, 48]], [[45, 36]], [[60, 32], [67, 38]]], entry: null, exit: [[80, 52], [88, 62], [101, 66]] },
+  { img: 'map2', name: 'Mixtape Coast', song: 'map2', nodes: [[22, 66], [45, 77], [56, 53], [48, 30], [74, 37]],
+    paths: [[[32, 74]], [[55, 70], [58, 61]], [[58, 43], [53, 35]], [[60, 25], [68, 30]]], entry: [[-1, 60], [9, 63]], exit: [[85, 50], [91, 70], [101, 76]] },
+  { img: 'map3', name: 'Glitch Frontier', song: 'map3', nodes: [[15, 80], [33, 86], [39, 64], [36, 30], [80, 42]],
+    paths: [[[24, 87]], [[37, 76]], [[34, 50], [33, 40]], [[50, 22], [65, 28]]], entry: [[-1, 74], [7, 78]], exit: null }
+];
+const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king' };
+const MAPV = { w: 1, stop: 0, walk: null, reveal: null, target: null, dir: 1, t: 0, after: null };
+const mapLevel = (w, i) => (w - 1) * 5 + i + 1;
+function mapPt(u, v) { const im = IMG[MAPS[MAPV.w - 1].img], sc = Math.max(W / im.width, H / im.height); return [(W - im.width * sc) / 2 + u / 100 * im.width * sc, (H - im.height * sc) / 2 + v / 100 * im.height * sc]; }
+function stopPt(w, k) { const M = MAPS[w - 1]; return k === -1 ? M.entry[0] : k === 5 ? M.exit[M.exit.length - 1] : M.nodes[k]; }
+// polyline (in % coords) for the segment from stop k to stop k+1
+function segPts(w, k) {
+  const M = MAPS[w - 1];
+  if (k === -1) return M.entry.concat([M.nodes[0]]);
+  if (k === 4) return [M.nodes[4]].concat(M.exit);
+  return [M.nodes[k]].concat(M.paths[k], [M.nodes[k + 1]]);
+}
+// smooth it (Catmull-Rom) into screen-space points with cumulative length
+function segCurve(w, k) {
+  const raw = segPts(w, k).map(p => mapPt(p[0], p[1])), out = [];
+  for (let i = 0; i < raw.length - 1; i++) {
+    const p0 = raw[Math.max(0, i - 1)], p1 = raw[i], p2 = raw[i + 1], p3 = raw[Math.min(raw.length - 1, i + 2)];
+    for (let t = 0; t < 1; t += 0.05) { const t2 = t * t, t3 = t2 * t;
+      out.push([0, 1].map(j => 0.5 * (2 * p1[j] + (-p0[j] + p2[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (-p0[j] + 3 * p1[j] - 3 * p2[j] + p3[j]) * t3))); }
+  }
+  out.push(raw[raw.length - 1]);
+  let len = 0; const cum = [0]; for (let i = 1; i < out.length; i++) { len += Math.hypot(out[i][0] - out[i - 1][0], out[i][1] - out[i - 1][1]); cum.push(len); }
+  return { pts: out, cum, len };
+}
+function curveAt(c, d) { d = clamp(d, 0, c.len); let i = 1; while (i < c.cum.length - 1 && c.cum[i] < d) i++; const a = c.pts[i - 1], b = c.pts[i], t = (d - c.cum[i - 1]) / Math.max(1e-6, c.cum[i] - c.cum[i - 1]); return [lerp(a[0], b[0], t), lerp(a[1], b[1], t), b[0] - a[0]]; }
+// is the segment from stop k to k+1 open?
+function segOpen(w, k) { if (k === -1) return true; if (k === 4) return MAPS[w - 1].exit && save.unlocked > mapLevel(w, 4); return save.unlocked >= mapLevel(w, k + 1); }
+function openMap(levelId, fresh) {
+  const w = Math.ceil(levelId / 5), i = (levelId - 1) % 5;
+  MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
+  if (fresh) { MAPV.reveal = { k: i, t: 0 }; MAPV.after = i + 1; }   // unlock animation, then walk on
+  L = null; setState('map'); Sound.play(MAPS[w - 1].song);
+}
+function mapStartWalk(to) {
+  const from = MAPV.stop, k = Math.min(from, to);
+  if (Math.abs(to - from) !== 1 || !segOpen(MAPV.w, k)) return false;
+  MAPV.walk = { k, c: segCurve(MAPV.w, k), d: 0, fwd: to > from, to }; return true;
+}
+function mapArrive() {
+  const w = MAPV.walk; MAPV.walk = null; MAPV.stop = w.to;
+  if (MAPV.stop === 5) { fade(() => { MAPV.w++; MAPV.stop = -1; MAPV.target = 0; Sound.play(MAPS[MAPV.w - 1].song); }); }
+  else if (MAPV.stop === -1) { fade(() => { MAPV.w--; MAPV.stop = 5; MAPV.target = 4; Sound.play(MAPS[MAPV.w - 1].song); }); }
+  else Sound.fx('select');
+}
+function mapPlay() { const id = mapLevel(MAPV.w, MAPV.stop); if (id > save.unlocked) return; Sound.fx('confirm'); game.level = id; fade(() => startLevel(id)); }
+function updateMap(dt) {
+  MAPV.t += dt;
+  if (transition) return;
+  if (MAPV.reveal) { MAPV.reveal.t += dt / 1.1; if (MAPV.reveal.t >= 1) { MAPV.reveal = null; if (MAPV.after != null) { MAPV.target = MAPV.after; MAPV.after = null; } } return; }
+  if (MAPV.walk) {
+    const W_ = MAPV.walk; W_.d += dt * 330;
+    if (W_.d >= W_.c.len) mapArrive();
+    return;
+  }
+  if (MAPV.target != null && MAPV.target !== MAPV.stop) { if (!mapStartWalk(MAPV.stop + Math.sign(MAPV.target - MAPV.stop))) MAPV.target = null; return; }
+  MAPV.target = null;
+  const fwd = inp.rp || inp.up, back = inp.lp || inp.dp;
+  if (fwd) { if (!mapStartWalk(MAPV.stop + 1)) Sound.fx('bump'); }
+  else if (back) { if (!(MAPV.stop === 0 && MAPV.w === 1) && !mapStartWalk(MAPV.stop - 1)) Sound.fx('bump'); }
+  else if (inp.cp && MAPV.stop >= 0 && MAPV.stop <= 4) mapPlay();
+  else if (KD_back() || (inp.pp && !inp.cp)) { fade(() => { setState('title'); menuMode = 'menu'; menuSel = 0; Sound.play('title'); }); }
+}
+function mapTap(x, y) {
+  if (MAPV.walk || MAPV.reveal || transition) return;
+  const M = MAPS[MAPV.w - 1];
+  for (let i = 0; i < 5; i++) { const [px, py] = mapPt(...M.nodes[i]); if (Math.hypot(x - px, y - py) < 46) { if (i === MAPV.stop) mapPlay(); else MAPV.target = i; return; } }
+  if (y > H - 110) { if (MAPV.stop >= 0 && MAPV.stop <= 4) mapPlay(); }
+}
+function drawMap() {
+  const w = MAPV.w, M = MAPS[w - 1], im = IMG[M.img];
+  coverImg(im, 1, 0, 0);
+  // drifting cloud shadows
+  ctx.save(); for (let i = 0; i < 5; i++) { const cx = ((MAPV.t * (12 + i * 3) + i * 420) % (W + 700)) - 350, cy = H * (0.15 + i * 0.19), r = 260 + i * 40;
+    const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r); g.addColorStop(0, 'rgba(10,0,40,.16)'); g.addColorStop(1, 'rgba(10,0,40,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); } ctx.restore();
+  drawMotes(MAPV.t * 14, 0);
+  // paths
+  for (let k = (M.entry ? -1 : 0); k <= (M.exit ? 4 : 3); k++) {
+    const c = segCurve(w, k), open = segOpen(w, k), rev = MAPV.reveal && MAPV.reveal.k === k;
+    const upto = rev ? c.len * MAPV.reveal.t : open ? c.len : 0;
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    if (upto < c.len) { ctx.setLineDash([3, 14]); ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 5; ctx.beginPath(); c.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); ctx.setLineDash([]); }
+    if (upto > 0) {
+      const part = []; for (let i = 0; i < c.pts.length && c.cum[i] <= upto; i++) part.push(c.pts[i]); const e = curveAt(c, upto); part.push([e[0], e[1]]);
+      const line = (col, lw, dash) => { ctx.setLineDash(dash || []); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); part.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
+      line('rgba(50,24,8,.8)', 17); line('#e9c27a', 11); line('rgba(255,246,210,.9)', 3, [2, 13]); ctx.setLineDash([]);
+      if (rev) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glow, e[0] - 50, e[1] - 50, 100, 100); ctx.restore(); }
+    }
+  }
+  // nodes
+  for (let i = 0; i < 5; i++) {
+    const id = mapLevel(w, i), [x, y] = mapPt(...M.nodes[i]), cleared = id < save.unlocked, avail = id === save.unlocked, locked = id > save.unlocked;
+    ctx.fillStyle = 'rgba(20,6,30,.45)'; ctx.beginPath(); ctx.ellipse(x, y + 8, 30, 11, 0, 0, TAU); ctx.fill();
+    if (avail) { const r = 34 + Math.sin(MAPV.t * 5) * 4; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.8; ctx.drawImage(SPR.glowPink, x - r * 1.6, y - r * 1.6, r * 3.2, r * 3.2); ctx.restore(); }
+    ctx.fillStyle = locked ? '#5a5468' : cleared ? '#ffd447' : '#ff3d6e'; ctx.strokeStyle = '#1b0b2e'; ctx.lineWidth = 4;
+    ctx.beginPath(); ctx.arc(x, y, 20, 0, TAU); ctx.fill(); ctx.stroke();
+    if (!locked) ctx.drawImage(IMG.i_vinyl, x - 13, y - 13, 26, 26);
+    else { ctx.fillStyle = '#2a2436'; rr(ctx, x - 8, y - 4, 16, 12, 3); ctx.fill(); ctx.strokeStyle = '#2a2436'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y - 5, 5, Math.PI, 0); ctx.stroke(); }
+    if (BOSS_ICON[id]) { const bi = IMG[BOSS_ICON[id]], bh = 64, bw = bi.width * bh / bi.height; ctx.globalAlpha = locked ? 0.45 : 1; ctx.drawImage(bi, x + 16, y - bh - 4, bw, bh); ctx.globalAlpha = 1; }
+    const g = (save.golds || {})[id] || 0; if (!locked && g) for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.3; ctx.drawImage(IMG.i_gold, x - 30 + k * 20, y + 20, 20, 15); } ctx.globalAlpha = 1;
+  }
+  // Retro
+  let rx, ry, dirX = MAPV.dir, moving = false;
+  if (MAPV.walk) { const W_ = MAPV.walk, d = W_.fwd ? W_.d : W_.c.len - W_.d, p = curveAt(W_.c, d), p2 = curveAt(W_.c, d + (W_.fwd ? 6 : -6)); rx = p[0]; ry = p[1]; if (Math.abs(p2[0] - p[0]) > 0.3) MAPV.dir = dirX = p2[0] > p[0] ? 1 : -1; moving = true; }
+  else { [rx, ry] = mapPt(...stopPt(w, MAPV.stop)); }
+  const key = moving ? RUN[Math.floor(MAPV.t * 9) % 4] : 'r_idle', rim = IMG[key], rh = 78, rw = rim.width * rh / rim.height, bob = moving ? 0 : Math.abs(Math.sin(MAPV.t * 3)) * -3;
+  ctx.fillStyle = 'rgba(20,6,30,.5)'; ctx.beginPath(); ctx.ellipse(rx, ry - 2, 22, 7, 0, 0, TAU); ctx.fill();
+  ctx.save(); ctx.translate(rx, ry - 6 + bob); if (dirX < 0) ctx.scale(-1, 1); ctx.drawImage(rim, -rw * ((SPR.anc && SPR.anc[key]) || 0.5), -rh, rw, rh); ctx.restore();
+  // header
+  txt('World ' + w + '  ·  ' + M.name, 24, 44, 30, { fill: '#ffd447', lw: 7 });
+  ctx.drawImage(SPR.head, W - 150, 14, 44, 44); txt('× ' + game.lives, W - 100, 48, 28, { lw: 6 });
+  // banner
+  const at = MAPV.walk ? null : MAPV.stop, bh = 96, by = H - bh - 14;
+  ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, W / 2 - 330, by, 660, bh, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,212,71,.8)'; ctx.lineWidth = 3; ctx.stroke();
+  if (at != null && at >= 0 && at <= 4) {
+    const id = mapLevel(w, at), g = (save.golds || {})[id] || 0;
+    txt(levelZone(id), W / 2 - 300, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
+    txt(LEVELS[id - 1] + '!', W / 2 - 300, by + 74, 38, { fill: '#ffd447', lw: 8 });
+    for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.28; ctx.drawImage(IMG.i_gold, W / 2 + 150 + k * 52, by + 22, 46, 34); } ctx.globalAlpha = 1;
+    txt(id < save.unlocked ? 'CLEARED' : 'NEW!', W / 2 + 228, by + 82, 18, { align: 'center', fill: id < save.unlocked ? '#7dff8a' : '#ff8ab0', lw: 4 });
+  } else txt(at === 5 || (MAPV.walk && MAPV.walk.to === 5) ? 'On to the next world…' : '…', W / 2, by + 60, 30, { align: 'center', lw: 6 });
+  ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage to walk there · tap it again to play' : 'Arrows: walk  ·  Enter / Jump: play  ·  Esc: title', W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
+}
+
 // ---------------- controls screen ----------------
 const CTRL_ROWS = ACTS.length + 3; // actions, "Up also jumps", reset, back
 function ctrlRowY(i) { return H * 0.2 + i * Math.min(46, H * 0.062); }
@@ -1611,7 +1757,7 @@ function drawPause() {
   ctx.fillStyle = 'rgba(14,4,30,.6)'; ctx.fillRect(0, 0, W, H);
   txt('PAUSED', W / 2, H * 0.36, 72, { align: 'center', fill: '#ffd447', lw: 14 });
   txt('Enter / Esc — resume', W / 2, H * 0.36 + 64, 26, { align: 'center', lw: 5 });
-  txt('Down + Jump — quit to title', W / 2, H * 0.36 + 102, 22, { align: 'center', lw: 5, fill: 'rgba(255,255,255,.8)' });
+  txt('Down + Jump — back to the world map', W / 2, H * 0.36 + 102, 22, { align: 'center', lw: 5, fill: 'rgba(255,255,255,.8)' });
   txt('Move: arrows · Jump: Space/Z · Roll: Down · Throw: X', W / 2, H * 0.36 + 150, 20, { align: 'center', lw: 4, fill: '#9ff3ff' });
 }
 
@@ -1641,7 +1787,8 @@ function update(dt) {
     }
     if (!Sound.current && menuMode === 'menu') Sound.play('title');
   } else if (state === 'controls') updateControls();
-  else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => startLevel(1)); }
+  else if (state === 'map') updateMap(dt);
+  else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => openMap(1, false)); }
   else if (state === 'card') {
     updateParticles(dt);
     if (stT > 1.4) { setState('play'); }
@@ -1655,7 +1802,7 @@ function update(dt) {
     updateParticles(dt);
   } else if (state === 'pause') {
     if (inp.pp) { setState('play'); Sound.fx('pause'); }
-    if (inp.d && inp.jp) { Sound.stop(); fade(() => { setState('title'); menuMode = 'menu'; menuSel = 0; Sound.play('title'); }); }
+    if (inp.d && inp.jp) { Sound.stop(); fade(() => openMap(game.level, false)); }
   } else if (state === 'dying') {
     const h = 1 / 120; acc += dt; while (acc >= h) { updatePlayer(h); acc -= h; }
     updateParticles(dt);
@@ -1667,7 +1814,7 @@ function update(dt) {
   } else if (state === 'clear') {
     if (stT > 3.8 && inp.any && transition === 0) {
       game.score += clearInfo.total; save.best = Math.max(save.best, game.score);
-      if (game.level < LEVELS.length) { const nx = game.level + 1; save.unlocked = Math.max(save.unlocked, nx); persist(); game.cp = null; game.vinyl = 0; fade(() => startLevel(nx)); }
+      if (game.level < LEVELS.length) { const nx = game.level + 1, fresh = nx > save.unlocked; save.unlocked = Math.max(save.unlocked, nx); persist(); game.cp = null; game.vinyl = 0; fade(() => openMap(game.level, fresh)); }
       else { persist(); fade(() => { setState('ending'); Sound.play('title'); }); }
     }
   } else if (state === 'gameover') {
@@ -1683,6 +1830,7 @@ function render() {
   if (state === 'title') drawTitle();
   else if (state === 'story') drawStory();
   else if (state === 'controls') drawControls();
+  else if (state === 'map') drawMap();
   else if (state === 'ending') drawEnding();
   else if (L) {
     renderWorld();
@@ -1707,6 +1855,7 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerup', e => {
+  if (state === 'map') { if (Math.hypot(e.clientX - (TOUCH.dx ?? e.clientX), e.clientY - (TOUCH.dy ?? e.clientY)) <= 14) { const r = cv.getBoundingClientRect(); mapTap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); } return; }
   if (state === 'controls' && !rebind) {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
     for (let i = 0; i < CTRL_ROWS; i++) {
