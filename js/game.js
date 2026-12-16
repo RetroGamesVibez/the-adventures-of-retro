@@ -1523,12 +1523,12 @@ function drawStory() {
 // ---------------- world map ----------------
 // Node and path coordinates are percentages of the painted map image.
 const MAPS = [
-  { img: 'map1', name: 'Nostalgia Valley', song: 'map1', nodes: [[18, 78], [28, 63], [40, 42], [50, 30], [74, 40]],
-    paths: [[[23, 71]], [[33, 56], [36, 48]], [[45, 36]], [[60, 32], [67, 38]]], entry: null, exit: [[80, 52], [88, 62], [101, 66]] },
-  { img: 'map2', name: 'Mixtape Coast', song: 'map2', nodes: [[22, 66], [45, 77], [56, 53], [48, 30], [74, 37]],
-    paths: [[[32, 74]], [[55, 70], [58, 61]], [[58, 43], [53, 35]], [[60, 25], [68, 30]]], entry: [[-1, 60], [9, 63]], exit: [[85, 50], [91, 70], [101, 76]] },
-  { img: 'map3', name: 'Glitch Frontier', song: 'map3', nodes: [[15, 80], [33, 86], [39, 64], [36, 30], [80, 42]],
-    paths: [[[24, 87]], [[37, 76]], [[34, 50], [33, 40]], [[50, 22], [65, 28]]], entry: [[-1, 74], [7, 78]], exit: null }
+  { img: 'map1', name: 'Nostalgia Valley', song: 'map1', nodes: [[15, 70], [21, 54], [46, 29], [55, 66], [66, 46]],
+    paths: [[[13, 62]], [[30, 42], [40, 33]], [[51, 40], [48, 54]], [[72, 71], [82, 65], [81, 54], [73, 48]]], entry: null, exit: [[85, 44], [93, 49], [101, 51]] },
+  { img: 'map2', name: 'Mixtape Coast', song: 'map2', nodes: [[16, 54], [45, 27], [45, 64], [84, 60], [75, 32]],
+    paths: [[[20, 38], [33, 31]], [[53, 30], [57, 40], [49, 53]], [[47, 77], [64, 78], [77, 71]], [[90, 52], [86, 41], [80, 37]]], entry: [[-1, 50], [8, 52]], exit: [[84, 24], [93, 19], [101, 17]] },
+  { img: 'map3', name: 'Glitch Frontier', song: 'map3', nodes: [[22, 72], [20, 42], [40, 13], [55, 56], [77, 28]],
+    paths: [[[19, 58]], [[22, 30], [32, 17]], [[52, 25], [46, 38], [47, 50]], [[66, 50], [70, 38]]], entry: [[-1, 62], [12, 68]], exit: null }
 ];
 const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king' };
 const MAPV = { w: 1, stop: 0, walk: null, reveal: null, target: null, dir: 1, t: 0, after: null };
@@ -1614,7 +1614,7 @@ function drawMap() {
     if (upto > 0) {
       const part = []; for (let i = 0; i < c.pts.length && c.cum[i] <= upto; i++) part.push(c.pts[i]); const e = curveAt(c, upto); part.push([e[0], e[1]]);
       const line = (col, lw, dash) => { ctx.setLineDash(dash || []); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); part.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
-      line('rgba(50,24,8,.8)', 17); line('#e9c27a', 11); line('rgba(255,246,210,.9)', 3, [2, 13]); ctx.setLineDash([]);
+      ctx.lineCap = 'round'; line('rgba(40,18,6,.7)', 15, [0.1, 24]); line('#fff1c9', 9, [0.1, 24]); ctx.lineCap = 'butt'; ctx.setLineDash([]);
       if (rev) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glow, e[0] - 50, e[1] - 50, 100, 100); ctx.restore(); }
     }
   }
@@ -1882,7 +1882,7 @@ loadAll(async () => {
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 500);
   setState('title'); menuMode = 'press';
   // debug hooks for automated testing
-  window.__retro = { get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
+  window.__retro = { openMap, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
   requestAnimationFrame(frame);
 });
 }
