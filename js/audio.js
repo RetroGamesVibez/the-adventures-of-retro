@@ -284,6 +284,13 @@ const Sound = (() => {
         a: { ch: 'Am Am F E', mel: 'A5 A5 E5 A5 C6 B5 A5 E5 | A5 A5 E5 A5 D6 C6 B5 G#5 | F5 A5 C6 F6 E6 C6 A5:4 | G#5 B5 E6:4 D6 B5 G#5:4' },
         b: { ch: 'Dm Am Bb E', mel: 'D6:4 F6:4 A6:4 F6:4 | E6:4 C6:4 A5:8 | Bb5 D6 F6 Bb6 A6 F6 D6:4 | E6:8 G#6:8' } },
       form: 'a a b a' },
+    // star power: short, relentless loop while Retro is invincible
+    star: { bpm: 184, key: 'F', harm: 'oct', lead: 'p25', lv: 0.15, bassIns: 'synbass', bv: 0.3, arp: 'p12', av: 0.04,
+      bass: 'r o r o r o r o r o r o 5 o 5 o', drums: 'k h s h k h s h k h s h k k s s', fill: 'k h s h k h s h t t t t s s s s', crashOn: true,
+      sec: {
+        a: { ch: 'F Eb F Bb|C', mel: 'F5 A5 C6 F6 _ C6 F6 _ | G6 F6 Eb6 Bb5 _ G5 Bb5 _ | F5 A5 C6 F6 A6:4 G6 F6 | Bb5 D6 F6 Bb6 C7:4 _:4' },
+        b: { ch: 'Dm Bb C C', mel: 'D6:3 F6:3 A6:2 G6 F6 D6:4 | Bb5:3 D6:3 F6:2 Eb6 D6 Bb5:4 | C6 E6 G6 C7 Bb6 G6 E6 C6 | C6:1 C6:1 C6:1 C6:1 E6:4 G6:4 C7:4' } },
+      form: 'a a b a' },
     clear: { bpm: 160, once: true, key: 'C', harm: 'third', lead: 'p25', lv: 0.2, bassIns: 'triangle', arp: 'p12',
       bass: 'r . . . r . . . r . . . r . . .', drums: 'k . . . s . . . k . k . s . s s',
       sec: { a: { ch: 'C F G C', mel: 'G5 C6 E6 G6:6 E6:4 | A5 C6 F6 A6:6 F6:4 | B5 D6 G6 B6:6 G6:4 | C7:12 _:4' } }, form: 'a' },

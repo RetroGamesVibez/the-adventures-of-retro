@@ -352,7 +352,12 @@ function die() {
   Sound.stop(); Sound.fx('die'); cam.shake = 6; setState('dying');
 }
 function giveGroove() { P.groove = true; Sound.fx('power'); sparkle(P.x, P.y - 50, 20, '#ff7ab0', 360); popup(P.x, P.y - 130, 'GROOVE!', '#ff7ab0'); addScore(1000); }
-function giveStar() { P.star = 11; Sound.fx('power'); sparkle(P.x, P.y - 50, 24, '#a0f0ff', 380); popup(P.x, P.y - 130, '3D MODE!', '#9ff3ff'); addScore(1000); }
+// back to the stage's own song (or the boss theme mid-fight) once the star wears off
+function resumeMusic() {
+  const B = L.boss;
+  if (B && B.alive && B.state !== 'wait') Sound.play('boss'); else Sound.play('lv' + L.id, L.theme.music);
+}
+function giveStar() { P.star = 11; Sound.fx('power'); Sound.play('star'); sparkle(P.x, P.y - 50, 24, '#a0f0ff', 380); popup(P.x, P.y - 130, '3D MODE!', '#9ff3ff'); addScore(1000); }
 
 function updatePlayer(dt) {
   if (P.dead) {
@@ -361,7 +366,9 @@ function updatePlayer(dt) {
     if (!P.deadPop) { P.deadPop = true; P.vy = -1000; }
     P.vy += G * 0.75 * dt; P.y += P.vy * dt; return;
   }
-  P.inv = Math.max(0, P.inv - dt); P.star = Math.max(0, P.star - dt); P.hurtT = Math.max(0, P.hurtT - dt);
+  P.inv = Math.max(0, P.inv - dt);
+  if (P.star > 0) { P.star = Math.max(0, P.star - dt); if (P.star === 0 && !P.dead && state === 'play' && !(L.goal && L.goal.hit)) resumeMusic(); }
+  P.hurtT = Math.max(0, P.hurtT - dt);
   P.jumpBuf = Math.max(0, P.jumpBuf - dt); P.fireBuf = Math.max(0, P.fireBuf - dt); P.coyote = Math.max(0, P.coyote - dt);
   P.sq = lerp(P.sq, 1, Math.min(1, dt * 12)); P.skid = Math.max(0, P.skid - dt);
   let L_ = inp.l, R_ = inp.r, D_ = inp.d, J_ = inp.j;
