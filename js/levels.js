@@ -256,7 +256,7 @@ function buildLevel(id) {
     it(10600, 330, 'g'); row(10340, 3, 55, 'v', 0, 470);
     G([[11050, 600], [11800, 600]]);
     C(11200); T(11400, 'cactus', 1.2); T(11650, 'rock', 1.2);
-    S(11500, 1250); row(11500, 1, 0, 't', 0, 200);
+    S(11500, 1250); it(11500, 200, 'g'); // spring launches you into it
     // boss arena
     G([[11800, 600], [13600, 600]]);
     T(12100, 'rock', 1.4); T(13300, 'cactus', 1.3);
@@ -319,7 +319,7 @@ function buildLevel(id) {
     D(5600, 1); const lp = O(5920, 200); ring(lp.cx, lp.cy, 148, 12, 'v'); T(6400, 'pine', 1.1);
     M(6600, 540, 170, 0, 130, 3.2); M(6880, 450, 170, 230, 0, 4); M(7320, 520, 170, 0, -140, 3.3, 1);
     row(6640, 2, 60, 'v', 0, 470); row(6930, 3, 55, 'c', 0, 370); row(7360, 2, 60, 'v', 0, 430);
-    E('bat', 7000, 0); L.enemies[L.enemies.length - 1].ay = 300;
+    E('bat', 7000, 0); L.enemies[L.enemies.length - 1].ay = 300; it(7160, 280, 'g'); // jump from the sliding platform
     G([[7600, 600], [8200, 600], [8600, 520], [9000, 600], [9800, 600], [10100, 740], [10400, 600], [11000, 600]]);
     T(7800, 'pine', 1.2); T(8800, 'snowman', 1); T(9500, 'pine', 1);
     E('pad', 8300); E('pad', 8450); E('hop', 9200); E('crt', 9600); C(9400);
@@ -347,7 +347,7 @@ function buildLevel(id) {
     P(4520, 520, 140, 34, 'pink'); E('bat', 4600, 0); L.enemies[L.enemies.length - 1].ay = 360; it(4590, 420, 'g');
     G([[4800, 600], [5800, 600]]);
     BR(5000, 432, 9, 'brick'); B(5256, 432, 'box', 'v'); E('pad', 5150); E('pad', 5450); E('hop', 5700);
-    row(5040, 8, 64, 'v', 50); T(4900, 'torch', 1); T(5600, 'pillar', 1); C(5750);
+    row(5040, 8, 64, 'v', 50); it(5300, 240, 'g'); // jump from the top of the brick row T(4900, 'torch', 1); T(5600, 'pillar', 1); C(5750);
     M(5880, 520, 150, 0, 140, 3); M(6130, 440, 150, 0, -140, 3, 1.5); M(6380, 520, 150, 220, 0, 3.5); M(6760, 460, 150, 0, 120, 3);
     row(5910, 2, 55, 'v', 0, 460); row(6160, 2, 55, 'v', 0, 330); row(6430, 3, 50, 'c', 0, 450); row(6790, 2, 55, 'v', 0, 400);
     E('bat', 6250, 0); L.enemies[L.enemies.length - 1].ay = 300; E('bat', 6650, 0); L.enemies[L.enemies.length - 1].ay = 330;
@@ -357,7 +357,7 @@ function buildLevel(id) {
     B(7400, 376, 'box', 'glasses'); arc(7700, 8300, 110, 9, 'v');
     P(9100, 500, 130, 34, 'blue'); row(9120, 2, 50, 'v', 0, 450);
     G([[9300, 600], [10050, 600]]);
-    T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); C(9800); S(9450, 1350); it(9450, 140, 't');
+    T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); C(9800); S(9450, 1350); it(9450, 140, 'g');
     G([[10050, 600], [11600, 600]]);
     T(10100, 'pillar', 1.2); T(11500, 'pillar', 1.2); T(10500, 'torch', 1); T(11100, 'torch', 1);
     L.boss = { name: 'GLITCH KING', img: 'e_king', spd: 190, shotN: 2, double: true, jumpV: 1250, arena: [10150, 11500], trigger: 10380, x: 11150, y: -200, hp: 9, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };

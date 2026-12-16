@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 // ---------------- assets ----------------
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
-  'r_cyc1', 'r_cyc2', 'r_cyc3', 'r_cyc4', 'r_cyc5', 'r_cyc6',
+  'r_runA', 'r_runB', 'r_runC', 'r_runD',
   'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
@@ -42,7 +42,7 @@ function prepSprites() {
   SPR.head = hc;
   SPR.back = { v: darkOf(IMG.i_vinyl, 'rgba(0,0,0,0.25)'), c: darkOf(IMG.i_cassette, 'rgba(0,0,0,0.25)'), t: darkOf(IMG.i_cart, 'rgba(0,0,0,0.25)'), g: IMG.i_gold };
   SPR.anc = {};
-  for (const k of ['r_idle', 'r_cyc1', 'r_cyc2', 'r_cyc3', 'r_cyc4', 'r_cyc5', 'r_cyc6', 'r_jump', 'r_run4', 'r_ball', 'r_hurt']) {
+  for (const k of ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt']) {
     try {
       const im = IMG[k], c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data, y0 = k === 'r_ball' ? 0 : Math.floor(c.height * 0.15), y1 = k === 'r_ball' ? c.height : Math.floor(c.height * 0.6);
@@ -154,8 +154,33 @@ function platArt(p) {
 
 // ---------------- input ----------------
 const K = {}, KD = {}, TOUCH = {}, inp = { l: 0, r: 0, u: 0, d: 0, j: 0, f: 0, p: 0, jp: 0, fp: 0, pp: 0, up: 0, dp: 0, lp: 0, rp: 0, any: 0 };
+// ---- customisable key bindings (saved in the browser) ----
+const ACTS = ['left', 'right', 'up', 'down', 'jump', 'throw', 'pause'];
+const ACT_NAMES = { left: 'Move left', right: 'Move right', up: 'Up', down: 'Down / roll', jump: 'Jump', throw: 'Throw vinyl', pause: 'Pause' };
+const DEFAULT_BINDS = { left: ['ArrowLeft', 'KeyA'], right: ['ArrowRight', 'KeyD'], up: ['ArrowUp', 'KeyW'], down: ['ArrowDown', 'KeyS'], jump: ['Space', 'KeyZ'], throw: ['KeyX', 'ShiftLeft'], pause: ['Enter', 'Escape'] };
+let binds = JSON.parse(JSON.stringify(DEFAULT_BINDS)), upJumps = true, rebind = null, ctrlSel = 0, ctrlSlot = 0, ctrlMsg = '', ctrlMsgT = 0;
+try { const sv = JSON.parse(localStorage.getItem('retro_keys') || 'null'); if (sv && sv.binds) { for (const a of ACTS) if (Array.isArray(sv.binds[a])) binds[a] = sv.binds[a].filter(Boolean).slice(0, 2); upJumps = sv.upJumps !== false; } } catch (e) {}
+const saveBinds = () => { try { localStorage.setItem('retro_keys', JSON.stringify({ binds, upJumps })); } catch (e) {} };
+const keyName = c => !c ? '—' : c.startsWith('Key') ? c.slice(3) : c.startsWith('Digit') ? c.slice(5)
+  : ({ ArrowLeft: 'Left arrow', ArrowRight: 'Right arrow', ArrowUp: 'Up arrow', ArrowDown: 'Down arrow', Space: 'Space', ShiftLeft: 'Left Shift', ShiftRight: 'Right Shift', ControlLeft: 'Left Ctrl', ControlRight: 'Right Ctrl',
+    AltLeft: 'Left Alt', AltRight: 'Right Alt', Enter: 'Enter', Escape: 'Esc', Tab: 'Tab', NumpadEnter: 'Num Enter', Backquote: '`', Minus: '-', Equal: '=', Comma: ',', Period: '.', Slash: '/', Semicolon: ';', Quote: "'", BracketLeft: '[', BracketRight: ']', Backslash: '\\' })[c] || c.replace('Numpad', 'Num ');
+function assignKey(code) {
+  const { act, slot } = rebind; rebind = null;
+  if (code === 'KeyM') { ctrlMsg = 'M is reserved for sound on/off'; ctrlMsgT = 2.5; Sound.fx('bump'); return; }
+  for (const a of ACTS) if (a !== act && binds[a].includes(code)) {
+    if (binds[a].length === 1) { ctrlMsg = keyName(code) + ' is the only key for ' + ACT_NAMES[a] + ' — change that first'; ctrlMsgT = 3; Sound.fx('bump'); return; }
+    binds[a] = binds[a].filter(c => c !== code); ctrlMsg = keyName(code) + ' moved from ' + ACT_NAMES[a]; ctrlMsgT = 2.5;
+  }
+  const cur = binds[act].filter(c => c !== code); cur[Math.min(slot, cur.length)] = code; binds[act] = cur.filter(Boolean).slice(0, 2);
+  saveBinds(); Sound.fx('confirm');
+}
 addEventListener('keydown', e => {
-  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space'].includes(e.code)) e.preventDefault();
+  if (rebind) { e.preventDefault(); if (e.repeat) return; if (e.code === 'Escape') { rebind = null; Sound.fx('select'); } else assignKey(e.code); return; }
+  if (state === 'controls' && (e.code === 'Backspace' || e.code === 'Delete') && ctrlSel < ACTS.length) {
+    const a = ACTS[ctrlSel]; if (binds[a].length > 1 && binds[a][ctrlSlot]) { binds[a].splice(ctrlSlot, 1); saveBinds(); Sound.fx('select'); } e.preventDefault(); return;
+  }
+  if (state === 'controls' && e.code === 'Escape') { KD.ctrlBack = true; e.preventDefault(); return; }
+  if (['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Space', 'Tab'].includes(e.code) || ACTS.some(a => binds[a].includes(e.code))) e.preventDefault();
   K[e.code] = true; if (!e.repeat) KD[e.code] = true; Sound.init();
   if (e.code === 'KeyM') Sound.toggleMute();
 });
@@ -172,6 +197,7 @@ if (isTouch) {
     b.addEventListener('pointerdown', on); b.addEventListener('pointerup', off); b.addEventListener('pointercancel', off); b.addEventListener('lostpointercapture', off);
   });
 }
+function KD_back() { const b = KD.ctrlBack; delete KD.ctrlBack; return b; }
 function pollInput() {
   let gl = 0, gr = 0, gu = 0, gd = 0, gj = 0, gf = 0, gp = 0;
   const pads = navigator.getGamepads ? navigator.getGamepads() : [];
@@ -181,17 +207,18 @@ function pollInput() {
     gj |= bt(0) || bt(3); gf |= bt(1) || bt(2) || bt(5) || bt(7); gp |= bt(9);
   }
   const Kx = new Proxy({}, { get: (o, c) => K[c] || KD[c] });
+  const has = a => a.some(c => Kx[c]);
   const n = {
-    l: Kx.ArrowLeft || Kx.KeyA || TOUCH.l || gl, r: Kx.ArrowRight || Kx.KeyD || TOUCH.r || gr,
-    u: Kx.ArrowUp || Kx.KeyW || gu, d: Kx.ArrowDown || Kx.KeyS || TOUCH.d || gd,
-    j: Kx.Space || Kx.KeyZ || Kx.KeyK || Kx.ArrowUp || Kx.KeyW || TOUCH.j || gj,
-    f: Kx.KeyX || Kx.KeyJ || Kx.ShiftLeft || Kx.ShiftRight || TOUCH.f || gf,
-    p: Kx.Enter || Kx.Escape || Kx.KeyP || TOUCH.p || gp,
-    c: Kx.Space || Kx.KeyZ || Kx.KeyK || Kx.Enter || Kx.NumpadEnter || gj || gp // menu confirm: never Up/W
+    l: has(binds.left) || TOUCH.l || gl, r: has(binds.right) || TOUCH.r || gr,
+    u: has(binds.up) || gu, d: has(binds.down) || TOUCH.d || gd,
+    j: has(binds.jump) || (upJumps && has(binds.up)) || TOUCH.j || gj,
+    f: has(binds.throw) || TOUCH.f || gf,
+    p: has(binds.pause) || TOUCH.p || gp,
+    c: has(binds.jump) || Kx.Enter || Kx.NumpadEnter || gj || gp // menu confirm: never Up
   };
   for (const k of ['l', 'r', 'u', 'd', 'j', 'f', 'p', 'c']) { n[k] = n[k] ? 1 : 0; inp[k + 'p'] = n[k] && !inp[k] ? 1 : 0; inp[k] = n[k]; }
-  inp.any = inp.cp || inp.pp || TOUCH.tap; TOUCH.tap = 0;
-  for (const k in KD) delete KD[k];
+  inp.any = inp.jp || inp.cp || inp.pp || TOUCH.tap; TOUCH.tap = 0; // 'continue' screens take any jump key; menus use inp.cp, which ignores Up
+  for (const k in KD) if (k !== 'ctrlBack') delete KD[k];
 }
 
 // ---------------- game state ----------------
@@ -1088,7 +1115,7 @@ function drawBoss(B) {
     ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = a; ctx.drawImage(SPR.glowPink, wv.x - 40, 560, 80, 80); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
 }
-const RUN = ['r_cyc1', 'r_cyc4', 'r_cyc5', 'r_cyc6'];
+const RUN = ['r_runA', 'r_runB', 'r_runC', 'r_runD'], RUN_BOB = [0, 3, -2, -5]; // contact, down, passing, push-off (repeat = other leg)
 function playerFrame() {
   if (P.dead || (P.hurtT > 0 && !P.ground)) return 'r_hurt';
   if (P.ball || P.crouch) return 'r_ball';
@@ -1133,8 +1160,9 @@ function drawPlayer() {
     ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   }
   if (P.dead) { drawRetroSprite('r_hurt', P.x, P.y, P.spin * 0.6, P.dir, 0); return; }
-  drawRetroSprite(key, P.x, P.y, th, P.dir, P.spin, 1, P.sq);
-  if (P.star > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(T * 20); drawRetroSprite(key, P.x, P.y, th, P.dir, P.spin, 1, P.sq); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  const ri = RUN.indexOf(key), py = P.y + (ri >= 0 ? RUN_BOB[ri] : 0);
+  drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq);
+  if (P.star > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(T * 20); drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (P.ball && (spd > 300 || P.crouch)) {
     ctx.strokeStyle = 'rgba(255,240,220,.5)'; ctx.lineWidth = 4;
     for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.arc(P.x, P.y - 36, 46 + i * 3, P.spin * 3 * P.dir + i * 2.1, P.spin * 3 * P.dir + i * 2.1 + 1.2); ctx.stroke(); }
@@ -1435,7 +1463,7 @@ function menuOpts() {
   return [
     { label: 'Start adventure', go: () => { newGame(1); setState('story'); } },
     { label: 'Stage select', dis: save.unlocked < 2, go: () => { menuMode = 'stages'; menuSel = Math.min(LEVELS.length, save.unlocked) - 1; stageCol = Math.floor(menuSel / 5); } },
-    { label: 'How to play', go: () => setState('help') }
+    { label: 'Controls', go: () => { ctrlSel = 0; ctrlSlot = 0; rebind = null; setState('controls'); } }
   ];
 }
 // stage select grid: one column per world, 5 stages each, Back underneath
@@ -1479,18 +1507,57 @@ function drawStory() {
   ctx.globalAlpha = 1;
   if (stT > 1.2) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt(isTouch ? 'Tap to continue' : 'Press jump to continue', W / 2, H - 40, 22, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
 }
-function drawHelp() {
-  coverImg(IMG.title_bg, 1.2, 0, 0); ctx.fillStyle = 'rgba(14,4,30,.82)'; ctx.fillRect(0, 0, W, H);
-  txt('How to play', W / 2, 90, 54, { align: 'center', fill: '#ffd447', lw: 10 });
-  const rows = [
-    ['Move', 'Arrows / A D   ·   Gamepad stick'], ['Jump', 'Space / Z   ·   jump again in the air: Groove Spin (beats bats!)'],
-    ['Roll', 'Hold Down while running — smash bricks and enemies'], ['Spin dash', 'Hold Down while still, tap Jump to rev, release Down'],
-    ['Throw vinyl', 'X / Shift (with the Mixtape power-up)'], ['Pause', 'Enter / Esc   ·   M toggles sound'],
-    ['Collect', 'Vinyl 1, Cassette 5, Cartridge 10 Nostalgia. 100 = 1UP. All 3 golden carts = 1UP'],
-    ['Survive', 'Get hit with Nostalgia and it scatters — grab it back! Hit with none and you lose a life']
-  ];
-  rows.forEach((r, i) => { const y = 170 + i * 56; txt(r[0], W / 2 - 360, y, 26, { fill: '#9ff3ff', lw: 5 }); ctx.font = `20px Fredoka, sans-serif`; ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.fillText(r[1], W / 2 - 180, y); });
-  ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt('Press jump to go back', W / 2, H - 36, 22, { align: 'center', lw: 5 }); ctx.globalAlpha = 1;
+// ---------------- controls screen ----------------
+const CTRL_ROWS = ACTS.length + 3; // actions, "Up also jumps", reset, back
+function ctrlRowY(i) { return H * 0.2 + i * Math.min(46, H * 0.062); }
+function ctrlCell(i, slot) { const bw = Math.min(200, W * 0.17); return { x: W / 2 - 40 + slot * (bw + 16), y: ctrlRowY(i) - 30, w: bw, h: 40 }; }
+function ctrlActivate(i) {
+  if (i < ACTS.length) { rebind = { act: ACTS[i], slot: Math.min(ctrlSlot, binds[ACTS[i]].length) }; Sound.fx('confirm'); }
+  else if (i === ACTS.length) { upJumps = !upJumps; saveBinds(); Sound.fx('select'); }
+  else if (i === ACTS.length + 1) { binds = JSON.parse(JSON.stringify(DEFAULT_BINDS)); upJumps = true; saveBinds(); ctrlMsg = 'Controls reset to defaults'; ctrlMsgT = 2; Sound.fx('confirm'); }
+  else { rebind = null; setState('title'); menuMode = 'menu'; menuSel = 2; Sound.fx('select'); }
+}
+function updateControls() {
+  ctrlMsgT -= 1 / 60;
+  if (rebind) return;
+  if (KD_back()) { setState('title'); menuMode = 'menu'; menuSel = 2; return; }
+  if (inp.dp) { ctrlSel = (ctrlSel + 1) % CTRL_ROWS; Sound.fx('select'); }
+  if (inp.up) { ctrlSel = (ctrlSel - 1 + CTRL_ROWS) % CTRL_ROWS; Sound.fx('select'); }
+  if (ctrlSel < ACTS.length && (inp.lp || inp.rp)) { ctrlSlot = inp.rp ? 1 : 0; Sound.fx('select'); }
+  if (inp.cp && transition === 0) ctrlActivate(ctrlSel);
+}
+function drawControls() {
+  coverImg(IMG.title_bg, 1.2, 0, 0); ctx.fillStyle = 'rgba(14,4,30,.84)'; ctx.fillRect(0, 0, W, H);
+  txt('Controls', W / 2, H * 0.1, 50, { align: 'center', fill: '#ffd447', lw: 10 });
+  txt('Key 1', ctrlCell(0, 0).x + ctrlCell(0, 0).w / 2, H * 0.155, 18, { align: 'center', fill: '#9ff3ff', lw: 4 });
+  txt('Key 2', ctrlCell(0, 1).x + ctrlCell(0, 1).w / 2, H * 0.155, 18, { align: 'center', fill: '#9ff3ff', lw: 4 });
+  for (let i = 0; i < CTRL_ROWS; i++) {
+    const y = ctrlRowY(i), sel = i === ctrlSel;
+    if (i < ACTS.length) {
+      const a = ACTS[i];
+      txt(ACT_NAMES[a], W / 2 - 70, y, 24, { align: 'right', fill: sel ? '#ffd447' : '#fff', lw: 5 });
+      for (let k = 0; k < 2; k++) {
+        const c = ctrlCell(i, k), on = sel && ctrlSlot === k, wait = rebind && rebind.act === a && Math.min(rebind.slot, 1) === k;
+        ctx.fillStyle = wait ? 'rgba(255,212,71,.9)' : on ? 'rgba(255,61,110,.9)' : 'rgba(40,20,80,.8)'; rr(ctx, c.x, c.y, c.w, c.h, 12); ctx.fill();
+        if (on || wait) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
+        const label = wait ? (Math.sin(T * 8) > -0.3 ? 'Press a key…' : '') : keyName(binds[a][k]);
+        txt(label, c.x + c.w / 2, c.y + 28, 20, { align: 'center', fill: wait ? '#1b0b2e' : binds[a][k] ? '#fff' : 'rgba(255,255,255,.35)', lw: wait ? 0 : 4, stroke: wait ? false : undefined });
+      }
+    } else {
+      const label = i === ACTS.length ? 'Up also jumps: ' + (upJumps ? 'ON' : 'OFF') : i === ACTS.length + 1 ? 'Reset to defaults' : 'Back';
+      const bw = 300, x = W / 2 - bw / 2;
+      if (sel) { ctx.fillStyle = 'rgba(255,61,110,.9)'; rr(ctx, x, y - 30, bw, 40, 20); ctx.fill(); }
+      txt(label, W / 2, y, 24, { align: 'center', lw: 5 });
+    }
+  }
+  const tipY = ctrlRowY(CTRL_ROWS) + 6;
+  const tips = ['Groove Spin: jump again in mid-air (beats bats)   ·   Roll: hold Down while running',
+    'Spin dash: hold Down while standing, tap Jump to rev, let go of Down   ·   M: sound on/off',
+    'Gamepad: stick or D-pad to move, A jump, B/X throw, Start pause' + (isTouch ? '   ·   Touch: on-screen buttons' : '')];
+  ctx.font = '17px Fredoka, sans-serif'; ctx.textAlign = 'center'; ctx.fillStyle = 'rgba(255,255,255,.8)';
+  tips.forEach((t, i) => ctx.fillText(t, W / 2, tipY + i * 24));
+  if (ctrlMsgT > 0) txt(ctrlMsg, W / 2, H - 52, 22, { align: 'center', fill: '#ffd447', lw: 5 });
+  txt(rebind ? 'Press the new key  ·  Esc cancels' : 'Up/Down choose  ·  Left/Right pick a slot  ·  Enter to change  ·  Backspace clears  ·  Esc back', W / 2, H - 18, 17, { align: 'center', fill: 'rgba(255,255,255,.7)', lw: 4 });
 }
 function drawCard() {
   const t = stT, inK = Math.min(1, t / 0.35), outK = t > 2.1 ? Math.min(1, (t - 2.1) / 0.35) : 0;
@@ -1519,7 +1586,7 @@ function drawClear() {
   ci.total = ci.rows.reduce((a, r) => a + r[1], 0);
   const cardIm = [IMG.i_vinyl, IMG.i_cassette, IMG.i_cart][ci.card];
   if (cardIm) { const s = 90 / Math.max(cardIm.width, cardIm.height); ctx.drawImage(cardIm, W / 2 + 300, H * 0.36 + 3 * 54 - 60, cardIm.width * s, cardIm.height * s); }
-  if (stT > 3.8) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt('Press jump to continue', W / 2, H - 50, 26, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
+  if (stT > 3.8) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt(isTouch ? 'Tap to continue' : 'Press jump or Enter to continue', W / 2, H - 50, 26, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
 }
 function drawCenterMsg(a, b, col = '#ffd447') {
   ctx.fillStyle = 'rgba(14,4,30,.65)'; ctx.fillRect(0, 0, W, H);
@@ -1573,7 +1640,7 @@ function update(dt) {
       if ((inp.cp || TOUCH.tapSel) && !o[menuSel].dis && transition === 0) { Sound.fx('confirm'); o[menuSel].go(); }
     }
     if (!Sound.current && menuMode === 'menu') Sound.play('title');
-  } else if (state === 'help') { if (inp.any) setState('title'); }
+  } else if (state === 'controls') updateControls();
   else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => startLevel(1)); }
   else if (state === 'card') {
     updateParticles(dt);
@@ -1615,7 +1682,7 @@ function render() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
   if (state === 'title') drawTitle();
   else if (state === 'story') drawStory();
-  else if (state === 'help') drawHelp();
+  else if (state === 'controls') drawControls();
   else if (state === 'ending') drawEnding();
   else if (L) {
     renderWorld();
@@ -1640,6 +1707,14 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerup', e => {
+  if (state === 'controls' && !rebind) {
+    const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;
+    for (let i = 0; i < CTRL_ROWS; i++) {
+      if (i < ACTS.length) { for (let k = 0; k < 2; k++) { const c = ctrlCell(i, k); if (x > c.x && x < c.x + c.w && y > c.y && y < c.y + c.h) { ctrlSel = i; ctrlSlot = k; ctrlActivate(i); return; } } }
+      else { const yy = ctrlRowY(i); if (Math.abs(x - W / 2) < 150 && y > yy - 30 && y < yy + 10) { ctrlSel = i; ctrlActivate(i); return; } }
+    }
+    return;
+  }
   if (state !== 'title' || menuMode === 'press') return;
   if (Math.hypot(e.clientX - (TOUCH.dx ?? e.clientX), e.clientY - (TOUCH.dy ?? e.clientY)) > 14) return; // a drag/scroll, not a tap
   const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;

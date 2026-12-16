@@ -20,6 +20,7 @@ Then open http://localhost:8000.
 - Throw vinyl (with the Mixtape power-up): X / Shift
 - Pause: Enter / Esc · Mute: M
 - Touch controls appear automatically on phones and tablets.
+- Every key can be changed from **Controls** on the title menu (two keys per action, saved in the browser under `retro_keys`).
 
 ## Layout
 - `index.html` — page shell, loader, touch controls
