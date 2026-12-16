@@ -22,8 +22,11 @@ const Sound = (() => {
   function init() {
     if (ac) { if (ac.state === 'suspended') ac.resume(); return; }
     try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { return; }
+    buildGraph(muted ? 0 : 0.7);
+  }
+  function buildGraph(vol) {
     const comp = ac.createDynamicsCompressor();
-    master = ac.createGain(); master.gain.value = muted ? 0 : 0.7;
+    master = ac.createGain(); master.gain.value = vol;
     comp.connect(master); master.connect(ac.destination);
     music = ac.createGain(); music.gain.value = 0.3; music.connect(comp);
     sfx = ac.createGain(); sfx.gain.value = 0.42; sfx.connect(comp);
@@ -290,10 +293,10 @@ const Sound = (() => {
   };
   const SONGS = {}; for (const k in DEFS) SONGS[k] = build(DEFS[k]);
 
-  function schedule() {
+  function schedule(until) {
     if (!song || !ac) return;
-    const sp = 60 / song.bpm / 4, bar = song.bar;
-    while (nextStep < ac.currentTime + 0.18) {
+    const sp = 60 / song.bpm / 4, bar = song.bar, lim = until ?? ac.currentTime + 0.18;
+    while (nextStep < lim) {
       if (song.once && stepIdx >= song.steps) { stop(); return; }
       const i = stepIdx % song.steps, bi = Math.floor(i / bar), s = i % bar;
       const t = nextStep + (song.swing && s % 4 === 2 ? sp * song.swing : 0);
@@ -337,6 +340,29 @@ const Sound = (() => {
     playSynth(n);
   }
   function stop() { stopSynth(); }
+
+  // Offline mix for trailers/recordings: music segments [{song, t0, t1, fadeOut}] and sound effects [{name, t}].
+  async function renderMix(duration, segs, fxs) {
+    const saved = { ac, master, music, sfx, noise, pulse25, pulse12, echoDelay, song, stepIdx, nextStep };
+    ac = new OfflineAudioContext(2, Math.ceil(duration * 48000), 48000);
+    buildGraph(0.7);
+    try {
+      for (const sg of segs) {
+        song = SONGS[sg.song]; stepIdx = sg.fromStep || 0; nextStep = sg.t0;
+        echoDelay.delayTime.setValueAtTime(Math.min(0.6, 3 * 60 / song.bpm / 4), sg.t0);
+        schedule(sg.t1); song = null;
+      }
+      // music bus envelope: fade at segment ends that ask for it
+      const mg = music.gain, base = 0.3; mg.setValueAtTime(base, 0);
+      for (const sg of segs) {
+        if (sg.fadeIn) { mg.setValueAtTime(0.0001, sg.t0); mg.linearRampToValueAtTime(base, sg.t0 + sg.fadeIn); }
+        if (sg.fadeOut) { mg.setValueAtTime(base, sg.t1 - sg.fadeOut); mg.linearRampToValueAtTime(0.0001, sg.t1); mg.setValueAtTime(base, sg.t1 + 0.001); }
+      }
+      for (const f of fxs) { try { FX[f.name](f.t); } catch (e) {} }
+      const buf = await ac.startRendering();
+      return [buf.getChannelData(0), buf.getChannelData(1)];
+    } finally { ({ ac, master, music, sfx, noise, pulse25, pulse12, echoDelay, song, stepIdx, nextStep } = saved); }
+  }
 
   // ---------- sound effects ----------
   const FX = {
@@ -382,5 +408,5 @@ const Sound = (() => {
     muted = !muted; try { localStorage.setItem('retro_mute', muted ? '1' : '0'); } catch (e) {}
     if (master) master.gain.value = muted ? 0 : 0.7; return muted;
   }
-  return { init, play, stop, fx, toggleMute, get muted() { return muted; }, get current() { return song; } };
+  return { init, play, stop, fx, toggleMute, renderMix, get muted() { return muted; }, get current() { return song; } };
 })();

@@ -224,6 +224,8 @@ function pollInput() {
 // ---------------- game state ----------------
 let state = 'load', stT = 0, T = 0, L = null, P = null, LV = null;
 const cam = { x: 0, y: 0, shake: 0 };
+// ?capture: the page is driven frame by frame by a recording script (trailer capture); normal play never sets it
+const CAP = /[?&]capture\b/.test(location.search);
 let parts = [], pops = [], drops = [], shots = [], powers = [], popItems = [], trail = [];
 let stageCol = 0, game = null, menuSel = 0, menuMode = 'press', clearInfo = null, transition = 0, nextAction = null, combo = 0, hitStop = 0;
 let save = { best: 0, unlocked: 1 };
@@ -327,6 +329,7 @@ function land(f) {
   combo = 0;
 }
 function hurt(src) {
+  if (CAP && window.__god) return;
   if (P.inv > 0 || P.star > 0 || P.dead || state !== 'play') return;
   const kx = sgn(P.x - (src ? src.x : P.x - P.dir)) || -P.dir;
   const knock = () => { P.ground = false; P.loop = null; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
@@ -342,6 +345,7 @@ function hurt(src) {
   die();
 }
 function die() {
+  if (CAP && window.__god) return;
   if (P.dead) return;
   P.dead = true; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
   sparkle(P.x, P.y - 70, 14, '#ffffff', 340);
@@ -1900,7 +1904,7 @@ function render() {
         ctx.fillStyle = '#12061f'; ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.arc(cx, cy, Math.max(0, R), 0, TAU, true); ctx.fill('evenodd');
       }
     }
-    if (state !== 'clear' && state !== 'gameover') drawHUD();
+    if (state !== 'clear' && state !== 'gameover' && !(CAP && window.__noHUD)) drawHUD();
     if (state === 'card') drawCard();
     if (state === 'pause') drawPause();
     if (state === 'clear') drawClear();
@@ -1948,7 +1952,12 @@ loadAll(async () => {
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 500);
   setState('title'); menuMode = 'press';
   // debug hooks for automated testing
+  if (CAP) Object.assign(window, { __cap: {
+    step(dt = 1 / 60) { T += dt; pollInput(); update(dt); render(); if (window.__overlay) { ctx.setTransform(SC, 0, 0, SC, 0, 0); window.__overlay(ctx, dt); } },
+    reset() { transition = 0; nextAction = null; hitStop = 0; }, get save() { return save; },
+    cam, txt, drawLogo, drawItem, giveGroove, giveStar, sparkle, IMG, SPR, MAPV, mapLevel, get W() { return W; }, get H() { return H; }, get T() { return T; }
+  } });
   window.__retro = { openMap, drawDecor, setCtx: c => { const o = ctx; ctx = c; return o; }, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
-  requestAnimationFrame(frame);
+  if (!CAP) requestAnimationFrame(frame);
 });
 }
