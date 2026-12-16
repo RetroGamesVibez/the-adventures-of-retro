@@ -1,7 +1,7 @@
 // The Adventures of Retro — engine, rendering and game flow
 'use strict';
 {
-const cv = document.getElementById('game'), ctx = cv.getContext('2d');
+const cv = document.getElementById('game'); let ctx = cv.getContext('2d');
 let W = 1280, H = 720, SC = 1;
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
 const rnd = (a, b) => a + Math.random() * (b - a), sgn = v => v < 0 ? -1 : v > 0 ? 1 : 0;
@@ -11,11 +11,11 @@ const FONT = "'Lilita One', 'Fredoka', system-ui, sans-serif";
 function resize() {
   const dpr = Math.min(window.devicePixelRatio || 1, 2);
   let pw = innerWidth * dpr, ph = innerHeight * dpr;
-  const cap = 2560 * 1440; if (pw * ph > cap) { const k = Math.sqrt(cap / (pw * ph)); pw *= k; ph *= k; }
+  const cap = 1920 * 1200;  // sprite art tops out below this; more pixels only cost fill-rate if (pw * ph > cap) { const k = Math.sqrt(cap / (pw * ph)); pw *= k; ph *= k; }
   cv.width = Math.round(pw); cv.height = Math.round(ph);
   SC = Math.min(cv.height / 720, cv.width / 960);
   W = cv.width / SC; H = cv.height / SC;
-  vign = null;
+  vign = null; if (typeof DCACHE !== 'undefined') DCACHE.clear();
 }
 addEventListener('resize', resize);
 
@@ -781,13 +781,25 @@ function drawImg(im, x, y, w, h, flip, rot, ax = 0.5, ay = 1) {
   ctx.save(); ctx.translate(x, y); if (rot) ctx.rotate(rot); if (flip) ctx.scale(-1, 1);
   ctx.drawImage(im, -w * ax, -h * ay, w, h); ctx.restore();
 }
-function tileH(im, sx, y, h, flipAlt) {
-  const w = im.width * h / im.height; let x = sx % (w * 2); if (x > 0) x -= w * 2;
-  let i = 0;
-  for (; x < W + 2; x += w, i++) {
-    if (flipAlt && i % 2) { ctx.save(); ctx.translate(x + w, y); ctx.scale(-1, 1); ctx.drawImage(im, 0, 0, w + 1, h); ctx.restore(); }
-    else ctx.drawImage(im, x, y, w + 1, h);
+// Background layers are pre-scaled once to their on-screen pixel size (plus a mirrored copy), then copied
+// pixel-for-pixel each frame: far cheaper than resampling a big image at high quality every frame.
+function layerAt(im, h) {
+  const ph = Math.max(1, Math.round(h * SC));
+  if (!im._sc || im._sc.height !== ph) {
+    const pw = Math.max(1, Math.round(im.width * ph / im.height)), a = mk(pw, ph), g = a.getContext('2d');
+    g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, pw, ph);
+    const f = mk(pw, ph), gf = f.getContext('2d'); gf.translate(pw, 0); gf.scale(-1, 1); gf.drawImage(a, 0, 0);
+    im._sc = a; im._scf = f;
   }
+  return im._sc;
+}
+function tileH(im, sx, y, h, flipAlt) {
+  const a = layerAt(im, h), pw = a.width;
+  let X = Math.round(sx * SC) % (pw * 2); if (X > 0) X -= pw * 2;
+  const Y = Math.round(y * SC), DW = cv.width;
+  ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0);
+  for (let i = 0; X < DW + 2; X += pw, i++) ctx.drawImage(flipAlt && i % 2 ? im._scf : a, X, Y);
+  ctx.restore();
 }
 let vign = null;
 function vignette() {
@@ -846,6 +858,25 @@ function drawBackground() {
   ctx.restore();
   hz = ctx.createLinearGradient(0, hy - 120, 0, H); hz.addColorStop(0, th.haze + '0.0)'); hz.addColorStop(1, th.haze + '0.35)');
   ctx.fillStyle = hz; ctx.fillRect(0, hy - 120, W, H);
+}
+// Static decorations are drawn once into a sprite (per type, size and theme) and blitted afterwards.
+const DECOR_BOX = { tree: [-138, 136, -288, -2], bush: [-68, 70, -68, -20], cassette: [-190, 146, -184, 72], cactus: [-42, 40, -150, -2], pine: [-88, 88, -242, -2],
+  snowman: [-34, 32, -146, -2], pillar: [-32, 32, -276, -2], tomb: [-32, 30, -86, -2], rock: [-70, 68, -94, -2], deadtree: [-148, 118, -262, 8] };
+const DCACHE = new Map();
+function drawDecorFast(d) {
+  const box = DECOR_BOX[d.type];
+  if (!box) return drawDecor(d);
+  const sq = Math.round(d.s * 20) / 20, ph = d.type === 'deadtree' ? Math.round(d.ph * 2) / 2 : 0, key = d.type + '|' + sq + '|' + ph + '|' + L.theme.far;
+  let e = DCACHE.get(key);
+  if (!e) {
+    const pad = 14, x0 = box[0] * sq - pad, y0 = box[2] * sq - pad, w = (box[1] - box[0]) * sq + pad * 2, h = (box[3] - box[2]) * sq + pad * 2;
+    const c = mk(Math.ceil(w * SC), Math.ceil(h * SC)), g = c.getContext('2d');
+    g.setTransform(SC, 0, 0, SC, -x0 * SC, -y0 * SC); g.imageSmoothingQuality = 'high';
+    const main = ctx; ctx = g;
+    try { drawDecor({ type: d.type, x: 0, y: 0, s: sq, ph }); } finally { ctx = main; }
+    e = { c, x0, y0, w: c.width / SC, h: c.height / SC }; DCACHE.set(key, e);
+  }
+  ctx.drawImage(e.c, d.x + e.x0, d.y + e.y0, e.w, e.h);
 }
 function drawDecor(d) {
   const s = d.s;
@@ -1304,7 +1335,7 @@ function renderWorld() {
   const sx = Math.round((-cam.x + (cam.shake ? rnd(-cam.shake, cam.shake) : 0)) * SC) / SC, sy = Math.round((-cam.y + (cam.shake ? rnd(-cam.shake, cam.shake) : 0)) * SC) / SC;
   ctx.save(); ctx.translate(sx, sy);
   const vx0 = cam.x - 400, vx1 = cam.x + W + 400;
-  for (const d of L.decor) if (d.x > vx0 && d.x < vx1) drawDecor(d);
+  for (const d of L.decor) if (d.x > vx0 && d.x < vx1) drawDecorFast(d);
   for (const lp of L.loops) if (lp.cx > vx0 - 300 && lp.cx < vx1 + 300) drawLoop(lp);
   // platform shadows + platforms
   for (const p of L.plats) if (p.x + p.w > vx0 && p.x < vx1) { ctx.fillStyle = 'rgba(40,10,60,.22)'; rr(ctx, p.x + 14, p.y + 14, p.w, Math.min(p.h, 80), 10); ctx.fill(); }
@@ -1832,7 +1863,7 @@ function update(dt) {
 let acc = 0;
 function render() {
   ctx.setTransform(SC, 0, 0, SC, 0, 0);
-  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'high';
+  ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   if (state === 'title') drawTitle();
   else if (state === 'story') drawStory();
   else if (state === 'controls') drawControls();
@@ -1888,7 +1919,7 @@ loadAll(async () => {
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 500);
   setState('title'); menuMode = 'press';
   // debug hooks for automated testing
-  window.__retro = { openMap, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
+  window.__retro = { openMap, drawDecor, setCtx: c => { const o = ctx; ctx = c; return o; }, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
   requestAnimationFrame(frame);
 });
 }
