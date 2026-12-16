@@ -252,7 +252,7 @@ function startLevel(n, fromCP) {
   };
   game.time = L.time;
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
-  Sound.play('lv' + L.id, L.theme.music); if (L.boss) Sound.preload('boss');
+  Sound.play('lv' + L.id, L.theme.music);
   setState('card');
 }
 
@@ -1619,7 +1619,6 @@ function openMap(levelId, fresh) {
   MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
   if (fresh) { MAPV.reveal = { k: i, t: 0 }; MAPV.after = i + 1; }   // unlock animation, then walk on
   L = null; setState('map'); Sound.play(MAPS[w - 1].song);
-  Sound.preload([mapLevel(w, Math.max(0, i)), mapLevel(w, Math.min(4, i + 1))].map(id => 'lv' + id).concat(w < 3 ? [MAPS[w].song] : []));
 }
 function mapStartWalk(to) {
   const from = MAPV.stop, k = Math.min(from, to);
@@ -1948,7 +1947,6 @@ loadAll(async () => {
   prepSprites(); blockArt(); buildLogo();
   const ld = document.getElementById('load'); ld.style.opacity = 0; setTimeout(() => ld.remove(), 500);
   setState('title'); menuMode = 'press';
-  Sound.preload(['title', 'map1', 'lv1']);
   // debug hooks for automated testing
   window.__retro = { openMap, drawDecor, setCtx: c => { const o = ctx; ctx = c; return o; }, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
   requestAnimationFrame(frame);
