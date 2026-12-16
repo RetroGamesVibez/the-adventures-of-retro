@@ -40,6 +40,17 @@ function prepSprites() {
   const id = IMG.r_idle, hc = mk(110, 110), g = hc.getContext('2d');
   const sw = id.width * 0.9, sh = id.height * 0.36; g.drawImage(id, id.width * 0.05, 0, sw, sh, 110 / 2 - 50, 4, 100, 100 * sh / sw);
   SPR.head = hc;
+  SPR.back = { v: darkOf(IMG.i_vinyl, 'rgba(0,0,0,0.25)'), c: darkOf(IMG.i_cassette, 'rgba(0,0,0,0.25)'), t: darkOf(IMG.i_cart, 'rgba(0,0,0,0.25)'), g: IMG.i_gold };
+  SPR.anc = {};
+  for (const k of ['r_idle', 'r_cyc1', 'r_cyc2', 'r_cyc3', 'r_cyc4', 'r_cyc5', 'r_cyc6', 'r_jump', 'r_run4', 'r_ball', 'r_hurt']) {
+    try {
+      const im = IMG[k], c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
+      const d = g.getImageData(0, 0, c.width, c.height).data, y0 = k === 'r_ball' ? 0 : Math.floor(c.height * 0.15), y1 = k === 'r_ball' ? c.height : Math.floor(c.height * 0.6);
+      let sx = 0, n = 0; for (let y = y0; y < y1; y += 2) for (let x = 0; x < c.width; x++) if (d[(y * c.width + x) * 4 + 3] > 60) { sx += x; n++; }
+      SPR.anc[k] = n ? sx / n / c.width : 0.5;
+    } catch (e) { SPR.anc[k] = 0.5; }
+  }
+  SPR.anc.r_hurt = 1 - SPR.anc.r_hurt;
   SPR.bossW = { e_boss: whiteOf(IMG.e_boss), e_king: whiteOf(IMG.e_king) };
   ['e_crt', 'e_floppy', 'e_pad'].forEach(k => SPR[k + 'W'] = whiteOf(IMG[k]));
   SPR.glowRed = glowSprite(64, 'rgba(255,230,180,0.9)', 'rgba(255,70,20,0.45)');
@@ -195,7 +206,7 @@ function setState(s) { state = s; stT = 0; }
 
 // physics constants (px, seconds)
 const G = 2150, ACC = 680, DEC = 2000, FRIC = 820, TOP = 420, TURBO_TOP = 620, ROLL_FRIC = 230, ROLL_DEC = 700,
-  SLOPE = 1350, SLOPE_RD = 2100, SLOPE_RU = 650, AIR = 1000, JUMP = 1060, MAXFALL = 1350, HW = 22, PH = 112, BH = 72, DS = 0.55;
+  SLOPE = 1350, SLOPE_RD = 2100, SLOPE_RU = 650, AIR = 1500, JUMP = 1060, MAXFALL = 1350, HW = 22, PH = 112, BH = 72, DS = 0.55;
 
 function startLevel(n, fromCP) {
   game.level = n; LV = THEMES; L = buildLevel(n);
@@ -286,7 +297,7 @@ function land(f) {
 function hurt(src) {
   if (P.inv > 0 || P.star > 0 || P.dead || state !== 'play') return;
   const kx = sgn(P.x - (src ? src.x : P.x - P.dir)) || -P.dir;
-  const knock = () => { P.ground = false; P.loop = null; P.vy = -560; P.vx = kx * 330; P.hurtT = 0.7; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
+  const knock = () => { P.ground = false; P.loop = null; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
   if (P.groove) { P.groove = false; Sound.fx('hurt'); knock(); sparkle(P.x, P.y - 50, 14, '#ff6fa8'); return; }
   if (game.vinyl > 0) {
     const n = Math.min(game.vinyl, 24); game.vinyl = 0; Sound.fx('scatter'); Sound.fx('hurt');
@@ -350,7 +361,7 @@ function updatePlayer(dt) {
         if (Math.abs(P.gs) < 50) { P.rolling = false; P.ball = false; }
       } else {
         P.ball = false;
-        const ice = L.theme.ice, ACC = ice ? 520 : 680, DEC = ice ? 650 : 2000, FRIC = ice ? 140 : 820;
+        const ice = L.theme.ice, ACC = ice ? 560 : 1000, DEC = ice ? 900 : 3400, FRIC = ice ? 260 : 2200;
         if (R_) { if (P.gs < 0) { P.gs += DEC * dt; if (P.gs < -280 && P.skid <= 0) { P.skid = 0.12; Sound.fx('skid'); dust(P.x, P.y, 2); } } else if (P.gs < top) P.gs = Math.min(P.gs + ACC * dt, top); P.dir = 1; }
         else if (L_) { if (P.gs > 0) { P.gs -= DEC * dt; if (P.gs > 280 && P.skid <= 0) { P.skid = 0.12; Sound.fx('skid'); dust(P.x, P.y, 2); } } else if (P.gs > -top) P.gs = Math.max(P.gs - ACC * dt, -top); P.dir = -1; }
         else P.gs -= Math.min(Math.abs(P.gs), FRIC * dt) * sgn(P.gs);
@@ -393,9 +404,9 @@ function updatePlayer(dt) {
     }
     if (R_) { if (P.vx < top) P.vx = Math.min(P.vx + AIR * dt, top); P.dir = 1; }
     if (L_) { if (P.vx > -top) P.vx = Math.max(P.vx - AIR * dt, -top); P.dir = -1; }
-    if (!L_ && !R_ && Math.abs(P.vx) < 300) P.vx -= Math.min(Math.abs(P.vx), 200 * dt) * sgn(P.vx);
+    if (!L_ && !R_ && Math.abs(P.vx) <= TOP + 5) P.vx -= Math.min(Math.abs(P.vx), 900 * dt) * sgn(P.vx);
+    if ((R_ && P.vx < 0) || (L_ && P.vx > 0)) P.vx += (R_ ? 1 : -1) * 1400 * dt;
     if (P.jumping && !J_ && P.vy < -400) P.vy = -400;
-    if (P.vy < 0 && P.vy > -260) P.vx *= Math.pow(0.97, dt * 60) * 0 + 1; // keep momentum
     P.vy = Math.min(P.vy + G * dt, MAXFALL);
     P.theta = lerp(P.theta, 0, Math.min(1, dt * 8));
     const h = ph();
@@ -693,12 +704,13 @@ function step(dt) {
   if (P.trailT <= 0) { P.trailT = 0.03; if (spd > 720 || P.turbo >= 1) trail.push({ x: P.x, y: P.y, th: P.drawTh || 0, img: P.img, dir: P.dir, ball: P.ball, spin: P.spin, t: 0 }); }
   if (P.ground && spd > 240 && Math.random() < dt * spd / 60) dust(P.x - P.dir * 14, P.y, 1, P.dir);
   // camera
-  const look = clamp((P.ground ? P.gs : P.vx) * 0.32, -W * 0.16, W * 0.16);
+  cam.look = lerp(cam.look || 0, clamp((P.ground ? P.gs : P.vx) * 0.3, -W * 0.14, W * 0.14), Math.min(1, dt * 1.8));
+  const look = cam.look;
   let tx = P.x - W * 0.42 + look;
   let ty = cam.y;
   const py = P.y - ph() / 2;
-  if (P.ground || P.loop) ty = P.y - H * 0.64; else { if (py < cam.y + H * 0.28) ty = py - H * 0.28; if (py > cam.y + H * 0.7) ty = py - H * 0.7; }
-  cam.x = lerp(cam.x, tx, Math.min(1, dt * 7)); cam.y = lerp(cam.y, ty, Math.min(1, dt * (P.ground ? 5 : 7)));
+  if (P.ground || P.loop) { const gt = P.y - H * 0.64; if (Math.abs(gt - cam.y) > 24 || P.loop) ty = gt + sgn(cam.y - gt) * (P.loop ? 0 : 24); } else { if (py < cam.y + H * 0.28) ty = py - H * 0.28; if (py > cam.y + H * 0.7) ty = py - H * 0.7; }
+  cam.x = lerp(cam.x, tx, Math.min(1, dt * 9)); cam.y = lerp(cam.y, ty, Math.min(1, dt * (P.ground ? 4 : 6)));
   const B = L.boss;
   let minX = 0, maxX = L.width - W;
   if (B && B.state !== 'wait' && B.alive) { minX = B.arena[0]; maxX = Math.max(minX, B.arena[1] - W); if (W > B.arena[1] - B.arena[0]) minX = maxX = (B.arena[0] + B.arena[1]) / 2 - W / 2; }
@@ -955,8 +967,7 @@ function drawItem(t, x, y, ph, glowA = 0.55) {
   const flip = t === 'g' ? 1 : Math.cos(T * 2.2 + ph);
   const sx = Math.max(0.3, Math.abs(flip));
   ctx.save(); ctx.translate(x, y); ctx.scale(sx, 1);
-  ctx.drawImage(im, -w / 2, -h / 2, w, h);
-  if (flip < 0) { ctx.globalAlpha = 0.25; ctx.fillStyle = '#000'; ctx.globalCompositeOperation = 'source-atop'; ctx.fillRect(-w / 2, -h / 2, w, h); }
+  ctx.drawImage(flip < 0 ? SPR.back[t] : im, -w / 2, -h / 2, w, h);
   ctx.restore();
   if (t === 'g') { ctx.globalCompositeOperation = 'lighter'; for (let i = 0; i < 4; i++) { const a = T * 2 + i * 1.57; ctx.globalAlpha = 0.6; ctx.drawImage(SPR.mote, x + Math.cos(a) * 44 - 6, y + Math.sin(a) * 30 - 6, 12, 12); } ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
 }
@@ -1034,11 +1045,11 @@ function drawRetroSprite(key, x, y, th, dir, spin, alpha = 1, sq = 1) {
   const w = im.width * DS, h = im.height * DS;
   ctx.save(); ctx.globalAlpha = alpha; ctx.translate(x, y);
   if (key === 'r_ball') {
-    ctx.translate(0, -36); ctx.rotate(spin * dir); const k = 0.8; ctx.drawImage(im, -w * k / 2, -h * k / 2, w * k, h * k);
+    ctx.translate(0, -36); ctx.rotate(spin * dir); const k = 0.8, ax = (SPR.anc && SPR.anc[key]) || 0.5; ctx.drawImage(im, -w * k * ax, -h * k / 2, w * k, h * k);
   } else {
     ctx.rotate(th); if ((key === 'r_hurt') ? dir > 0 : dir < 0) ctx.scale(-1, 1);
     ctx.scale(1 / Math.sqrt(sq), sq);
-    ctx.drawImage(im, -w / 2, -h, w, h);
+    const ax = (SPR.anc && SPR.anc[key]) || 0.5; ctx.drawImage(im, -w * ax, -h, w, h);
   }
   ctx.restore();
 }
@@ -1046,7 +1057,10 @@ function drawPlayer() {
   const key = playerFrame(); P.img = key;
   const spd = P.ground ? Math.abs(P.gs) : Math.abs(P.vx);
   P.spin += (P.ball ? (P.crouch ? 10 + P.charge * 20 : 14 + spd / 50) : 0) / 60;
-  const th = P.ground || P.loop ? (Math.abs(P.theta) > 0.12 || P.loop ? P.theta : P.theta * 0.5) : P.theta;
+  const spd0 = P.ground ? Math.abs(P.gs) : 0;
+  const tgt = P.loop ? P.theta : P.ground && (Math.abs(P.theta) > 0.35 || spd0 > 520) ? P.theta : P.ground ? P.theta * 0.35 : 0;
+  P.dth = P.loop ? tgt : lerp(P.dth || 0, tgt, 0.22);
+  const th = P.dth;
   P.drawTh = th;
   if (!P.dead && !P.loop) shadowAt(P.x, P.y, 26);
   // afterimages
@@ -1469,8 +1483,8 @@ function update(dt) {
     if (inp.pp) { setState('pause'); Sound.fx('pause'); return; }
     if (inp.jp) P.jumpBuf = 0.13;
     if (inp.fp) P.fireBuf = 0.12;
-    const h = 1 / 120; acc += dt; let n = 0;
-    while (acc >= h && n < 8) { step(h); acc -= h; n++; }
+    const n = Math.max(1, Math.ceil(dt * 120 - 0.01)), h = dt / n;
+    for (let i = 0; i < n; i++) step(h);
     cam.shake = Math.max(0, cam.shake - dt * 30);
     updateParticles(dt);
   } else if (state === 'pause') {
