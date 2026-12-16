@@ -35,9 +35,69 @@ const THEMES = {
     top: '#5d4d66', topHi: '#a690ad', topLo: '#2a2030', lip: '#463a50',
     sky: ['#2a0a1a', '#6a1a1a'], haze: 'rgba(255,70,50,', hills: ['#3a1424', '#1c0810'],
     sun: [0.32, 0.62], sunCol: 'rgba(255,90,50,', fg: '#10050a', grade: 'rgba(255,40,20,0.07)', flora: 'rubble'
+  },
+  beach: {
+    far: 'l6_far', mid: 'l6_mid', music: 'l6',
+    earth: '#f2cf8a', band: '#d9a85e', bandHi: '#fff0c4', speck: '#c08c48',
+    top: '#ffe7a8', topHi: '#fff8dc', topLo: '#e0b060', lip: '#f0c878',
+    sky: ['#3cb6ff', '#c8f4ff'], haze: 'rgba(210,245,255,', hills: ['#6fd6c8', '#3fb0a8'],
+    sun: [0.7, 0.14], sunCol: 'rgba(255,250,210,', fg: '#1a6a5a', grade: 'rgba(255,230,170,0.06)', flora: 'pebbles'
+  },
+  jungle: {
+    far: 'l7_far', mid: 'l7_mid', music: 'l2',
+    earth: '#7a4f2e', band: '#4e301c', bandHi: '#a8744a', speck: '#3a2414',
+    top: '#3fbf4a', topHi: '#9cf06a', topLo: '#1f7a32', lip: '#2e9a3c',
+    sky: ['#3f9a7a', '#d8f0b0'], haze: 'rgba(200,240,200,', hills: ['#2f8a4a', '#1c5a34'],
+    sun: [0.6, 0.1], sunCol: 'rgba(240,255,190,', fg: '#0c3a1c', grade: 'rgba(120,220,120,0.06)', flora: 'flowers'
+  },
+  factory: {
+    far: 'l8_far', mid: 'l8_mid', music: 'l5', pattern: 'bricks',
+    earth: '#5a4a46', band: '#33282a', bandHi: '#9a7a62', speck: '#2a2022',
+    top: '#b87a3a', topHi: '#f0b060', topLo: '#6a4020', lip: '#8a5a2a',
+    sky: ['#4a2a1a', '#e08a3a'], haze: 'rgba(255,170,90,', hills: ['#5a3a2a', '#2a1a14'],
+    sun: [0.4, 0.4], sunCol: 'rgba(255,170,80,', fg: '#1a0e08', grade: 'rgba(255,140,40,0.07)', flora: 'rubble', weather: 'embers'
+  },
+  haunted: {
+    far: 'l9_far', mid: 'l9_mid', music: 'l7',
+    earth: '#3a3050', band: '#221a34', bandHi: '#6a5a8a', speck: '#1a1428',
+    top: '#5a7a5a', topHi: '#9ad08a', topLo: '#2a3a2a', lip: '#3a5a3a',
+    sky: ['#1a1038', '#5a3a7a'], haze: 'rgba(160,120,220,', hills: ['#2a2048', '#140e28'],
+    sun: [0.72, 0.16], sunCol: 'rgba(220,220,255,', fg: '#08060f', grade: 'rgba(90,40,160,0.09)', flora: 'rubble'
+  },
+  space: {
+    far: 'l10_far', mid: 'l10_mid', music: 'l3', pattern: 'grid', lowGrav: 0.72,
+    earth: '#4a4a70', band: '#7af6ff', bandHi: '#c0c8ff', speck: '#2a2a48',
+    top: '#8a8ab8', topHi: '#e0e4ff', topLo: '#4a4a78', lip: '#7af6ff', glowEdge: true,
+    sky: ['#0a0a28', '#3a1a5a'], haze: 'rgba(120,90,220,', hills: ['#2a2a58', '#14143a'],
+    sun: [0.3, 0.22], sunCol: 'rgba(160,240,255,', fg: '#04041a', grade: 'rgba(40,20,120,0.08)', flora: 'lights'
+  },
+  core: {
+    far: 'l11_far', mid: 'l11_mid', music: 'l5', pattern: 'grid', weather: 'embers',
+    earth: '#2a0a2a', band: '#ff2a5a', bandHi: '#ff9ad0', speck: '#14041a',
+    top: '#4a1a4a', topHi: '#ff6aa0', topLo: '#22082a', lip: '#ff2a5a', glowEdge: true,
+    sky: ['#14021a', '#5a0a2a'], haze: 'rgba(255,40,110,', hills: ['#3a0a2a', '#1a0414'],
+    sun: [0.5, 0.36], sunCol: 'rgba(255,60,120,', fg: '#0a020a', grade: 'rgba(255,20,80,0.08)', flora: 'lights'
   }
 };
-const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle'];
+const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle',
+  'Boombox Beach', 'Walkman Waves', 'Jukebox Jungle', 'Bassline Bayou', 'Pressing Plant',
+  'VHS Haunt', 'Rewind Manor', 'Synth Space Station', 'Starfield Stereo', 'Glitch Core'];
+const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
+// Recipes for the generated levels (6+). Each word is a hand-tested section type.
+const GEN = {
+  6: { theme: 'beach', d: 1, seq: 'start flat loop pits hills cp spring fort ramp cp high flat goal', deco: ['palm', 'palm', 'bush', 'rock', 'cassette'], foes: ['crt', 'crt', 'pad', 'hop'] },
+  7: { theme: 'beach', d: 2, seq: 'start hills pits flat movers cp loop fort spring pits cp ramp high goal', deco: ['palm', 'palm', 'rock', 'vinylprop'], foes: ['crt', 'pad', 'hop', 'bat'] },
+  8: { theme: 'jungle', d: 2, seq: 'start flat fort halfpipe pits cp stairs loop movers cp high hills goal', deco: ['tree', 'mushroom', 'bush', 'tree', 'flowers'], foes: ['crt', 'hop', 'bat', 'pad'] },
+  9: { theme: 'jungle', d: 3, seq: 'start hills movers spring pits cp halfpipe fort ramp cp pits high movers goal', deco: ['tree', 'mushroom', 'mushroom', 'bush'], foes: ['hop', 'bat', 'pad', 'crt'] },
+  10: { theme: 'factory', d: 3, lava: true, seq: 'start flat fort pits cp stairs movers loop cp spring pits boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['crt', 'pad', 'hop', 'bat'],
+    boss: { name: 'PRESS-O-TRON', img: 'e_boss', spd: 175, shotN: 2, hp: 7 } },
+  11: { theme: 'haunted', d: 3, seq: 'start flat pits fort cp halfpipe movers stairs cp high pits hills goal', deco: ['deadtree', 'tomb', 'lamp', 'mushroom', 'tomb'], foes: ['bat', 'crt', 'hop', 'bat'] },
+  12: { theme: 'haunted', d: 4, seq: 'start hills movers pits cp spring fort loop movers cp pits stairs high goal', deco: ['deadtree', 'tomb', 'deadtree', 'lamp'], foes: ['bat', 'hop', 'pad', 'crt'] },
+  13: { theme: 'space', d: 4, seq: 'start flat high pits cp movers loop spring cp pits fort halfpipe movers goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'bat', 'crt', 'pad'] },
+  14: { theme: 'space', d: 5, seq: 'start hills pits movers cp high fort pits ramp cp movers spring pits stairs goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'bat', 'pad', 'crt', 'bat'] },
+  15: { theme: 'core', d: 5, lava: true, seq: 'start flat pits movers cp fort stairs pits cp spring movers pits flat boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['hop', 'bat', 'pad', 'crt', 'bat'],
+    boss: { name: 'GLITCH KING MAX', img: 'e_king', spd: 215, shotN: 3, double: true, jumpV: 1300, hp: 12 } }
+};
 
 function buildLevel(id) {
   const L = {
@@ -90,7 +150,7 @@ function buildLevel(id) {
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
   if (id === 1) {
-    L.name = 'Groove Hills'; L.zone = 'World 1-1'; L.theme = THEMES.hills; L.time = 300;
+    L.name = 'Groove Hills'; L.zone = levelZone(1); L.theme = THEMES.hills; L.time = 300;
     // --- terrain ---
     G([[-300, 560], [1100, 560], [1450, 500], [1800, 560], [2250, 620], [3500, 620]]);
     G([[3950, 600], [6050, 600]]);
@@ -159,7 +219,7 @@ function buildLevel(id) {
     L.width = 13400;
     L.cps.sort((a, b) => a.x - b.x);
   } else if (id === 2) {
-    L.name = 'Cassette Canyon'; L.zone = 'World 1-2'; L.theme = THEMES.canyon; L.time = 400;
+    L.name = 'Cassette Canyon'; L.zone = levelZone(2); L.theme = THEMES.canyon; L.time = 400;
     G([[-300, 560], [700, 560], [1100, 500], [1400, 560], [1900, 650], [2150, 650], [2420, 540, 'q']]);
     T(-60, 'cactus', 1); T(330, 'rock', 1); T(800, 'cactus', 1.2); T(1500, 'rock', 1.3); T(1800, 'cactus', 0.9);
     row(300, 5, 60); B(560, 336, 'box', 'v'); B(624, 336, 'box', 'mix'); B(688, 336, 'box', 'v');
@@ -204,7 +264,7 @@ function buildLevel(id) {
     L.goal = null; L.goalX = 12950;
     L.width = 13400;
   } else if (id === 3) {
-    L.name = 'Neon Arcade'; L.zone = 'World 1-3'; L.theme = THEMES.neon; L.time = 360;
+    L.name = 'Neon Arcade'; L.zone = levelZone(3); L.theme = THEMES.neon; L.time = 360;
     G([[-300, 560], [900, 560], [1300, 640], [2000, 640], [2300, 540, 'q']]);
     T(-80, 'lamp', 1); T(300, 'cab', 1, 566); T(700, 'lamp', 1, 566); T(1150, 'cab', 1.1); T(2150, 'lamp', 1);
     row(320, 4, 60); B(520, 356, 'box', 'v'); B(584, 356, 'box', 'mix'); B(648, 356, 'brick'); B(712, 356, 'box', 'c');
@@ -243,7 +303,7 @@ function buildLevel(id) {
     L.goal = { x: 12850, y: 620, hit: false, t: 0 };
     L.width = 13400;
   } else if (id === 4) {
-    L.name = 'Frosty Floppy Peaks'; L.zone = 'World 1-4'; L.theme = THEMES.snow; L.time = 380;
+    L.name = 'Frosty Floppy Peaks'; L.zone = levelZone(4); L.theme = THEMES.snow; L.time = 380;
     G([[-300, 540], [800, 540], [1200, 610], [1600, 560], [2200, 650], [2600, 650], [2900, 540, 'q']]);
     T(-60, 'pine', 1); T(380, 'snowman', 1); T(1000, 'pine', 1.2); T(1450, 'pine', 0.9); T(2400, 'pine', 1.1);
     row(300, 4, 60); B(520, 336, 'box', 'v'); B(584, 336, 'brick'); B(648, 336, 'box', 'mix');
@@ -270,8 +330,8 @@ function buildLevel(id) {
     stair(11700, 6, 600); T(12500, 'pine', 1.2); T(12800, 'snowman', 1);
     L.goal = { x: 12400, y: 600, hit: false, t: 0 };
     L.width = 12900;
-  } else {
-    L.name = 'Cartridge Castle'; L.zone = 'World 1-5'; L.theme = THEMES.castle; L.time = 450;
+  } else if (id === 5) {
+    L.name = 'Cartridge Castle'; L.zone = levelZone(5); L.theme = THEMES.castle; L.time = 450;
     L.lava = 760; L.deathY = 900; L.camBottom = 840;
     G([[-300, 560], [900, 560]]);
     T(-60, 'torch', 1); T(300, 'pillar', 1); T(650, 'torch', 1); T(850, 'pillar', 0.9);
@@ -303,8 +363,106 @@ function buildLevel(id) {
     L.boss = { name: 'GLITCH KING', img: 'e_king', spd: 190, shotN: 2, double: true, jumpV: 1250, arena: [10150, 11500], trigger: 10380, x: 11150, y: -200, hp: 9, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
     L.goal = null; L.goalX = 11150;
     L.width = 11600;
+  } else {
+    // ---------- generated levels: seeded, built from hand-tested sections ----------
+    const cfg = GEN[id]; let seed = id * 7919 + 17;
+    const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+    const rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
+    const cols = ['pink', 'blue', 'yellow', 'green'];
+    L.name = LEVELS[id - 1]; L.zone = levelZone(id); L.theme = THEMES[cfg.theme]; L.time = 420;
+    if (cfg.lava) { L.lava = 760; L.deathY = 900; L.camBottom = 840; }
+    const d = cfg.d, golds = [];
+    let x = -300, y = 560;
+    const foe = (ex, flying) => {
+      const t = flying ? 'bat' : pick(cfg.foes);
+      if (t === 'bat') { E('bat', ex, 0); L.enemies[L.enemies.length - 1].ay = gy(ex) - 190; } else E(t, ex);
+    };
+    const deco = (x0, x1) => { for (let dx = x0 + rr(60, 200); dx < x1 - 60; dx += rr(300, 560)) T(dx, pick(cfg.deco), rr(0.85, 1.3)); };
+    const foes = (x0, x1, n) => { for (let i = 0; i < n; i++) foe(x0 + (x1 - x0) * (i + 0.5) / n + rr(-40, 40)); };
+    const flatPts = (x0, len, amp) => { const pts = [[x0, y]], n = Math.max(1, Math.round(len / 340)); for (let i = 1; i <= n; i++) pts.push([x0 + len * i / n, i === n ? 600 : Math.round(Math.min(650, Math.max(530, 600 + rr(-amp, amp))))]); return pts; };
+    const blockRow = (bx, by) => {
+      const pw = rnd() < 0.5 ? 'mix' : rnd() < 0.5 ? 'glasses' : 'c';
+      B(bx, by, 'box', 'v'); B(bx + 64, by, 'brick'); B(bx + 128, by, 'box', pw); B(bx + 192, by, 'brick'); B(bx + 256, by, 'box', 'v');
+    };
+    const SEG = {
+      start() { G([[-300, 560], [700, 560], [1000, 600]]); deco(-200, 900); row(300, 5, 60); blockRow(520, 336); x = 1000; y = 600; },
+      flat() { const len = 1100; G(flatPts(x, len, 30)); row(x + 200, 6, 64); foes(x + 300, x + len - 100, 1 + (d > 2)); deco(x, x + len); x += len; y = 600; },
+      hills() { const len = 1500; G(flatPts(x, len, 70)); arc(x + 300, x + 1100, 110, 9, 'v'); foes(x + 300, x + len - 150, 1 + Math.floor(d / 2)); deco(x, x + len); x += len; y = 600; },
+      loop() { G([[x, y], [x + 250, 600], [x + 1150, 600]]); D(x + 300, 1); const lp = O(x + 750, 200); ring(lp.cx, lp.cy, 146, 12, 'v'); deco(x + 1000, x + 1150); x += 1150; y = 600; },
+      halfpipe() { G([[x, y], [x + 250, 600], [x + 550, 740], [x + 850, 600], [x + 1100, 600]]); row(x + 450, 5, 50, 'v', 40); foes(x + 900, x + 1080, 1); deco(x + 850, x + 1100); x += 1100; y = 600; },
+      pits() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 300); x += 300; y = 600;
+        const n = 2 + (d > 3); let px = x + 140, prevY = 600;
+        for (let i = 0; i < n; i++) {
+          let py = Math.round(Math.max(420, Math.min(560, prevY - rr(-50, 110)))); if (i === n - 1) py = Math.max(py, 480);
+          P(px, py, 150, 34, cols[i % 4]); row(px + 25, 2, 60, 'v', 0, py - 50);
+          if (i === 1) golds.push([px + 75, py - 160]);
+          prevY = py; px += 150 + rr(150, 200);
+        }
+        if (d > 1) foe(x + (px - x) / 2, true);
+        x = px - 20 + rr(0, 30); G([[x, 600], [x + 400, 600]]); deco(x + 100, x + 400); x += 400; y = 600;
+      },
+      movers() {
+        G([[x, y], [x + 400, 600]]); B(x + 336, 536, 'stone'); deco(x, x + 300); x += 400;
+        M(x + 50, 560, 200, 0, 110, 3.4); M(x + 335, 470, 200, 210, 0, 4.2); M(x + 760, 540, 200, 0, 120, 3.6, 1.5);
+        row(x + 100, 2, 60, 'v', 0, 470); row(x + 390, 3, 50, 'c', 0, 380); row(x + 810, 2, 60, 'v', 0, 450);
+        if (d > 2) foe(x + 500, true);
+        x += 990; G([[x, 600], [x + 300, 600]]); x += 300; y = 600;
+      },
+      spring() {
+        G([[x, y], [x + 300, 600]]); S(x + 220, 1250); x += 300;
+        G([[x, 420], [x + 800, 420]]); row(x + 100, 7, 64, 'v', 0, 360); foes(x + 300, x + 700, 1);
+        B(x + 330, 228, 'box', 'c'); B(x + 394, 228, 'brick'); golds.push([x + 600, 200]); deco(x, x + 800);
+        x += 800; G([[x, 600], [x + 300, 600]]); x += 300; y = 600;
+      },
+      high() {
+        G([[x, y], [x + 1300, 600]]); S(x + 150, 1500);
+        P(x + 220, 260, 160, 34, 'pink'); P(x + 450, 220, 160, 34, 'blue'); P(x + 700, 260, 200, 34, 'yellow');
+        row(x + 240, 3, 50, 'v', 0, 210); row(x + 470, 3, 50, 'v', 0, 170); golds.push([x + 800, 160]);
+        foes(x + 500, x + 1200, 1 + (d > 3)); row(x + 900, 5, 60); deco(x, x + 1300); x += 1300; y = 600;
+      },
+      fort() {
+        G([[x, y], [x + 1300, 600]]); blockRow(x + 200, 376); BR(x + 264, 184, 3, 'brick'); golds.push([x + 328, 130]);
+        foes(x + 600, x + 1250, 2 + Math.floor(d / 2)); row(x + 650, 6, 64); deco(x, x + 1300); x += 1300; y = 600;
+      },
+      stairs() {
+        G([[x, y], [x + 1000, 600]]); stair(x + 150, 3, 600); P(x + 342, 408, 256, 34, pick(cols)); row(x + 370, 4, 56, 'v', 0, 360);
+        stair(x + 598, 3, 600, -1); foes(x + 820, x + 980, 1); deco(x, x + 1000); x += 1000; y = 600;
+      },
+      ramp() {
+        G([[x, y], [x + 200, 520], [x + 850, 690], [x + 1200, 690], [x + 1510, 590, 'q']]); D(x + 900, 1); D(x + 1050, 1);
+        arc(x + 1550, x + 1830, 170, 6, 'v', 520); deco(x, x + 600); x += 1850;
+        G([[x, 620], [x + 300, 620], [x + 600, 600]]); deco(x + 100, x + 600); x += 600; y = 600;
+      },
+      cp() { G([[x, y], [x + 500, 600]]); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
+      goal() {
+        G([[x, y], [x + 300, 600], [x + 1700, 600]]); stair(x + 300, 6, 600);
+        it(x + 750, 120, 'g'); row(x + 650, 3, 60, 'v', 0, 200);
+        L.goal = { x: x + 1050, y: 600, hit: false, t: 0 }; deco(x + 900, x + 1700); L.width = x + 1550; x += 1700;
+      },
+      boss() {
+        G([[x, y], [x + 300, 600], [x + 2000, 600]]); C(x + 150); deco(x, x + 300);
+        const a0 = x + 350, a1 = x + 1700, b = cfg.boss;
+        L.boss = Object.assign({ arena: [a0, a1], trigger: a0 + 230, x: a0 + 950, y: -200, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] }, b);
+        T(a0 - 60, pick(cfg.deco), 1.2); T(a1 + 60, pick(cfg.deco), 1.2);
+        L.goal = null; L.goalX = a0 + 950; L.width = a1 + 100; x += 2000;
+      }
+    };
+    for (const k of cfg.seq.split(' ')) SEG[k]();
+    // exactly three golden carts, spread through the level; other spots get a cassette
+    golds.sort((a, b) => a[0] - b[0]);
+    const want = cfg.boss ? 3 : 2, chosen = new Set();
+    for (let i = 0; i < want && golds.length; i++) chosen.add(Math.min(golds.length - 1, Math.floor((i + 0.5) * golds.length / want)));
+    golds.forEach((g, i) => it(g[0], g[1], chosen.has(i) ? 'g' : 'c'));
+    L.cps.sort((a, b) => a.x - b.x);
   }
+  // keep every bat low enough to bounce on
+  for (const e of L.enemies) if (e.type === 'bat') e.ay = Math.max(e.ay, gy(e.ax) - 200);
   L.gy = gy;
+  // mark chunk ends that butt seamlessly against a neighbour (no cliff shading there)
+  for (const c of L.chunks) for (const o of L.chunks) if (o !== c) {
+    if (Math.abs(o.x0 - c.x1) <= 8 && Math.abs(o.ys[0] - c.ys[c.ys.length - 1]) < 6) { c.joinR = true; o.joinL = true; }
+  }
   // auto-decorate terrain tops (grass blades / flowers / pebbles)
   for (const c of L.chunks) {
     for (let x = c.x0 + 10; x < c.x1 - 10; x += 14 + Math.random() * 22) {

@@ -138,6 +138,22 @@ const Sound = (() => {
              E6 - D6 - B5 - G5 - E5 - G5 - B5 - E6 - G6 - F#6 - E6 - D6 - B5 - - - . . . .
              A5 - C6 - E6 - A6 - G6 - E6 - C6 - A5 - B5 - D#6 - F#6 - B6 - A6 - F#6 - D#6 - B5 -`
     },
+    l6: {
+      bpm: 128, chords: ['G', 'Em', 'C', 'D', 'G', 'Bm', 'C', 'D'], bass: 'r . 5 r . o 5 . r . 5 r . o 5 .',
+      drums: 'k . h k s . h h k . h k s . h s', arp: true, leadType: 'p25',
+      lead: `B4 - D5 - G5 - . B5 - . A5 G5 - E5 - . E5 - G5 - B5 - . E6 - . D6 B5 - G5 - .
+             C5 - E5 - G5 - . C6 - . B5 A5 - G5 - . D5 - F#5 - A5 - . D6 - . C6 A5 - F#5 - .
+             G5 - - - B5 - D6 - . . B5 - G5 - - - F#5 - - - B5 - D6 - . . F#6 - D6 - - -
+             E6 - D6 - C6 - G5 - E5 - G5 - C6 - . . D6 - - - A5 - F#5 - D5 - . . . . . .`
+    },
+    l7: {
+      bpm: 116, chords: ['Dm', 'Bb', 'Gm', 'A', 'Dm', 'F', 'Gm', 'A'], bass: 'r . . r . . 5 . r . . r . 5 . .',
+      drums: 'k . . h s . . h k . . h s . h .', arp: true, leadType: 'triangle',
+      lead: `D5 - - - F5 - A5 - - - G5 - F5 - E5 - D5 - - - . . Bb4 - D5 - F5 - Bb5 - - -
+             G5 - - - Bb5 - D6 - - - C6 - Bb5 - A5 - C#6 - - - A5 - E5 - . . C#5 - E5 - A5 -
+             F5 - E5 - D5 - A4 - . . D5 - F5 - A5 - C6 - - - A5 - F5 - . . A5 - C6 - F6 -
+             D6 - C6 - Bb5 - G5 - D5 - G5 - Bb5 - D6 - C#6 - - - - - E5 - A5 - - - . . . .`
+    },
     boss: {
       bpm: 168, chords: ['Am', 'Am', 'Bb', 'Bb', 'Am', 'Am', 'E', 'E'], bass: 'r r o r r o r 5 r r o r 5 o r 5',
       drums: 'k h s h k k s h k h s h k k s s', arp: false, leadType: 'p12',

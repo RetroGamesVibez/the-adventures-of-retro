@@ -24,7 +24,11 @@ Then open http://localhost:8000.
 ## Layout
 - `index.html` — page shell, loader, touch controls
 - `js/game.js` — engine, physics, rendering, HUD, menus and game flow
-- `js/levels.js` — level builder + 5 stages: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King final boss)
+- `js/levels.js` — level builder + 15 stages in 3 worlds:
+  - World 1: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King boss)
+  - World 2: Boombox Beach, Walkman Waves, Jukebox Jungle, Bassline Bayou, Pressing Plant (lava, Press-O-Tron boss)
+  - World 3: VHS Haunt, Rewind Manor, Synth Space Station (low gravity), Starfield Stereo (low gravity), Glitch Core (lava, Glitch King MAX final boss)
+  - Stages 6–15 are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
 - `js/audio.js` — procedural chiptune music and sound effects (WebAudio)
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 
