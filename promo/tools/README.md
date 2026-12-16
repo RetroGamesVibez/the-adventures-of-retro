@@ -13,3 +13,5 @@ Rebuilds `promo/trailer.mp4` (1080p60) from the live game.
    splice it over the last 7.5 s of the trailer before mixing the voice.
 
 Shots, captions and timing live at the top of `trailer.js`.
+
+`stills.js` makes the 10 Steam images (`node stills.js cand` for candidate frames, then `node stills.js final` with `pick.json`); output goes to `promo/steam/{overlay,clean}`.
