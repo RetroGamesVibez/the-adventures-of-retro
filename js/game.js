@@ -1437,7 +1437,7 @@ const menuTop = n => n <= MENU_ROWS ? 0 : Math.max(0, Math.min(n - MENU_ROWS, me
 function fade(fn) { transition = 0.001; nextAction = fn; }
 const STORY = ['Nostalgia is fading.', 'The Glitch King has scattered every vinyl, cassette', 'and cartridge across the land, and the colours are draining away.', 'Only one hero still remembers how it all felt...', 'RETRO!'];
 function drawStory() {
-  coverImg(IMG.title_bg, 1.2, -T * 6, 0);
+  coverImg(IMG.title_bg, 1.2, W * (0.05 - 0.1 * Math.min(1, stT / 14)), 0); // slow pan that stays inside the image
   ctx.fillStyle = 'rgba(14,4,30,.78)'; ctx.fillRect(0, 0, W, H);
   drawMotes(T * 20, 0);
   const n = Math.min(STORY.length, Math.floor(stT / 1.1) + 1);
