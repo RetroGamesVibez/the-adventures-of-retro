@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 // ---------------- assets ----------------
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
-  'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb',
+  'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
   'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
@@ -42,7 +42,7 @@ function prepSprites() {
   SPR.head = hc;
   SPR.back = { v: darkOf(IMG.i_vinyl, 'rgba(0,0,0,0.25)'), c: darkOf(IMG.i_cassette, 'rgba(0,0,0,0.25)'), t: darkOf(IMG.i_cart, 'rgba(0,0,0,0.25)'), g: IMG.i_gold };
   SPR.anc = {};
-  for (const k of ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt', 'r_thumb']) {
+  for (const k of ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt', 'r_thumb', 'r_idleG', 'r_idleX']) {
     try {
       const im = IMG[k], c = mk(im.width, im.height), g = c.getContext('2d'); g.drawImage(im, 0, 0);
       const d = g.getImageData(0, 0, c.width, c.height).data, y0 = k === 'r_ball' ? 0 : Math.floor(c.height * 0.15), y1 = k === 'r_ball' ? c.height : Math.floor(c.height * 0.6);
@@ -248,7 +248,7 @@ function startLevel(n, fromCP) {
   P = {
     x: sx, y: L.gy(sx), vx: 0, vy: 0, gs: 0, theta: 0, dth: 0, ground: true, dir: 1, rolling: false, ball: false, crouch: false,
     charge: 0, jumping: false, airSpun: false, jumpBuf: 0, fireBuf: 0, coyote: 0, inv: 0, hurtT: 0, groove: false, star: 0,
-    turbo: 0, anim: 0, spin: 0, loop: null, phi: 0, trav: 0, onM: null, dead: false, sq: 1, ctl: 0, auto: false, pose: 0, skid: 0, trailT: 0
+    turbo: 0, anim: 0, spin: 0, loop: null, phi: 0, trav: 0, onM: null, dead: false, sq: 1, ctl: 0, auto: false, pose: 0, idleT: 0, skid: 0, trailT: 0
   };
   game.time = L.time;
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
@@ -364,6 +364,11 @@ function updatePlayer(dt) {
     }
   }
   if (P.ctl > 0) { P.ctl -= dt; L_ = R_ = D_ = 0; P.jumpBuf = 0; }
+  // idle timer: standing still with no input -> fidget poses (with a little pop when the pose changes)
+  if (P.ground && !P.ball && !P.auto && Math.abs(P.gs) < 12 && !L_ && !R_ && !D_ && !J_ && !inp.u && !inp.f) {
+    const was = P.idleT; P.idleT += dt;
+    for (const k of [3, 4.4, 7]) if (was < k && P.idleT >= k) P.sq = 1.05;
+  } else P.idleT = 0;
   if (P.hurtT > 0 && !P.ground) { L_ = R_ = 0; }
   const top = P.turbo >= 1 ? TURBO_TOP : TOP;
 
@@ -1134,7 +1139,7 @@ function playerFrame() {
   if (P.ball || P.crouch) return 'r_ball';
   if (!P.ground && !P.loop) return P.vy < 120 ? 'r_jump' : 'r_run4';
   const sp = Math.abs(P.gs);
-  if (sp < 12) return 'r_idle';
+  if (sp < 12) return P.idleT >= 7 ? 'r_idleX' : P.idleT >= 3 && P.idleT < 4.4 ? 'r_idleG' : 'r_idle';
   return RUN[Math.floor(P.anim) % 4];
 }
 function drawRetroSprite(key, x, y, th, dir, spin, alpha = 1, sq = 1) {
@@ -1174,7 +1179,8 @@ function drawPlayer() {
   }
   if (P.dead) { drawRetroSprite('r_hurt', P.x, P.y, P.spin * 0.6, P.dir, 0); return; }
   const ri = RUN.indexOf(key), py = P.y + (ri >= 0 ? RUN_BOB[ri] : 0);
-  drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq);
+  const breathe = key.startsWith('r_idle') ? 1 + Math.sin(T * 3.2) * 0.012 : 1;
+  drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq * breathe);
   if (P.star > 0) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.25 + 0.15 * Math.sin(T * 20); drawRetroSprite(key, P.x, py, th, P.dir, P.spin, 1, P.sq); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   if (P.ball && (spd > 300 || P.crouch)) {
     ctx.strokeStyle = 'rgba(255,240,220,.5)'; ctx.lineWidth = 4;
@@ -1523,8 +1529,8 @@ function drawStory() {
 // ---------------- world map ----------------
 // Node and path coordinates are percentages of the painted map image.
 const MAPS = [
-  { img: 'map1', name: 'Nostalgia Valley', song: 'map1', nodes: [[15, 70], [21, 54], [46, 29], [55, 66], [66, 46]],
-    paths: [[[13, 62]], [[30, 42], [40, 33]], [[51, 40], [48, 54]], [[72, 71], [82, 65], [81, 54], [73, 48]]], entry: null, exit: [[85, 44], [93, 49], [101, 51]] },
+  { img: 'map1', name: 'Nostalgia Valley', song: 'map1', nodes: [[15, 70], [44, 28], [55, 66], [83, 33], [66, 46]],
+    paths: [[[21, 54], [30, 41], [38, 32]], [[51, 40], [48, 54]], [[72, 71], [82, 63], [85, 48]], [[76, 36], [71, 42]]], entry: null, exit: [[60, 38], [57, 22], [62, 10], [76, 5], [101, 3]] },
   { img: 'map2', name: 'Mixtape Coast', song: 'map2', nodes: [[16, 54], [45, 27], [45, 64], [84, 60], [75, 32]],
     paths: [[[20, 38], [33, 31]], [[53, 30], [57, 40], [49, 53]], [[47, 77], [64, 78], [77, 71]], [[90, 52], [86, 41], [80, 37]]], entry: [[-1, 50], [8, 52]], exit: [[84, 24], [93, 19], [101, 17]] },
   { img: 'map3', name: 'Glitch Frontier', song: 'map3', nodes: [[22, 72], [20, 42], [40, 13], [55, 56], [77, 28]],
