@@ -101,9 +101,9 @@ window.__overlay = (ctx) => {
     const k = ease((t - 2.2) / 0.6);
     if (k > 0) {
       ctx.fillStyle = 'rgba(18,6,31,' + (0.72 * k) + ')'; ctx.fillRect(0, 0, W, H);
-      ctx.save(); ctx.globalAlpha = k; c.drawLogo(W / 2, H * 0.42, W * 0.62 * (0.9 + 0.1 * k)); ctx.restore();
+      ctx.save(); ctx.globalAlpha = k; c.drawLogo(W / 2, window.__noSteam ? H * 0.48 : H * 0.42, W * 0.62 * (0.9 + 0.1 * k)); ctx.restore();
       const k2 = ease((t - 3.2) / 0.5);
-      if (k2 > 0) {
+      if (k2 > 0 && !window.__noSteam) {
         ctx.globalAlpha = k2; const y = H * 0.83 + (1 - k2) * 30, bw = 560, bh = 84;
         ctx.fillStyle = '#1b0b2e'; ctx.beginPath(); ctx.roundRect(W / 2 - bw / 2 + 6, y - bh / 2 + 8, bw, bh, 20); ctx.fill();
         const gr = ctx.createLinearGradient(0, y - bh / 2, 0, y + bh / 2); gr.addColorStop(0, '#ff6a9a'); gr.addColorStop(1, '#d0174f');
@@ -142,9 +142,10 @@ window.setKeys = arr => { const want = new Set(arr);
   const errs = []; p.on('pageerror', e => errs.push(e.message));
   await p.goto('http://localhost:8765/?capture'); await p.waitForFunction(() => window.__cap && window.__retro, null, { timeout: 30000 });
   await p.evaluate(HELPERS);
+  if (process.env.NOSTEAM) await p.evaluate(() => { window.__noSteam = true; });
   const shots = ONLY ? S.filter(s => ONLY.includes(s.id)) : S;
   let ff = null, vt = 0;
-  if (MODE === 'full') ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), OUT + '/video.mp4'], { stdio: ['pipe', 'inherit', 'inherit'] });
+  if (MODE === 'full' || MODE === 'video') ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(FPS), '-c:v', 'mjpeg', '-i', '-', '-c:v', 'libx264', '-preset', 'medium', '-crf', '17', '-pix_fmt', 'yuv420p', '-r', String(FPS), OUT + (MODE === 'video' ? '/video_part.mp4' : '/video.mp4')], { stdio: ['pipe', 'inherit', 'inherit'] });
   const timeline = [];
   for (const s of shots) {
     await p.evaluate(`window.__rec=false; window.__ov={}; setKeys([]); ${s.setup};`);
@@ -168,8 +169,9 @@ window.setKeys = arr => { const want = new Set(arr);
     process.stdout.write(s.id + ' ');
   }
   console.log('\nerrors:', errs.slice(0, 5));
-  fs.writeFileSync(OUT + '/timeline.json', JSON.stringify(timeline, null, 1));
-  if (ff) {
+  if (!ONLY) fs.writeFileSync(OUT + '/timeline.json', JSON.stringify(timeline, null, 1));
+  if (ff && MODE === 'video') { ff.stdin.end(); await new Promise(r => ff.on('close', r)); }
+  else if (ff) {
     ff.stdin.end(); await new Promise(r => ff.on('close', r));
     // ---- audio ----
     const fx = await p.evaluate(() => window.__fx);
