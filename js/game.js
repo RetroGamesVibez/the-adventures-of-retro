@@ -20,9 +20,9 @@ addEventListener('resize', resize);
 
 // ---------------- assets ----------------
 const IMG = {};
-const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
+const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -332,7 +332,7 @@ function hurt(src) {
   if (CAP && window.__god) return;
   if (P.inv > 0 || P.star > 0 || P.dead || state !== 'play') return;
   const kx = sgn(P.x - (src ? src.x : P.x - P.dir)) || -P.dir;
-  const knock = () => { P.ground = false; P.loop = null; P.vine = null; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
+  const knock = () => { P.ground = false; P.loop = null; P.vine = null; P.cannon = null; P.blast = 0; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
   if (P.groove) { P.groove = false; Sound.fx('hurt'); knock(); sparkle(P.x, P.y - 50, 14, '#ff6fa8'); return; }
   if (game.vinyl > 0) {
     const n = Math.min(game.vinyl, 24); game.vinyl = 0; Sound.fx('scatter'); Sound.fx('hurt');
@@ -347,7 +347,7 @@ function hurt(src) {
 function die() {
   if (CAP && window.__god) return;
   if (P.dead) return;
-  P.dead = true; P.vine = null; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
+  P.dead = true; P.vine = null; P.cannon = null; P.blast = 0; P.flip = false; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
   sparkle(P.x, P.y - 70, 14, '#ffffff', 340);
   Sound.stop(); Sound.fx('die'); cam.shake = 6; setState('dying');
 }
@@ -403,6 +403,7 @@ function updatePlayer(dt) {
 
   if (P.loop) return updateLoop(dt, R_);
   if (P.vine) return W2.vineUpdate(dt, L_, R_, D_);
+  if (P.cannon || P.flip || P.blast > 0) return W3.playerUpdate(dt, L_, R_, D_);
 
   if (P.ground) {
     // moving platform carry
@@ -559,7 +560,7 @@ function collect(it) {
 }
 
 // ---------------- enemies ----------------
-const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40] };
+const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40], ghost: [30, 40], book: [32, 32], ufo: [40, 30], comet: [30, 30], virus: [28, 60] };
 const EIMG = t => IMG[t === 'bat' ? 'e_floppy' : 'e_' + t];
 function killEnemy(e, flip) {
   if (!e.alive) return; e.alive = false; e.dead = 0; e.flip = flip;
@@ -593,7 +594,7 @@ function updateEnemies(dt) {
       if (!e.init) { e.init = 1; e.ground = true; e.cd = rnd(0.4, 1.4); }
       if (e.ground) { e.vx = 0; e.cd = Math.max(0, e.cd - dt); if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
       const w = bodyMove(e, dt, 22, 52, 0); if (w) e.vx = -e.vx;
-    } else if (e.type !== 'bat') { W2.enemy(e, dt);
+    } else if (e.type !== 'bat') { W2.enemy(e, dt); W3.enemy(e, dt);
     } else if (e.type === 'bat') {
       if (!e.mode) { e.mode = 'fly'; e.cd = 1; }
       e.cd -= dt;
@@ -616,7 +617,8 @@ function updateEnemies(dt) {
     const [hw, hh] = EBOX[e.type];
     const cen = W2.CENTRED[e.type], top = cen ? e.y - hh / 2 : e.y - hh, bot = cen ? e.y + hh / 2 : e.y;
     const h = ph();
-    if (P.x + HW > e.x - hw && P.x - HW < e.x + hw && P.y > top && P.y - h < bot) {
+    const pb = P.flip ? P.y + h : P.y, pt = P.flip ? P.y : P.y - h;
+    if (P.x + HW > e.x - hw && P.x - HW < e.x + hw && pb > top && pt < bot) {
       if (P.star > 0) { killEnemy(e, true); continue; }
       if (e.type === 'pad' && e.state === 'shell') {
         e.state = 'slide'; e.dir = P.x < e.x ? 1 : -1; Sound.fx('stomp'); P.inv = Math.max(P.inv, 0.2); addScore(200, e.x, e.y - 60);
@@ -707,10 +709,11 @@ function step(dt) {
     game.time -= dt; if (game.time <= 0) { game.time = 0; die(); }
   }
   W2.update(dt);
+  W3.update(dt);
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
-  let cx = P.x, cy = P.y - ph() / 2;
+  let cx = P.x, cy = P.flip ? P.y + ph() / 2 : P.y - ph() / 2;
   if (P.loop) { const lp = P.loop, k = ph() / 2 / lp.r; cx = P.x + (lp.cx - P.x) * k; cy = P.y + (lp.cy - P.y) * k; } // body centre follows the loop
   // items
   for (const it of L.items) {
@@ -1172,7 +1175,7 @@ function drawEnemy(e) {
     const im = IMG.e_floppy, w = im.width * 0.36, h = im.height * 0.36, flap = Math.sin(e.t * (e.mode === 'dive' ? 26 : 14));
     ctx.save(); ctx.translate(e.x, e.y); if (e.dir > 0) ctx.scale(-1, 1); ctx.rotate(e.mode === 'dive' ? -0.35 : 0); ctx.scale(1, 1 - flap * 0.13);
     ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
-  } else W2.drawEnemy(e);
+  } else { W2.drawEnemy(e); W3.drawEnemy(e); }
 }
 function drawBoss(B) {
   if (!B || (!B.alive && B.state !== 'dying') || B.state === 'wait') return;
@@ -1220,7 +1223,13 @@ function drawRetroSprite(key, x, y, th, dir, spin, alpha = 1, sq = 1) {
   }
   ctx.restore();
 }
+// Retro is hidden inside a speaker cannon, and drawn upside down in a gravity-flip zone
 function drawPlayer() {
+  if (P.cannon && !P.dead) return;
+  if (!P.flip) return drawPlayer0();
+  ctx.save(); ctx.translate(0, P.y); ctx.scale(1, -1); ctx.translate(0, -P.y); drawPlayer0(); ctx.restore();
+}
+function drawPlayer0() {
   const key = playerFrame(); P.img = key;
   const spd = P.ground ? Math.abs(P.gs) : Math.abs(P.vx);
   P.spin += (P.ball ? (P.crouch ? 10 + P.charge * 20 : 14 + spd / 50) : 0) / 60;
@@ -1305,6 +1314,7 @@ function drawGoal(g) {
   ctx.restore();
 }
 function drawMover(m) {
+  if (m.skin) return W3.drawRock(m);
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(SPR.glowBlue, m.x - 10, m.y + 10, m.w + 20, 70); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const im = IMG.i_cassette, h = m.w * im.height / im.width;
   ctx.drawImage(im, m.x, m.y - 8, m.w, h);
@@ -1388,6 +1398,7 @@ function renderWorld() {
   for (const p of L.plats) if (!p.skin && p.x + p.w > vx0 && p.x < vx1) { ctx.fillStyle = 'rgba(40,10,60,.22)'; rr(ctx, p.x + 14, p.y + 14, p.w, Math.min(p.h, 80), 10); ctx.fill(); }
   for (const p of L.plats) if (!p.skin && p.x + p.w > vx0 && p.x < vx1) ctx.drawImage(p.art, p.x, p.y, p.w, p.h);
   W2.drawBack();
+  W3.drawBack();
   for (const c of L.chunks) drawChunk(c);
   if (L.lava) drawLava();
   for (const c of L.cps) if (c.x > vx0 && c.x < vx1) drawCP(c);
@@ -1423,7 +1434,9 @@ function renderWorld() {
   for (const s of shots) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowPink, s.x - 30, s.y - 30, 60, 60); ctx.globalCompositeOperation = 'source-over'; drawImg(IMG.i_vinyl, s.x, s.y, 30, 30, false, s.rot, 0.5, 0.5); }
   drawPlayer();
   W2.drawFront();
+  W3.drawFront();
   drawParticles();
+  W3.drawDark();
   for (const p of pops) { ctx.globalAlpha = 1 - p.t; txt(p.txt, p.x, p.y - p.t * 60, 24, { align: 'center', fill: p.col, lw: 5 }); ctx.globalAlpha = 1; }
   ctx.restore();
   drawForeground();

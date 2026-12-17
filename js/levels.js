@@ -85,6 +85,20 @@ const THEMES = {
     sky: ['#0a0a28', '#3a1a5a'], haze: 'rgba(120,90,220,', hills: ['#2a2a58', '#14143a'],
     sun: [0.3, 0.22], sunCol: 'rgba(160,240,255,', fg: '#04041a', grade: 'rgba(40,20,120,0.08)', flora: 'lights'
   },
+  manor: {
+    far: 'l14_far', mid: 'l14_mid', music: 'l7', pattern: 'bricks',
+    earth: '#4a3048', band: '#2a1a2e', bandHi: '#8a5a7a', speck: '#22142a',
+    top: '#7a4a3a', topHi: '#c08a5a', topLo: '#4a2a22', lip: '#6a3a2e',
+    sky: ['#0e2a30', '#3a6a6a'], haze: 'rgba(140,200,200,', hills: ['#2a2a40', '#141428'],
+    sun: [0.5, 0.05], sunCol: 'rgba(200,255,240,', fg: '#08060f', grade: 'rgba(60,120,140,0.08)', flora: 'rubble'
+  },
+  starfield: {
+    far: 'l15_far', mid: 'l15_mid', music: 'l3', pattern: 'grid', lowGrav: 0.72,
+    earth: '#3a2a5a', band: '#ff7ad0', bandHi: '#ffd0f0', speck: '#1a1430',
+    top: '#6a5aa0', topHi: '#d8c8ff', topLo: '#3a2a6a', lip: '#ff7ad0', glowEdge: true,
+    sky: ['#0a0a28', '#2a1a4a'], haze: 'rgba(160,110,230,', hills: ['#2a2058', '#120c30'],
+    sun: [0.68, 0.22], sunCol: 'rgba(255,200,140,', fg: '#04041a', grade: 'rgba(80,30,140,0.08)', flora: 'lights'
+  },
   core: {
     far: 'l11_far', mid: 'l11_mid', music: 'l5', pattern: 'grid', weather: 'embers',
     earth: '#2a0a2a', band: '#ff2a5a', bandHi: '#ff9ad0', speck: '#14041a',
@@ -106,18 +120,19 @@ const GEN = {
   9: { theme: 'bayou', d: 3, swamp: true, bpm: 100, seq: 'start flat beatpads cp gators beatstairs cp beatpads gators goal', deco: ['tree', 'mushroom', 'bush', 'mushroom'], foes: ['gator', 'gator', 'hop'] },
   10: { theme: 'factory', d: 3, lava: true, seq: 'start flat presses cp belts fort cp beltpress presses boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['bot', 'crt', 'bot', 'pad'],
     boss: { name: 'PRESS-O-TRON', img: 'e_boss', spd: 175, shotN: 2, hp: 7 } },
-  11: { theme: 'haunted', d: 3, seq: 'start flat pits fort cp halfpipe movers stairs cp high pits hills goal', deco: ['deadtree', 'tomb', 'lamp', 'mushroom', 'tomb'], foes: ['bat', 'crt', 'hop', 'bat'] },
-  12: { theme: 'haunted', d: 4, seq: 'start hills movers pits cp spring fort loop movers cp pits stairs high goal', deco: ['deadtree', 'tomb', 'deadtree', 'lamp'], foes: ['bat', 'hop', 'pad', 'crt'] },
-  13: { theme: 'space', d: 4, seq: 'start flat high pits cp movers loop spring cp pits fort halfpipe movers goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'bat', 'crt', 'pad'] },
-  14: { theme: 'space', d: 5, seq: 'start hills pits movers cp high fort pits ramp cp movers spring pits stairs goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'bat', 'pad', 'crt', 'bat'] },
-  15: { theme: 'core', d: 5, lava: true, seq: 'start flat pits movers cp fort stairs pits cp spring movers pits flat boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['hop', 'bat', 'pad', 'crt', 'bat'],
+  // World 3
+  11: { theme: 'haunted', d: 3, dark: true, seq: 'start flat hauntrun cp pits fort cp hauntrun stairs high goal', deco: ['deadtree', 'tomb', 'mushroom', 'tomb'], foes: ['crt', 'hop', 'pad'] },
+  12: { theme: 'manor', d: 4, seq: 'start flat crumblebridge cp pendulums crumbleclimb cp pendulums crumblebridge goal', deco: ['lamp', 'pillar', 'torch', 'lamp'], foes: ['crt', 'hop', 'pad'] },
+  13: { theme: 'space', d: 4, seq: 'start flat flipzone cp ufos stairs cp flipzone movers goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'crt', 'pad'] },
+  14: { theme: 'starfield', d: 5, seq: 'start flat cannons cp asteroids high cp cannons asteroids goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'pad', 'crt'] },
+  15: { theme: 'core', d: 5, lava: true, seq: 'start flat lasers cp chase cp lasers pits chase boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['virus', 'virus', 'hop', 'pad'],
     boss: { name: 'GLITCH KING MAX', img: 'e_king', spd: 215, shotN: 3, double: true, jumpV: 1300, hp: 12 } }
 };
 
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -167,6 +182,13 @@ function buildLevel(id) {
   const VINE = (ax, ay, len, a = 0.6) => L.vines.push({ ax, ay, len, a, av: 0, cool: 0 });
   const BEAT = (x, y, w, grp) => { const p = { x, y, w, h: 30, col: 'pink', skin: 'beat', beat: grp, off: false }; L.plats.push(p); L.beatPlats.push(p); return p; };
   const BELT = (x, y, w, sp) => { const p = { x, y, w, h: 40, col: 'blue', skin: 'belt', belt: sp }; L.plats.push(p); return p; };
+  // World 3 pieces
+  const LANT = x => L.lanterns.push({ x, y: gy(x), lit: false });
+  const CRUMB = (x, y, w = 140) => { const p = { x, y, w, h: 30, col: 'pink', skin: 'crumble', st: 'solid', t: 0, off: false }; L.plats.push(p); L.crumbles.push(p); return p; };
+  const PEND = (ax, ay, len, per = 2.4, ph = 0, amp = 0.95) => L.pendulums.push({ ax, ay, len, per, ph, amp, r: 42, a: 0, bx: ax, by: ay + len });
+  const CEIL = (x, y, w) => L.plats.push({ x, y, w, h: 40, col: 'blue', skin: 'ceil', ceil: true });
+  const CANNON = (x, y, o) => { const c = Object.assign({ x, y, a: -0.6, held: 0, kick: 0 }, o); if (o.to) c.a = Math.atan2(o.to[1] - y, o.to[0] - x); L.cannons.push(c); return c; };
+  const LASER = (x, h = 310, per = 2.4, ph = 0) => { const y1 = gy(x); L.lasers.push({ x, y0: y1 - h, y1, per, ph, on: false }); };
   const PRESS = (x, w = 150, per = 2.6, ph = 0) => { const y0 = gy(x); L.crushers.push({ x, w, gy: y0, y: y0 - 330, per, ph, u: 0, vy: 0 }); };
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
@@ -393,6 +415,7 @@ function buildLevel(id) {
     L.name = LEVELS[id - 1]; L.zone = levelZone(id); L.theme = THEMES[cfg.theme]; L.time = 420;
     if (cfg.lava || cfg.swamp) { L.lava = 760; L.deathY = 900; L.camBottom = 840; L.swamp = !!cfg.swamp; }
     if (cfg.water) { L.camBottom = 1120; L.deathY = 1300; }
+    L.dark = !!cfg.dark;
     L.bpm = cfg.bpm;
     const d = cfg.d, golds = [];
     let x = -300, y = 560;
@@ -408,7 +431,7 @@ function buildLevel(id) {
       B(bx, by, 'box', 'v'); B(bx + 64, by, 'brick'); B(bx + 128, by, 'box', pw); B(bx + 192, by, 'brick'); B(bx + 256, by, 'box', 'v');
     };
     const SEG = {
-      start() { G([[-300, 560], [700, 560], [1000, 600]]); deco(-200, 900); row(300, 5, 60); blockRow(520, 336); x = 1000; y = 600; },
+      start() { G([[-300, 560], [700, 560], [1000, 600]]); if (L.dark) LANT(420); deco(-200, 900); row(300, 5, 60); blockRow(520, 336); x = 1000; y = 600; },
       flat() { const len = 1100; G(flatPts(x, len, 30)); row(x + 200, 6, 64); foes(x + 300, x + len - 100, 1 + (d > 2)); deco(x, x + len); x += len; y = 600; },
       hills() { const len = 1500; G(flatPts(x, len, 70)); arc(x + 300, x + 1100, 110, 9, 'v'); foes(x + 300, x + len - 150, 1 + Math.floor(d / 2)); deco(x, x + len); x += len; y = 600; },
       loop() { G([[x, y], [x + 250, 600], [x + 1150, 600]]); D(x + 300, 1); const lp = O(x + 750, 200); ring(lp.cx, lp.cy, 146, 12, 'v'); deco(x + 1000, x + 1150); x += 1150; y = 600; },
@@ -544,7 +567,75 @@ function buildLevel(id) {
         for (let i = 0; i < 3; i++) PRESS(x + 400 + i * 330, 140, 2.2, i * 0.6);
         row(x + 380, 10, 90, 'v', 0, 500); golds.push([x + 730, 500]); x += 1500; y = 600;
       },
-      cp() { G([[x, y], [x + 500, 600]]); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
+      // ---- VHS Haunt: lights out — the glasses glow, lanterns light the way, ghosts drift after you ----
+      hauntrun() {
+        const len = 1700; G(flatPts(x, len, 40)); LANT(x + 120); LANT(x + 900);
+        for (let i = 0; i < 2 + (d > 3); i++) { E('ghost', x + 600 + i * 500, gy(x + 600 + i * 500) - 220); }
+        row(x + 300, 5, 64); blockRow(x + 1150, 376); golds.push([x + 1278, 250]); foes(x + 1400, x + 1650, 1); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Rewind Manor: floors crumble away and rewind back; giant clock pendulums swing ----
+      crumblebridge() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 260); x += 300;
+        const n = 6 + (d > 4); for (let i = 0; i < n; i++) { CRUMB(x + 40 + i * 170, 560 - Math.round(Math.sin(i * 1.3) * 40)); row(x + 75 + i * 170, 2, 60, 'v', 0, 500 - Math.round(Math.sin(i * 1.3) * 40)); }
+        E('book', x + 85 * n, 330); golds.push([x + 85 * n, 230]);
+        x += 40 + n * 170 + 30; G([[x, 600], [x + 400, 600]]); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      crumbleclimb() {
+        const len = 1500; G([[x, y], [x + len, 600]]);
+        [[150, 500], [380, 410], [610, 320], [840, 230], [1070, 320]].forEach(([dx, yy]) => { CRUMB(x + dx, yy, 150); row(x + dx + 35, 2, 70, 'v', 0, yy - 50); });
+        golds.push([x + 915, 120]); E('book', x + 700, 200); foes(x + 1250, x + 1480, 1); deco(x, x + len); x += len; y = 600;
+      },
+      pendulums() {
+        const len = 1600; G([[x, y], [x + len, 600]]);
+        for (let i = 0; i < 3 + (d > 4); i++) { PEND(x + 350 + i * 360, 110, 390, 2.4, i * 1.4); it(x + 350 + i * 360, 470, 'c'); }
+        row(x + 200, 3, 60); E('book', x + 900, 260); golds.push([x + 530 + 360, 340]); deco(x, x + 150); x += len; y = 600;
+      },
+      // ---- Synth Space Station: gravity-flip zones — walk the ceiling, jump "down" across the gaps ----
+      flipzone() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 250); x += 300;
+        const z = x, len = 1700; L.flipZones.push({ x0: z - 60, x1: z + len });
+        const ceils = [[z - 150, 150, 560], [z + 540, 150, 420], [z + 1090, 110, 360], [z + 1580, 150, 400]];
+        ceils.forEach(([cx, cy, w]) => { CEIL(cx, cy, w); row(cx + 60, Math.floor((w - 80) / 80), 80, 'v', 0, cy + 100); });
+        for (let i = 0; i < 3; i++) { const g0 = ceils[i][0] + ceils[i][2], g1 = ceils[i + 1][0], mx = (g0 + g1) / 2; arc(mx - 90, mx + 90, -140, 3, 'v', ceils[i][1] + 120); }
+        golds.push([z + 1270, 380]); if (d > 3) E('ufo', z + 800, 470);
+        x = z + len; G([[x, 600], [x + 600, 600]]); deco(x + 150, x + 600); x += 600; y = 600;
+      },
+      ufos() {
+        const len = 1600; G(flatPts(x, len, 30)); for (let i = 0; i < 2; i++) E('ufo', x + 500 + i * 600, 260);
+        blockRow(x + 650, 376); row(x + 200, 4, 64); BR(x + 1150, 440, 3, 'brick'); golds.push([x + 1214, 360]); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Starfield Stereo: speaker cannons fire Retro across the void; drifting asteroids ----
+      cannons() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 260); x += 300;
+        const c1 = [x + 140, 460], c2 = [x + 680, 230], c3 = [x + 1230, 380], land = [x + 1720, 560];
+        CANNON(c1[0], c1[1], { sweep: [-1.3, -0.1], per: 2.6 }); CANNON(c2[0], c2[1], { to: c3, auto: true }); CANNON(c3[0], c3[1], { to: land, auto: true });
+        for (const [a, b] of [[c1, c2], [c2, c3]]) for (let i = 1; i < 4; i++) it(a[0] + (b[0] - a[0]) * i / 4, a[1] + (b[1] - a[1]) * i / 4 - 36);
+        golds.push([c2[0], c2[1] - 170]); it(c2[0], c2[1] - 110, 'c');
+        x += 1600; G([[x, 600], [x + 600, 600]]); foes(x + 350, x + 580, 1); deco(x + 100, x + 600); x += 600; y = 600;
+      },
+      asteroids() {
+        G([[x, y], [x + 300, 600]]); x += 300;
+        M(x + 90, 520, 220, 0, 110, 3.2); M(x + 470, 430, 200, 250, 0, 4.4); M(x + 1000, 480, 220, 0, -140, 3.6, 1); M(x + 1330, 380, 200, 0, 120, 3, 2);
+        for (const m of L.movers.slice(-4)) { m.skin = 'rock'; row(m.x + 50, 2, 70, 'v', 0, m.y - 60); }
+        E('comet', 0, 0); Object.assign(L.enemies[L.enemies.length - 1], { ax: x + 400, ay: 300, r: 100 });
+        E('comet', 0, 0); Object.assign(L.enemies[L.enemies.length - 1], { ax: x + 1180, ay: 300, r: 110, ph: 2 });
+        golds.push([x + 1430, 220]);
+        x += 1620; G([[x, 600], [x + 400, 600]]); deco(x + 60, x + 400); x += 400; y = 600;
+      },
+      // ---- Glitch Core: laser gates, and a wall of corruption that chases you ----
+      lasers() {
+        const len = 1700; G([[x, y], [x + len, 600]]);
+        for (let i = 0; i < 4; i++) { LASER(x + 300 + i * 340, 320, 2.4, i * 0.55); row(x + 330 + i * 340, 3, 50, 'v', 0, 540); }
+        E('virus', x + 800); golds.push([x + 980, 420]); deco(x, x + 200); x += len; y = 600;
+      },
+      chase() {
+        G([[x, y], [x + 700, 600]]); row(x + 300, 6, 64); const x0 = x + 250;
+        let cx = x + 700;
+        for (let i = 0; i < 5; i++) { cx += 160; const len = 380 + (i * 97) % 140, h = 600 - (i % 2) * 40; G([[cx, h], [cx + len, h]]); row(cx + 60, 4, 70, 'v', 0, h - 64); if (i === 2) E('virus', cx + len - 80); if (i === 3) golds.push([cx - 80, h - 220]); cx += len; }
+        cx += 160; G([[cx, 600], [cx + 700, 600]]); L.chases.push({ x0, x1: cx + 300, wx: 0, on: false, done: false });
+        x = cx + 700; y = 600;
+      },
+      cp() { G([[x, y], [x + 500, 600]]); if (L.dark) LANT(x + 160); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
       goal() {
         G([[x, y], [x + 300, 600], [x + 1700, 600]]); stair(x + 300, 6, 600);
         it(x + 750, 120, 'g'); row(x + 650, 3, 60, 'v', 0, 200);
