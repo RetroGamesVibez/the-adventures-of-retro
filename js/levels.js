@@ -43,6 +43,20 @@ const THEMES = {
     sky: ['#3cb6ff', '#c8f4ff'], haze: 'rgba(210,245,255,', hills: ['#6fd6c8', '#3fb0a8'],
     sun: [0.7, 0.14], sunCol: 'rgba(255,250,210,', fg: '#1a6a5a', grade: 'rgba(255,230,170,0.06)', flora: 'pebbles'
   },
+  sunset: {
+    far: 'l12_far', mid: 'l12_mid', music: 'l6',
+    earth: '#c9845a', band: '#9a4e4a', bandHi: '#ffc08a', speck: '#7a3a3a',
+    top: '#ffcf8a', topHi: '#fff0c8', topLo: '#d08a5a', lip: '#e8a070',
+    sky: ['#6a2a7a', '#ffb07a'], haze: 'rgba(255,170,190,', hills: ['#8a4a8a', '#4a2a5a'],
+    sun: [0.62, 0.42], sunCol: 'rgba(255,190,140,', fg: '#2a1030', grade: 'rgba(255,120,160,0.07)', flora: 'pebbles'
+  },
+  bayou: {
+    far: 'l13_far', mid: 'l13_mid', music: 'l9',
+    earth: '#4a4a2e', band: '#2e321e', bandHi: '#8a8a52', speck: '#22261a',
+    top: '#6a9a3a', topHi: '#b8e07a', topLo: '#3a5a22', lip: '#4e7a2e',
+    sky: ['#0e3a34', '#8ac89a'], haze: 'rgba(150,220,170,', hills: ['#1e4a3a', '#0e2a22'],
+    sun: [0.55, 0.3], sunCol: 'rgba(220,255,170,', fg: '#06180f', grade: 'rgba(40,140,90,0.08)', flora: 'flowers'
+  },
   jungle: {
     far: 'l7_far', mid: 'l7_mid', music: 'l2',
     earth: '#7a4f2e', band: '#4e301c', bandHi: '#a8744a', speck: '#3a2414',
@@ -85,11 +99,12 @@ const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy
 const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
 // Recipes for the generated levels (6+). Each word is a hand-tested section type.
 const GEN = {
-  6: { theme: 'beach', d: 1, seq: 'start flat loop pits hills cp spring fort ramp cp high flat goal', deco: ['palm', 'palm', 'bush', 'rock', 'cassette'], foes: ['crt', 'crt', 'pad', 'hop'] },
-  7: { theme: 'beach', d: 2, seq: 'start hills pits flat movers cp loop fort spring pits cp ramp high goal', deco: ['palm', 'palm', 'rock', 'vinylprop'], foes: ['crt', 'pad', 'hop', 'bat'] },
-  8: { theme: 'jungle', d: 2, seq: 'start flat fort halfpipe pits cp stairs loop movers cp high hills goal', deco: ['tree', 'mushroom', 'bush', 'tree', 'flowers'], foes: ['crt', 'hop', 'bat', 'pad'] },
-  9: { theme: 'jungle', d: 3, seq: 'start hills movers spring pits cp halfpipe fort ramp cp pits high movers goal', deco: ['tree', 'mushroom', 'mushroom', 'bush'], foes: ['hop', 'bat', 'pad', 'crt'] },
-  10: { theme: 'factory', d: 3, lava: true, seq: 'start flat fort pits cp stairs movers loop cp spring pits boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['crt', 'pad', 'hop', 'bat'],
+  // World 2: every stage is built around its own signature mechanic
+  6: { theme: 'beach', d: 1, seq: 'start flat boomgap cp crabs boomtower cp loop boomgap goal', deco: ['palm', 'palm', 'bush', 'rock', 'cassette'], foes: ['crab', 'crab', 'crt'] },
+  7: { theme: 'sunset', d: 2, water: true, seq: 'start flat lagoon cp crabs reef cp lagoon pits goal', deco: ['palm', 'rock', 'palm', 'vinylprop'], foes: ['crab', 'pad', 'hop'] },
+  8: { theme: 'jungle', d: 2, seq: 'start flat vines cp halfpipe canopy cp stairs vines hills goal', deco: ['tree', 'mushroom', 'bush', 'tree', 'flowers'], foes: ['hop', 'crt', 'pad'] },
+  9: { theme: 'bayou', d: 3, swamp: true, bpm: 100, seq: 'start flat beatpads cp gators beatstairs cp beatpads gators goal', deco: ['tree', 'mushroom', 'bush', 'mushroom'], foes: ['gator', 'gator', 'hop'] },
+  10: { theme: 'factory', d: 3, lava: true, seq: 'start flat presses cp belts fort cp beltpress presses boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['bot', 'crt', 'bot', 'pad'],
     boss: { name: 'PRESS-O-TRON', img: 'e_boss', spd: 175, shotN: 2, hp: 7 } },
   11: { theme: 'haunted', d: 3, seq: 'start flat pits fort cp halfpipe movers stairs cp high pits hills goal', deco: ['deadtree', 'tomb', 'lamp', 'mushroom', 'tomb'], foes: ['bat', 'crt', 'hop', 'bat'] },
   12: { theme: 'haunted', d: 4, seq: 'start hills movers pits cp spring fort loop movers cp pits stairs high goal', deco: ['deadtree', 'tomb', 'deadtree', 'lamp'], foes: ['bat', 'hop', 'pad', 'crt'] },
@@ -102,7 +117,7 @@ const GEN = {
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -147,6 +162,12 @@ function buildLevel(id) {
   const O = (cx, r = 200) => { const cy = gy(cx) - r; L.loops.push({ cx, cy, r, cool: 0 }); return { cx, cy, r }; };
   const E = (type, x, y) => L.enemies.push({ type, x, y: y ?? gy(x), ax: x, ay: y ?? 0, vx: 0, vy: 0, dir: -1, state: 'walk', alive: true, t: Math.random() * 6 });
   const C = x => L.cps.push({ x, y: gy(x), on: false });
+  // World 2 pieces
+  const BOOM = (x, per = 1.7, ph = 0) => { const y = gy(x), b = { x, top: y - 100, per, t: ph, blast: 0, fired: false }; L.booms.push(b); const pl = { x: x - 65, y: y - 100, w: 130, h: 100, col: 'pink', skin: 'boom' }; L.plats.push(pl); L.solids.push(pl); return b; };
+  const VINE = (ax, ay, len, a = 0.6) => L.vines.push({ ax, ay, len, a, av: 0, cool: 0 });
+  const BEAT = (x, y, w, grp) => { const p = { x, y, w, h: 30, col: 'pink', skin: 'beat', beat: grp, off: false }; L.plats.push(p); L.beatPlats.push(p); return p; };
+  const BELT = (x, y, w, sp) => { const p = { x, y, w, h: 40, col: 'blue', skin: 'belt', belt: sp }; L.plats.push(p); return p; };
+  const PRESS = (x, w = 150, per = 2.6, ph = 0) => { const y0 = gy(x); L.crushers.push({ x, w, gy: y0, y: y0 - 330, per, ph, u: 0, vy: 0 }); };
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
   if (id === 1) {
@@ -370,7 +391,9 @@ function buildLevel(id) {
     const rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
     const cols = ['pink', 'blue', 'yellow', 'green'];
     L.name = LEVELS[id - 1]; L.zone = levelZone(id); L.theme = THEMES[cfg.theme]; L.time = 420;
-    if (cfg.lava) { L.lava = 760; L.deathY = 900; L.camBottom = 840; }
+    if (cfg.lava || cfg.swamp) { L.lava = 760; L.deathY = 900; L.camBottom = 840; L.swamp = !!cfg.swamp; }
+    if (cfg.water) { L.camBottom = 1120; L.deathY = 1300; }
+    L.bpm = cfg.bpm;
     const d = cfg.d, golds = [];
     let x = -300, y = 560;
     const foe = (ex, flying) => {
@@ -433,6 +456,93 @@ function buildLevel(id) {
         G([[x, y], [x + 200, 520], [x + 850, 690], [x + 1200, 690], [x + 1510, 590, 'q']]); D(x + 900, 1); D(x + 1050, 1);
         arc(x + 1550, x + 1830, 170, 6, 'v', 520); deco(x, x + 600); x += 1850;
         G([[x, 620], [x + 300, 620], [x + 600, 600]]); deco(x + 100, x + 600); x += 600; y = 600;
+      },
+      // ---- Boombox Beach: giant boomboxes blast Retro into the sky on every pulse ----
+      boomgap() {
+        G([[x, y], [x + 520, 600]]); BOOM(x + 300, 1.7, rr(0, 1)); deco(x, x + 200); for (let i = 0; i < 4; i++) it(x + 300, 380 - i * 70); x += 520;
+        P(x + 110, 260, 220, 34, 'yellow'); row(x + 135, 3, 70, 'v', 0, 210);
+        P(x + 470, 300, 220, 34, 'pink'); row(x + 495, 3, 70, 'v', 0, 250); golds.push([x + 580, 170]);
+        if (d > 1) foe(x + 360, true);
+        x += 760; G([[x, 600], [x + 500, 600]]); foes(x + 200, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      boomtower() {
+        G([[x, y], [x + 520, 600], [x + 540, 230, 'l'], [x + 1300, 230], [x + 1560, 600], [x + 1900, 600]]);
+        BOOM(x + 420, 1.6, rr(0, 1)); deco(x, x + 300); row(x + 640, 7, 80, 'v', 0, 170); golds.push([x + 980, 70]);
+        E('crab', x + 1100); L.enemies[L.enemies.length - 1].y = 230; T(x + 1250, pick(cfg.deco), 0.9, 236);
+        foes(x + 1600, x + 1880, 1); x += 1900; y = 600;
+      },
+      crabs() {
+        const len = 1500; G(flatPts(x, len, 40)); for (let i = 0; i < 2 + (d > 2); i++) E('crab', x + 400 + i * 420);
+        BOOM(x + 760, 1.9, rr(0, 1)); arc(x + 600, x + 920, 260, 7, 'v'); blockRow(x + 1050, 376); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Walkman Waves: lagoons to swim through while the tide rolls in and out ----
+      lagoon() {
+        const len = 1700, x0 = x;
+        G([[x, y], [x + 220, 600], [x + 520, 980], [x + len - 520, 980], [x + len - 220, 600], [x + len, 600]]);
+        L.water.push({ x0: x + 200, x1: x + len - 200, y: 650, floor: 980 });
+        row(x + 560, 5, 70, 'v', 0, 880); arc(x + 900, x + 1200, 120, 5, 'v', 900);
+        E('jelly', x + 720, 800); E('jelly', x + 1150, 760); golds.push([x + len / 2, 940]);
+        deco(x0, x0 + 160); deco(x + len - 160, x + len); x += len; y = 600;
+      },
+      reef() {
+        const len = 2300;
+        G([[x, y], [x + 220, 600], [x + 520, 1000], [x + len - 520, 1000], [x + len - 220, 600], [x + len, 600]]);
+        L.water.push({ x0: x + 200, x1: x + len - 200, y: 650, floor: 1000 });
+        G([[x + 720, 1000], [x + 780, 615, 'o'], [x + 920, 615], [x + 980, 1000, 'q']]); row(x + 790, 3, 60, 'v', 0, 560); T(x + 850, 'palm', 0.8, 621);
+        G([[x + 1360, 1000], [x + 1410, 700, 'o'], [x + 1530, 700], [x + 1580, 1000, 'q']]);
+        E('jelly', x + 620, 820); E('jelly', x + 1150, 860); E('jelly', x + 1700, 800);
+        row(x + 1000, 4, 70, 'v', 0, 940); row(x + 1600, 4, 70, 'c', 0, 950); golds.push([x + 1180, 960]); it(x + 1470, 640, 'v');
+        x += len; y = 600;
+      },
+      // ---- Jukebox Jungle: swing across chasms on vines ----
+      vines() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 260); x += 300;
+        const n = 3 + (d > 2);
+        for (let i = 0; i < n; i++) { const ax = x + 170 + i * 290; VINE(ax, 120, 300, i % 2 ? -0.7 : 0.7); arc(ax - 120, ax + 120, 60, 4, 'v', 470); }
+        golds.push([x + 170 + 290 * (n - 1) / 2 + 145, 250]);
+        x += 170 + (n - 1) * 290 + 250; G([[x, 600], [x + 500, 600]]); foes(x + 250, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      canopy() {
+        G([[x, y], [x + 300, 600]]); x += 300;
+        for (let i = 0; i < 4; i++) { const ax = x + 170 + i * 300; VINE(ax, 110, 300, i % 2 ? 0.7 : -0.7); arc(ax - 110, ax + 110, 50, 3, 'v', 480); }
+        for (let i = 0; i < 3; i++) { const sx = x + 320 + i * 300; E('snake', sx, 140); const e = L.enemies[L.enemies.length - 1]; e.ay = 100; e.drop = 330; }
+        golds.push([x + 620, 300]);
+        x += 170 + 3 * 300 + 250; G([[x, 600], [x + 400, 600]]); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      // ---- Bassline Bayou: platforms that pop in and out on the beat ----
+      beatpads() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 260); x += 300;
+        const n = 6; for (let i = 0; i < n; i++) { BEAT(x + 60 + i * 230, 540 - (i % 2) * 50 - (i === 3 ? 60 : 0), 180, i % 2); row(x + 100 + i * 230, 2, 60, 'v', 0, 470 - (i % 2) * 50); }
+        golds.push([x + 60 + 3 * 230 + 80, 330]);
+        x += 60 + n * 230 + 40; G([[x, 600], [x + 400, 600]]); deco(x + 60, x + 400); x += 400; y = 600;
+      },
+      beatstairs() {
+        G([[x, y], [x + 300, 600]]); x += 300;
+        const st = [[60, 520], [290, 430], [520, 340], [750, 250], [980, 340], [1210, 430], [1440, 520]];
+        st.forEach(([dx, yy], i) => { BEAT(x + dx, yy, 185, i % 2); row(x + dx + 40, 2, 70, 'v', 0, yy - 50); });
+        it(x + 835, 160, 'c'); golds.push([x + 835, 100]); if (d > 2) foe(x + 700, true);
+        x += 1680; G([[x, 600], [x + 400, 600]]); deco(x + 60, x + 400); x += 400; y = 600;
+      },
+      gators() {
+        const len = 1600; G(flatPts(x, len, 30)); for (let i = 0; i < 2; i++) E('gator', x + 500 + i * 600);
+        P(x + 700, 380, 200, 34, 'green'); row(x + 720, 3, 70, 'v', 0, 330); blockRow(x + 1200, 376); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Pressing Plant: record presses slam down, conveyor belts push you around ----
+      presses() {
+        const len = 1500; G([[x, y], [x + len, 600]]);
+        for (let i = 0; i < 3; i++) { PRESS(x + 350 + i * 380, 150, 2.6, i * 0.75); row(x + 330 + i * 380, 2, 50, 'v', 0, 540); }
+        golds.push([x + 730, 540]); foes(x + 1350, x + 1480, 1); deco(x, x + 200); x += len; y = 600;
+      },
+      belts() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 260); x += 300;
+        BELT(x + 40, 560, 460, -150); row(x + 90, 5, 80, 'v', 0, 500);
+        BELT(x + 620, 500, 420, 170); BELT(x + 1150, 430, 380, -190); row(x + 1180, 4, 80, 'v', 0, 370); golds.push([x + 1340, 250]);
+        x += 1620; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); x += 400; y = 600;
+      },
+      beltpress() {
+        G([[x, y], [x + 1500, 600]]); BELT(x + 150, 560, 1200, 200);
+        for (let i = 0; i < 3; i++) PRESS(x + 400 + i * 330, 140, 2.2, i * 0.6);
+        row(x + 380, 10, 90, 'v', 0, 500); golds.push([x + 730, 500]); x += 1500; y = 600;
       },
       cp() { G([[x, y], [x + 500, 600]]); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
       goal() {

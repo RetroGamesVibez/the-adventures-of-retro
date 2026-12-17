@@ -1,6 +1,5 @@
 // The Adventures of Retro — engine, rendering and game flow
 'use strict';
-{
 const cv = document.getElementById('game'); let ctx = cv.getContext('2d');
 let W = 1280, H = 720, SC = 1;
 const TAU = Math.PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, t) => a + (b - a) * t;
@@ -21,9 +20,9 @@ addEventListener('resize', resize);
 
 // ---------------- assets ----------------
 const IMG = {};
-const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
+const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -265,7 +264,7 @@ function floorAt(x, fromY, hw, tol = 0) {
   let best = null, by = 1e9;
   for (const c of L.chunks) { if (x < c.x0 || x > c.x1) continue; const y = hf(c, x); if (y >= fromY - tol && y < by) { by = y; best = { y, a: hfAng(c, x) }; } }
   for (const r of L.rects) { if (!r.alive || x + hw <= r.x || x - hw >= r.x + r.w) continue; if (r.y >= fromY && r.y < by) { by = r.y; best = { y: r.y, a: 0, r }; } }
-  for (const p of L.plats) { if (x + hw <= p.x || x - hw >= p.x + p.w) continue; if (p.y >= fromY && p.y < by) { by = p.y; best = { y: p.y, a: 0, p }; } }
+  for (const p of L.plats) { if (p.off || x + hw <= p.x || x - hw >= p.x + p.w) continue; if (p.y >= fromY && p.y < by) { by = p.y; best = { y: p.y, a: 0, p }; } }
   for (const m of L.movers) { if (x + hw <= m.x || x - hw >= m.x + m.w) continue; if (m.y >= fromY && m.y < by) { by = m.y; best = { y: m.y, a: 0, m }; } }
   return best;
 }
@@ -273,6 +272,7 @@ function solidHF(x, y) { for (const c of L.chunks) if (x >= c.x0 && x <= c.x1 &&
 function wallHit(nx, y, hw, h, vx) {
   const top = y - h, bot = y - 22;
   for (const r of L.rects) if (r.alive && nx + hw > r.x && nx - hw < r.x + r.w && bot > r.y && top < r.y + r.h) return r;
+  for (const r of L.solids) if (nx + hw > r.x && nx - hw < r.x + r.w && bot > r.y + 4 && top < r.y + r.h) return r;
   const s = sgn(vx) || 1, px = nx + s * hw;
   if (solidHF(px, y - 26) || solidHF(px, y - h * 0.6)) return 'hf';
   return null;
@@ -320,7 +320,7 @@ function doJump() {
   Sound.fx('jump'); dust(P.x, P.y, 5);
 }
 function land(f) {
-  P.y = f.y; P.ground = true; P.jumping = false; P.airSpun = false; P.onM = f.m || null;
+  P.y = f.y; P.ground = true; P.jumping = false; P.airSpun = false; P.onM = f.m || null; P.onP = f.p || null;
   P.gs = P.vx * Math.cos(f.a) + P.vy * Math.sin(f.a);
   if (Math.abs(f.a) < 0.3) P.gs = P.vx;
   P.theta = f.a; P.sq = 0.84;
@@ -332,7 +332,7 @@ function hurt(src) {
   if (CAP && window.__god) return;
   if (P.inv > 0 || P.star > 0 || P.dead || state !== 'play') return;
   const kx = sgn(P.x - (src ? src.x : P.x - P.dir)) || -P.dir;
-  const knock = () => { P.ground = false; P.loop = null; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
+  const knock = () => { P.ground = false; P.loop = null; P.vine = null; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
   if (P.groove) { P.groove = false; Sound.fx('hurt'); knock(); sparkle(P.x, P.y - 50, 14, '#ff6fa8'); return; }
   if (game.vinyl > 0) {
     const n = Math.min(game.vinyl, 24); game.vinyl = 0; Sound.fx('scatter'); Sound.fx('hurt');
@@ -347,7 +347,7 @@ function hurt(src) {
 function die() {
   if (CAP && window.__god) return;
   if (P.dead) return;
-  P.dead = true; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
+  P.dead = true; P.vine = null; P.deadT = 0; P.deadAt = { x: P.x, y: P.y - 60 }; P.vy = 0; P.vx = 0; P.gs = 0; P.loop = null; P.ball = false; P.groove = false; P.star = 0;
   sparkle(P.x, P.y - 70, 14, '#ffffff', 340);
   Sound.stop(); Sound.fx('die'); cam.shake = 6; setState('dying');
 }
@@ -371,6 +371,7 @@ function updatePlayer(dt) {
   P.hurtT = Math.max(0, P.hurtT - dt);
   P.jumpBuf = Math.max(0, P.jumpBuf - dt); P.fireBuf = Math.max(0, P.fireBuf - dt); P.coyote = Math.max(0, P.coyote - dt);
   P.sq = lerp(P.sq, 1, Math.min(1, dt * 12)); P.skid = Math.max(0, P.skid - dt);
+  if (L.water.length) W2.playerWater();
   let L_ = inp.l, R_ = inp.r, D_ = inp.d, J_ = inp.j;
   if (P.auto) {
     // victory walk: stroll a little past the goal, stop, then thumbs-up to the camera
@@ -391,7 +392,7 @@ function updatePlayer(dt) {
     for (const k of [3, 4.4, 7]) if (was < k && P.idleT >= k) P.sq = 1.05;
   } else P.idleT = 0;
   if (P.hurtT > 0 && !P.ground) { L_ = R_ = 0; }
-  const top = P.turbo >= 1 ? TURBO_TOP : TOP;
+  const top = P.inWater ? 300 : P.turbo >= 1 ? TURBO_TOP : TOP;
 
   // fire groove discs
   if (P.fireBuf > 0 && P.groove && shots.length < 2) {
@@ -401,10 +402,12 @@ function updatePlayer(dt) {
   }
 
   if (P.loop) return updateLoop(dt, R_);
+  if (P.vine) return W2.vineUpdate(dt, L_, R_, D_);
 
   if (P.ground) {
     // moving platform carry
     if (P.onM) { P.x += P.onM.vx * dt; }
+    if (P.onP && P.onP.belt) { const nx = P.x + P.onP.belt * dt; if (!wallHit(nx, P.y, HW, ph(), P.onP.belt)) P.x = nx; }
     const sa = Math.sin(P.theta);
     // crouch / spin dash
     if (D_ && Math.abs(P.gs) < 70 && !P.rolling) {
@@ -450,11 +453,11 @@ function updatePlayer(dt) {
       const snap = 14 + Math.abs(P.gs * dt) * 1.6;
       const f = floorAt(P.x, P.y - 24, HW * 0.8);
       if (f && f.y - P.y <= snap) {
-        P.y = f.y; P.theta = f.a; P.onM = f.m || null;
+        P.y = f.y; P.theta = f.a; P.onM = f.m || null; P.onP = f.p || null;
         // loops
         for (const lp of L.loops) if (lp.cool <= 0 && P.gs >= 700 && px < lp.cx && P.x >= lp.cx && Math.abs(P.y - (lp.cy + lp.r)) < 24) { P.loop = lp; P.phi = Math.PI / 2; P.trav = 0; P.x = lp.cx; break; }
       } else {
-        P.ground = false; P.vx = P.gs * ca; P.vy = P.gs * sn; P.coyote = 0.09; P.onM = null; P.jumping = false;
+        P.ground = false; P.vx = P.gs * ca; P.vy = P.gs * sn; P.coyote = 0.09; P.onM = null; P.onP = null; P.jumping = false;
         if (P.rolling) { P.ball = true; P.airSpun = true; } P.rolling = false;
       }
       void sn;
@@ -462,7 +465,8 @@ function updatePlayer(dt) {
   } else {
     // ---- airborne ----
     P.crouch = false;
-    if (P.coyote > 0 && P.jumpBuf > 0 && !P.jumping) { P.ground = true; P.gs = P.vx; P.theta = 0; doJump(); }
+    if (W2.swimStroke()) { /* swim stroke */ }
+    else if (P.coyote > 0 && P.jumpBuf > 0 && !P.jumping) { P.ground = true; P.gs = P.vx; P.theta = 0; doJump(); }
     else if (P.jumpBuf > 0 && !P.airSpun && P.hurtT <= 0) {
       P.jumpBuf = 0; P.airSpun = true; P.ball = true; P.jumping = false;
       if (P.vy > -340) P.vy = -340; Sound.fx('spin'); sparkle(P.x, P.y - 30, 6, '#ffffff', 160);
@@ -472,7 +476,11 @@ function updatePlayer(dt) {
     if (!L_ && !R_ && Math.abs(P.vx) <= TOP + 5) P.vx -= Math.min(Math.abs(P.vx), 900 * dt) * sgn(P.vx);
     if ((R_ && P.vx < 0) || (L_ && P.vx > 0)) P.vx += (R_ ? 1 : -1) * 1400 * dt;
     if (P.jumping && !J_ && P.vy < -400) P.vy = -400;
-    P.vy = Math.min(P.vy + G * (L.theme.lowGrav || 1) * dt, MAXFALL);
+    if (P.inWater) {
+      P.vy = P.vy + G * 0.24 * dt; if (P.vy > 250) P.vy = lerp(P.vy, 250, Math.min(1, dt * 9));
+      if (P.vy < -640 && P.y - 46 - P.surf > 80) P.vy = -640;
+      if (Math.abs(P.vx) > 300) P.vx -= sgn(P.vx) * 1400 * dt;
+    } else P.vy = Math.min(P.vy + G * (L.theme.lowGrav || 1) * dt, MAXFALL);
     P.theta = lerp(P.theta, 0, Math.min(1, dt * 8));
     const h = ph();
     const nx = P.x + P.vx * dt;
@@ -551,8 +559,8 @@ function collect(it) {
 }
 
 // ---------------- enemies ----------------
-const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56] };
-const EIMG = t => IMG[t === 'crt' ? 'e_crt' : t === 'pad' ? 'e_pad' : t === 'hop' ? 'e_hop' : 'e_floppy'];
+const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40] };
+const EIMG = t => IMG[t === 'bat' ? 'e_floppy' : 'e_' + t];
 function killEnemy(e, flip) {
   if (!e.alive) return; e.alive = false; e.dead = 0; e.flip = flip;
   Sound.fx('pop'); sparkle(e.x, e.y - 35, 12, '#ffffff', 300);
@@ -585,6 +593,7 @@ function updateEnemies(dt) {
       if (!e.init) { e.init = 1; e.ground = true; e.cd = rnd(0.4, 1.4); }
       if (e.ground) { e.vx = 0; e.cd = Math.max(0, e.cd - dt); if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
       const w = bodyMove(e, dt, 22, 52, 0); if (w) e.vx = -e.vx;
+    } else if (e.type !== 'bat') { W2.enemy(e, dt);
     } else if (e.type === 'bat') {
       if (!e.mode) { e.mode = 'fly'; e.cd = 1; }
       e.cd -= dt;
@@ -605,7 +614,7 @@ function updateEnemies(dt) {
     // collide with player
     if (P.dead || state !== 'play') continue;
     const [hw, hh] = EBOX[e.type];
-    const top = e.type === 'bat' ? e.y - hh / 2 : e.y - hh, bot = e.type === 'bat' ? e.y + hh / 2 : e.y;
+    const cen = W2.CENTRED[e.type], top = cen ? e.y - hh / 2 : e.y - hh, bot = cen ? e.y + hh / 2 : e.y;
     const h = ph();
     if (P.x + HW > e.x - hw && P.x - HW < e.x + hw && P.y > top && P.y - h < bot) {
       if (P.star > 0) { killEnemy(e, true); continue; }
@@ -615,6 +624,7 @@ function updateEnemies(dt) {
       }
       if (e.type === 'pad' && e.state === 'slide' && P.inv > 0) continue;
       const stomp = !P.ground && P.vy > 40 && P.y - top < 34;
+      if (e.snap && !P.ball) { hurt(e); continue; }
       if (P.ball || stomp) {
         if (!P.ground) { P.vy = inp.j ? -830 : -520; P.jumping = inp.j ? true : false; P.airSpun = false; }
         if (e.type === 'pad' && !P.ball) { e.state = 'shell'; e.st = 6; Sound.fx('stomp'); combo++; addScore(100 * combo, e.x, e.y - 60); dust(e.x, e.y, 4); }
@@ -696,6 +706,7 @@ function step(dt) {
   if (state === 'play' && !P.dead) {
     game.time -= dt; if (game.time <= 0) { game.time = 0; die(); }
   }
+  W2.update(dt);
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
@@ -733,7 +744,7 @@ function step(dt) {
     s.x = nx;
     const f = floorAt(s.x, s.y + 12 - 30, 6, 10);
     if (f && ny + 12 >= f.y && s.vy > 0) { s.y = f.y - 12; s.vy = -520; } else s.y = ny;
-    for (const e of L.enemies) if (e.alive && Math.abs(e.x - s.x) < 40 && Math.abs((e.type === 'bat' ? e.y : e.y - 35) - s.y) < 44) { killEnemy(e, true); s.dead = true; break; }
+    for (const e of L.enemies) if (e.alive && Math.abs(e.x - s.x) < 40 && Math.abs((W2.CENTRED[e.type] ? e.y : e.y - 35) - s.y) < 44) { killEnemy(e, true); s.dead = true; break; }
     const B = L.boss; if (B && B.alive && B.state !== 'wait' && B.state !== 'dying' && Math.abs(B.x - s.x) < 90 && s.y > B.y - 270 && s.y < B.y) { s.dead = true; if (B.flash <= 0) bossHit(B); }
     if (s.t > 1.6 || s.y > L.deathY) s.dead = true;
   }
@@ -1161,7 +1172,7 @@ function drawEnemy(e) {
     const im = IMG.e_floppy, w = im.width * 0.36, h = im.height * 0.36, flap = Math.sin(e.t * (e.mode === 'dive' ? 26 : 14));
     ctx.save(); ctx.translate(e.x, e.y); if (e.dir > 0) ctx.scale(-1, 1); ctx.rotate(e.mode === 'dive' ? -0.35 : 0); ctx.scale(1, 1 - flap * 0.13);
     ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
-  }
+  } else W2.drawEnemy(e);
 }
 function drawBoss(B) {
   if (!B || (!B.alive && B.state !== 'dying') || B.state === 'wait') return;
@@ -1189,6 +1200,8 @@ function playerFrame() {
   if (P.pose && P.auto && !P.dead) return 'r_thumb';
   if (P.dead || (P.hurtT > 0 && !P.ground)) return 'r_hurt';
   if (P.ball || P.crouch) return 'r_ball';
+  if (P.vine) return 'r_jump';
+  if (P.inWater && !P.ground) return Math.floor(T * 4) % 2 ? 'r_jump' : 'r_run4';
   if (!P.ground && !P.loop) return P.vy < 120 ? 'r_jump' : 'r_run4';
   const sp = Math.abs(P.gs);
   if (sp < 12) return P.idleT >= 7 ? 'r_idleX' : P.idleT >= 3 && P.idleT < 4.4 ? 'r_idleG' : 'r_idle';
@@ -1212,8 +1225,8 @@ function drawPlayer() {
   const spd = P.ground ? Math.abs(P.gs) : Math.abs(P.vx);
   P.spin += (P.ball ? (P.crouch ? 10 + P.charge * 20 : 14 + spd / 50) : 0) / 60;
   const spd0 = P.ground ? Math.abs(P.gs) : 0;
-  const tgt = P.loop ? P.theta : P.ground && (Math.abs(P.theta) > 0.35 || spd0 > 520) ? P.theta : P.ground ? P.theta * 0.35 : 0;
-  P.dth = P.loop ? tgt : lerp(P.dth || 0, tgt, 0.22);
+  const tgt = P.vine ? -P.vine.v.a : P.inWater && !P.ground ? clamp(P.vx / 900, -0.3, 0.3) : P.loop ? P.theta : P.ground && (Math.abs(P.theta) > 0.35 || spd0 > 520) ? P.theta : P.ground ? P.theta * 0.35 : 0;
+  P.dth = P.loop || P.vine ? tgt : lerp(P.dth || 0, tgt, 0.22);
   const th = P.dth;
   P.drawTh = th;
   if (!P.dead && !P.loop) playerShadow();
@@ -1303,6 +1316,7 @@ function drawParticles() {
     else if (p.k === 'spark') { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 1 - k; ctx.fillStyle = p.col; const s = p.s * (1 - k * 0.5); ctx.beginPath(); ctx.moveTo(p.x, p.y - s); ctx.lineTo(p.x + s * 0.3, p.y); ctx.lineTo(p.x, p.y + s); ctx.lineTo(p.x - s * 0.3, p.y); ctx.fill(); ctx.beginPath(); ctx.moveTo(p.x - s, p.y); ctx.lineTo(p.x, p.y + s * 0.3); ctx.lineTo(p.x + s, p.y); ctx.lineTo(p.x, p.y - s * 0.3); ctx.fill(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
     else if (p.k === 'debris') { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.col; ctx.fillRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); ctx.strokeStyle = '#5c1d0c'; ctx.lineWidth = 1.5; ctx.strokeRect(-p.s / 2, -p.s / 3, p.s, p.s * 0.66); ctx.restore(); }
     else if (p.k === 'note') { ctx.globalAlpha = 1 - k; txt('♪', p.x + Math.sin(p.t * 8) * 8, p.y, p.s, { align: 'center', fill: '#fff', lw: 4 }); ctx.globalAlpha = 1; }
+    else if (p.k === 'bubble') { ctx.strokeStyle = p.col + (0.8 * (1 - k)) + ')'; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(p.x + Math.sin(p.t * 9) * 3, p.y, p.s, 0, TAU); ctx.stroke(); }
     else if (p.k === 'streak') { ctx.globalCompositeOperation = 'lighter'; ctx.strokeStyle = p.col; ctx.globalAlpha = 0.6 * (1 - k); ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - sgn(p.vx) * p.s, p.y); ctx.stroke(); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   }
 }
@@ -1314,11 +1328,13 @@ function updateParticles(dt) {
 function drawLava() {
   const y0 = L.lava, x0 = cam.x - 20, x1 = cam.x + W + 20, bottom = cam.y + H + 40;
   if (y0 > bottom) return;
-  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createLinearGradient(0, y0 - 140, 0, y0); gl.addColorStop(0, 'rgba(255,80,20,0)'); gl.addColorStop(1, 'rgba(255,110,30,.45)'); ctx.fillStyle = gl; ctx.fillRect(x0, y0 - 140, x1 - x0, 140); ctx.restore();
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'; const gl = ctx.createLinearGradient(0, y0 - 140, 0, y0); gl.addColorStop(0, L.swamp ? 'rgba(80,255,120,0)' : 'rgba(255,80,20,0)'); gl.addColorStop(1, L.swamp ? 'rgba(90,200,110,.3)' : 'rgba(255,110,30,.45)'); ctx.fillStyle = gl; ctx.fillRect(x0, y0 - 140, x1 - x0, 140); ctx.restore();
   ctx.beginPath(); ctx.moveTo(x0, bottom);
   for (let x = x0 - (x0 % 16); x <= x1 + 16; x += 16) ctx.lineTo(x, y0 + Math.sin(x * 0.02 + T * 2.4) * 6 + Math.sin(x * 0.053 - T * 1.7) * 4);
   ctx.lineTo(x1 + 16, bottom); ctx.closePath();
-  const g = ctx.createLinearGradient(0, y0 - 8, 0, y0 + 120); g.addColorStop(0, '#fff07a'); g.addColorStop(0.12, '#ff8a1e'); g.addColorStop(0.5, '#d8261a'); g.addColorStop(1, '#5a0a10');
+  const sw = L.swamp, g = ctx.createLinearGradient(0, y0 - 8, 0, y0 + 120);
+  if (sw) { g.addColorStop(0, '#b8f07a'); g.addColorStop(0.12, '#3e8a4a'); g.addColorStop(0.5, '#1d4a3a'); g.addColorStop(1, '#0a1a14'); }
+  else { g.addColorStop(0, '#fff07a'); g.addColorStop(0.12, '#ff8a1e'); g.addColorStop(0.5, '#d8261a'); g.addColorStop(1, '#5a0a10'); }
   ctx.fillStyle = g; ctx.fill();
   ctx.save(); ctx.clip(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = 'rgba(255,220,120,.35)';
   for (let k = 0; k < 14; k++) { const x = x0 + ((k * 211 + T * 40 * (k % 3 + 1)) % (x1 - x0 + 200)) - 100, y = y0 + 18 + (k % 4) * 22; ctx.beginPath(); ctx.ellipse(x, y, 40 + (k % 3) * 20, 5, 0, 0, TAU); ctx.fill(); }
@@ -1369,8 +1385,9 @@ function renderWorld() {
   for (const d of L.decor) if (d.x > vx0 && d.x < vx1) drawDecorFast(d);
   for (const lp of L.loops) if (lp.cx > vx0 - 300 && lp.cx < vx1 + 300) drawLoop(lp);
   // platform shadows + platforms
-  for (const p of L.plats) if (p.x + p.w > vx0 && p.x < vx1) { ctx.fillStyle = 'rgba(40,10,60,.22)'; rr(ctx, p.x + 14, p.y + 14, p.w, Math.min(p.h, 80), 10); ctx.fill(); }
-  for (const p of L.plats) if (p.x + p.w > vx0 && p.x < vx1) ctx.drawImage(p.art, p.x, p.y, p.w, p.h);
+  for (const p of L.plats) if (!p.skin && p.x + p.w > vx0 && p.x < vx1) { ctx.fillStyle = 'rgba(40,10,60,.22)'; rr(ctx, p.x + 14, p.y + 14, p.w, Math.min(p.h, 80), 10); ctx.fill(); }
+  for (const p of L.plats) if (!p.skin && p.x + p.w > vx0 && p.x < vx1) ctx.drawImage(p.art, p.x, p.y, p.w, p.h);
+  W2.drawBack();
   for (const c of L.chunks) drawChunk(c);
   if (L.lava) drawLava();
   for (const c of L.cps) if (c.x > vx0 && c.x < vx1) drawCP(c);
@@ -1405,6 +1422,7 @@ function renderWorld() {
   drawBoss(L.boss);
   for (const s of shots) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowPink, s.x - 30, s.y - 30, 60, 60); ctx.globalCompositeOperation = 'source-over'; drawImg(IMG.i_vinyl, s.x, s.y, 30, 30, false, s.rot, 0.5, 0.5); }
   drawPlayer();
+  W2.drawFront();
   drawParticles();
   for (const p of pops) { ctx.globalAlpha = 1 - p.t; txt(p.txt, p.x, p.y - p.t * 60, 24, { align: 'center', fill: p.col, lw: 5 }); ctx.globalAlpha = 1; }
   ctx.restore();
@@ -1967,4 +1985,3 @@ loadAll(async () => {
   window.__retro = { openMap, drawDecor, setCtx: c => { const o = ctx; ctx = c; return o; }, get P() { return P; }, get L() { return L; }, get state() { return state; }, newGame, startLevel, setState, get game() { return game; } };
   if (!CAP) requestAnimationFrame(frame);
 });
-}

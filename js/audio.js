@@ -2,7 +2,7 @@
 'use strict';
 const Sound = (() => {
   let ac = null, master, music, sfx, noise, pulse25, pulse12;
-  let echoDelay = null, song = null, songStart = 0, nextStep = 0, stepIdx = 0, timer = null, muted = false;
+  let echoDelay = null, song = null, songStart = 0, songT0 = 0, nextStep = 0, stepIdx = 0, timer = null, muted = false;
   try { muted = localStorage.getItem('retro_mute') === '1'; } catch (e) {}
 
   const NOTE = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
@@ -334,7 +334,7 @@ const Sound = (() => {
   }
   function playSynth(name) {
     if (!SONGS[name] || song === SONGS[name]) return;
-    stopSynth(); song = SONGS[name]; stepIdx = 0; nextStep = ac.currentTime + 0.06;
+    stopSynth(); song = SONGS[name]; stepIdx = 0; nextStep = ac.currentTime + 0.06; songT0 = nextStep;
     if (echoDelay) echoDelay.delayTime.setValueAtTime(Math.min(0.6, 3 * 60 / song.bpm / 4), ac.currentTime);
     timer = setInterval(schedule, 30); schedule();
   }
@@ -400,6 +400,8 @@ const Sound = (() => {
     card: t => { for (let i = 0; i < 4; i++) osc('triangle', 1200 + i * 200, t + i * 0.03, 0.05, 0.2, sfx); },
     boom: t => { hit(t, 0.6, 0.6, sfx, 'lowpass', 600); osc('sine', 120, t, 0.5, 0.5, sfx, { to: 30, slide: 0.5 }); },
     bosshit: t => { osc('square', 200, t, 0.25, 0.35, sfx, { to: 60 }); hit(t, 0.2, 0.4, sfx, 'bandpass', 800); },
+    splash: t => { hit(t, 0.35, 0.3, sfx, 'highpass', 1400); osc('sine', 500, t, 0.15, 0.15, sfx, { to: 180 }); },
+    swim: t => osc('sine', 260, t, 0.14, 0.16, sfx, { to: 620 }),
     zap: t => osc('sawtooth', 1400, t, 0.2, 0.15, sfx, { to: 300 }),
     pause: t => { osc('p25', 988, t, 0.06, 0.2, sfx); osc('p25', 784, t + 0.08, 0.06, 0.2, sfx); }
   };
@@ -415,5 +417,7 @@ const Sound = (() => {
     muted = !muted; try { localStorage.setItem('retro_mute', muted ? '1' : '0'); } catch (e) {}
     if (master) master.gain.value = muted ? 0 : 0.7; return muted;
   }
-  return { init, play, stop, fx, toggleMute, renderMix, get muted() { return muted; }, get current() { return song; } };
+  // position of the playing song in beats (null when nothing plays)
+  function beatPos(name) { return song && ac && song === SONGS[name] ? (ac.currentTime - songT0) * song.bpm / 60 : null; }
+  return { init, play, stop, fx, beatPos, toggleMute, renderMix, get muted() { return muted; }, get current() { return song; } };
 })();
