@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -560,7 +560,7 @@ function collect(it) {
 }
 
 // ---------------- enemies ----------------
-const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40], ghost: [30, 40], book: [32, 32], ufo: [40, 30], comet: [30, 30], virus: [28, 60] };
+const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40], ghost: [30, 40], book: [32, 32], ufo: [40, 30], comet: [30, 30], virus: [28, 60], bee: [30, 30], tumble: [30, 60], dice: [30, 60], snowy: [32, 76], knight: [32, 78] };
 const EIMG = t => IMG[t === 'bat' ? 'e_floppy' : 'e_' + t];
 function killEnemy(e, flip) {
   if (!e.alive) return; e.alive = false; e.dead = 0; e.flip = flip;
@@ -594,7 +594,7 @@ function updateEnemies(dt) {
       if (!e.init) { e.init = 1; e.ground = true; e.cd = rnd(0.4, 1.4); }
       if (e.ground) { e.vx = 0; e.cd = Math.max(0, e.cd - dt); if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
       const w = bodyMove(e, dt, 22, 52, 0); if (w) e.vx = -e.vx;
-    } else if (e.type !== 'bat') { W2.enemy(e, dt); W3.enemy(e, dt);
+    } else if (e.type !== 'bat') { W2.enemy(e, dt); W3.enemy(e, dt); W1.enemy(e, dt);
     } else if (e.type === 'bat') {
       if (!e.mode) { e.mode = 'fly'; e.cd = 1; }
       e.cd -= dt;
@@ -627,6 +627,7 @@ function updateEnemies(dt) {
       if (e.type === 'pad' && e.state === 'slide' && P.inv > 0) continue;
       const stomp = !P.ground && P.vy > 40 && P.y - top < 34;
       if (e.snap && !P.ball) { hurt(e); continue; }
+      if (e.shield && P.ball && !stomp && (sgn(P.x - e.x) || 1) === e.dir) { W1.clang(e); continue; }
       if (P.ball || stomp) {
         if (!P.ground) { P.vy = inp.j ? -830 : -520; P.jumping = inp.j ? true : false; P.airSpun = false; }
         if (e.type === 'pad' && !P.ball) { e.state = 'shell'; e.st = 6; Sound.fx('stomp'); combo++; addScore(100 * combo, e.x, e.y - 60); dust(e.x, e.y, 4); }
@@ -710,6 +711,7 @@ function step(dt) {
   }
   W2.update(dt);
   W3.update(dt);
+  W1.update(dt);
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
@@ -1175,7 +1177,7 @@ function drawEnemy(e) {
     const im = IMG.e_floppy, w = im.width * 0.36, h = im.height * 0.36, flap = Math.sin(e.t * (e.mode === 'dive' ? 26 : 14));
     ctx.save(); ctx.translate(e.x, e.y); if (e.dir > 0) ctx.scale(-1, 1); ctx.rotate(e.mode === 'dive' ? -0.35 : 0); ctx.scale(1, 1 - flap * 0.13);
     ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
-  } else { W2.drawEnemy(e); W3.drawEnemy(e); }
+  } else { W2.drawEnemy(e); W3.drawEnemy(e); W1.drawEnemy(e); }
 }
 function drawBoss(B) {
   if (!B || (!B.alive && B.state !== 'dying') || B.state === 'wait') return;
@@ -1399,6 +1401,7 @@ function renderWorld() {
   for (const p of L.plats) if (!p.skin && p.x + p.w > vx0 && p.x < vx1) ctx.drawImage(p.art, p.x, p.y, p.w, p.h);
   W2.drawBack();
   W3.drawBack();
+  W1.drawBack();
   for (const c of L.chunks) drawChunk(c);
   if (L.lava) drawLava();
   for (const c of L.cps) if (c.x > vx0 && c.x < vx1) drawCP(c);
@@ -1435,6 +1438,7 @@ function renderWorld() {
   drawPlayer();
   W2.drawFront();
   W3.drawFront();
+  W1.drawFront();
   drawParticles();
   W3.drawDark();
   for (const p of pops) { ctx.globalAlpha = 1 - p.t; txt(p.txt, p.x, p.y - p.t * 60, 24, { align: 'center', fill: p.col, lw: 5 }); ctx.globalAlpha = 1; }

@@ -132,7 +132,7 @@ const GEN = {
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -190,6 +190,12 @@ function buildLevel(id) {
   const CANNON = (x, y, o) => { const c = Object.assign({ x, y, a: -0.6, held: 0, kick: 0 }, o); if (o.to) c.a = Math.atan2(o.to[1] - y, o.to[0] - x); L.cannons.push(c); return c; };
   const LASER = (x, h = 310, per = 2.4, ph = 0) => { const y1 = gy(x); L.lasers.push({ x, y0: y1 - h, y1, per, ph, on: false }); };
   const PRESS = (x, w = 150, per = 2.6, ph = 0) => { const y0 = gy(x); L.crushers.push({ x, w, gy: y0, y: y0 - 330, per, ph, u: 0, vy: 0 }); };
+  // World 1 helpers
+  const TRAMP = (x, y, w = 150, lab) => { const p = { x, y, w, h: 30, col: 'pink', skin: 'tramp', tramp: true, sq: 0, lab }; L.plats.push(p); L.tramps.push(p); return p; };
+  const DRAFT = (x, w, top) => L.drafts.push({ x, w, top });
+  const BUMP = (x, y, r = 40, col = '#ff4ad8') => L.bumpers.push({ x, y, r, col, hit: 0 });
+  const ICE = (x, y, len = 70) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0 });
+  const TIP = (x, text, col) => L.tips.push({ x, text, col });
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
   if (id === 1) {
@@ -209,7 +215,7 @@ function buildLevel(id) {
     B(768, 144, 'box', 'c');
     E('crt', 1050);
     arc(1250, 1650, 110, 7, 'v');
-    E('crt', 1700);
+    E('crt', 1700); E('bee', 1500, 400);
     PG(1880, 192, 120, 'pink'); row(1912, 3, 64, 'c', 0, gy(1880) - 200);
     PG(2140, 128, 60, 'blue');
     D(2560, 1);
@@ -218,7 +224,8 @@ function buildLevel(id) {
     T(3200, 'bush', 1.1);
     S(3420, 1380); it(3470, 210, 'g'); row(3520, 3, 50, 'v', 0, 240);
     // pit crossing
-    P(3560, 540, 128, 34, 'blue'); P(3760, 470, 128, 34, 'yellow');
+    TIP(3250, 'RECORD TRAMPOLINES! CHAIN BOUNCES TO GO HIGHER', '#ffe066');
+    TRAMP(3565, 560, 150); TRAMP(3765, 520, 150, '#4a9aff'); it(3840, 250, 'c');
     E('bat', 3700, 0); L.enemies[L.enemies.length - 1].ay = 360;
     row(3580, 2, 60, 'v', 0, 480); row(3780, 2, 60, 'v', 0, 410);
     // --- block fortress ---
@@ -227,12 +234,12 @@ function buildLevel(id) {
     BR(4264, 184, 3, 'brick'); it(4328, 130, 't');
     E('pad', 4550); E('pad', 4760); E('crt', 4900);
     stair(5000, 3, 600);
-    P(5192, 408, 256, 34, 'green'); row(5220, 4, 56, 'v', 0, 360);
+    P(5192, 408, 256, 34, 'green'); E('bee', 5320, 250); row(5220, 4, 56, 'v', 0, 360);
     stair(5448, 3, 600, -1);
     C(5700);
     // --- speed run downhill + ramp jump ---
     row(6300, 6, 70, 'v', 60);
-    D(6950, 1); D(7100, 1);
+    D(6950, 1); D(7100, 1); E('bee', 7450, 470);
     arc(7600, 7880, 170, 6, 'v', 520);
     T(6400, 'tree', 1.2); T(7000, 'bush', 1); T(8300, 'tree', 1);
     // --- moving cassette platforms over the pit ---
@@ -243,10 +250,10 @@ function buildLevel(id) {
     row(8560, 2, 60, 'v', 0, 470); row(8850, 3, 50, 'c', 0, 380); row(9270, 2, 60, 'v', 0, 450);
     // --- second act: high road ---
     T(9550, 'tree', 1.1); T(10000, 'flowers', 1); T(10900, 'tree', 1.3); T(11400, 'cassette', 1.2);
-    S(9650, 1500);
+    TRAMP(9550, 584, 160); it(9630, 440); it(9630, 360); it(9630, 280);
     P(9720, 260, 160, 34, 'pink'); P(9950, 220, 160, 34, 'blue'); P(10200, 260, 200, 34, 'yellow');
     row(9740, 3, 50, 'v', 0, 210); row(9970, 3, 50, 'v', 0, 170); it(10300, 160, 'g');
-    E('crt', 9900);
+    E('bee', 10050, 380);
     D(10450, 1);
     const lp2 = O(10780, 200); ring(lp2.cx, lp2.cy, 145, 12, 'v');
     E('pad', 11150);
@@ -266,12 +273,12 @@ function buildLevel(id) {
     G([[-300, 560], [700, 560], [1100, 500], [1400, 560], [1900, 650], [2150, 650], [2420, 540, 'q']]);
     T(-60, 'cactus', 1); T(330, 'rock', 1); T(800, 'cactus', 1.2); T(1500, 'rock', 1.3); T(1800, 'cactus', 0.9);
     row(300, 5, 60); B(560, 336, 'box', 'v'); B(624, 336, 'box', 'mix'); B(688, 336, 'box', 'v');
-    E('crt', 900); E('bat', 1300, 0); L.enemies[L.enemies.length - 1].ay = 340;
+    E('tumble', 900); E('bat', 1300, 0); L.enemies[L.enemies.length - 1].ay = 340;
     D(1950, 1); arc(2450, 2780, 200, 7, 'v', 480);
     // canyon floor
     G([[2800, 600], [3500, 600], [3800, 740], [4100, 600], [4400, 600]]); // half-pipe
     row(3650, 5, 50, 'v', 40);
-    E('pad', 3300); E('crt', 4250);
+    E('pad', 3300); E('tumble', 4250);
     // plateau with walls (needs spring)
     G([[4400, 600], [4520, 600]]);
     G([[4520, 420], [5200, 420]]);
@@ -286,17 +293,19 @@ function buildLevel(id) {
     D(6250, 1); const lp = O(6600, 210); ring(lp.cx, lp.cy, 155, 12, 'v');
     T(6950, 'cassette', 1.3);
     // floating pastel tower + bats over pit
-    P(7500, 500, 140, 34, 'pink'); P(7720, 420, 140, 34, 'blue'); P(7950, 350, 140, 34, 'yellow'); P(8200, 440, 160, 34, 'green');
-    row(7520, 2, 60, 'v', 0, 450); row(7740, 2, 60, 'v', 0, 370); it(8020, 200, 'g'); row(8220, 3, 50, 'c', 0, 390);
-    E('bat', 7800, 0); L.enemies[L.enemies.length - 1].ay = 280;
-    E('bat', 8100, 0); L.enemies[L.enemies.length - 1].ay = 250;
+    // canyon updrafts carry Retro over the gorge
+    TIP(7250, 'UPDRAFTS! HOLD JUMP TO RISE FASTER', '#ffe0a0');
+    DRAFT(7470, 140, 330); P(7700, 420, 150, 34, 'blue'); DRAFT(7930, 140, 210); DRAFT(8250, 140, 330);
+    for (let k = 0; k < 3; k++) { it(7540, 640 - k * 100); it(8320, 640 - k * 100); }
+    row(7730, 2, 60, 'v', 0, 370); it(8000, 150, 'g'); row(8130, 2, 60, 'c', 0, 240);
+    E('bat', 7800, 0); L.enemies[L.enemies.length - 1].ay = 260;
     G([[8450, 600], [9000, 600], [9400, 520], [9800, 600], [10200, 600]]);
     B(8700, 376, 'box', 'glasses'); BR(8764, 376, 2, 'brick');
-    E('crt', 9050); E('crt', 9150); E('pad', 9600); E('crt', 9900);
+    E('tumble', 9050); E('tumble', 9300); E('pad', 9600); E('crt', 9900);
     arc(9100, 9700, 120, 9, 'v');
     // moving platforms + golden cart below
-    M(10300, 540, 170, 240, 0, 4.2); M(10780, 470, 170, 0, 150, 3.4);
-    it(10600, 330, 'g'); row(10340, 3, 55, 'v', 0, 470);
+    DRAFT(10300, 150, 300); P(10540, 450, 220, 34, 'yellow'); DRAFT(10880, 150, 360);
+    it(10640, 250, 'g'); for (let k = 0; k < 3; k++) it(10375, 620 - k * 100); row(10600, 3, 55, 'v', 0, 420);
     G([[11050, 600], [11800, 600]]);
     C(11200); T(11400, 'cactus', 1.2); T(11650, 'rock', 1.2);
     S(11500, 1250); it(11500, 200, 'g'); // spring launches you into it
@@ -311,7 +320,7 @@ function buildLevel(id) {
     G([[-300, 560], [900, 560], [1300, 640], [2000, 640], [2300, 540, 'q']]);
     T(-80, 'lamp', 1); T(300, 'cab', 1, 566); T(700, 'lamp', 1, 566); T(1150, 'cab', 1.1); T(2150, 'lamp', 1);
     row(320, 4, 60); B(520, 356, 'box', 'v'); B(584, 356, 'box', 'mix'); B(648, 356, 'brick'); B(712, 356, 'box', 'c');
-    E('hop', 820); D(1000, 1);
+    E('dice', 820); D(1000, 1);
     const lp = O(1650, 200); ring(lp.cx, lp.cy, 148, 12, 'v');
     arc(2330, 2460, 130, 4, 'v', 440);
     M(2440, 520, 160, 0, 140, 3); M(2690, 430, 160, 200, 0, 3.6); M(3080, 520, 160, 0, -150, 3.2);
@@ -320,26 +329,27 @@ function buildLevel(id) {
     G([[3300, 600], [4300, 600]]);
     T(3400, 'cab', 1.2); T(3800, 'lamp', 1.1); T(4200, 'cab', 1);
     B(3520, 376, 'brick'); B(3584, 376, 'box', 'v'); B(3648, 376, 'brick'); B(3584, 184, 'box', 'c');
-    E('crt', 3700); E('hop', 3900); E('pad', 4100);
+    E('crt', 3700); E('dice', 3900); E('pad', 4100);
     S(4230, 1480);
-    P(4320, 250, 150, 34, 'pink'); P(4560, 200, 150, 34, 'blue'); P(4800, 250, 150, 34, 'pink');
+    P(4320, 250, 150, 34, 'pink'); P(4560, 200, 150, 34, 'blue'); P(4800, 250, 150, 34, 'pink'); BUMP(4520, 470, 34, '#7af6ff'); BUMP(4760, 470, 34);
     row(4340, 3, 50, 'v', 0, 200); it(4635, 120, 'g'); row(4820, 3, 50, 'v', 0, 200);
     G([[4300, 600], [4800, 600], [5200, 520], [5600, 600], [6200, 600]]);
-    E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 360; E('crt', 5500); E('hop', 5800);
+    E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 360; E('crt', 5500); E('dice', 5800);
     arc(5000, 5400, 100, 7, 'v'); T(5300, 'lamp', 1); T(5700, 'cab', 1.1); C(5950);
-    M(6300, 540, 160, 0, 150, 3); M(6560, 420, 160, 0, -110, 2.8, 1); M(6830, 500, 160, 220, 0, 3.5); M(7220, 460, 160, 0, 140, 3);
-    row(6330, 2, 60, 'v', 0, 470); row(6590, 2, 60, 'v', 0, 350); row(6880, 3, 50, 'c', 0, 420); row(7250, 2, 60, 'v', 0, 390);
-    E('bat', 6700, 0); L.enemies[L.enemies.length - 1].ay = 300; E('bat', 7100, 0); L.enemies[L.enemies.length - 1].ay = 320;
+    // pinball bumper bridge: land on top of a bumper to be flung up and on
+    TIP(6050, 'BUMPERS! BOUNCE ACROSS ON THEIR TOPS', '#ff9ae0');
+    BUMP(6490, 570, 44); BUMP(6900, 550, 44, '#7af6ff'); BUMP(7300, 570, 44);
+    arc(6200, 6490, 200, 5, 'v', 430); arc(6490, 6900, 230, 5, 'c', 440); arc(6900, 7300, 230, 5, 'v', 440);
     G([[7450, 600], [8000, 600], [8300, 680], [8900, 680], [9200, 600], [9600, 600]]);
     T(7600, 'cab', 1); T(9300, 'lamp', 1.1);
     D(8340, 1); const lp2 = O(8600, 200); ring(lp2.cx, lp2.cy, 148, 12, 'v');
-    E('hop', 9400);
+    E('dice', 9400);
     G([[9600, 600], [11300, 600]]);
     S(9760, 1380); BR(9900, 312, 4, 'brick'); it(10060, 120, 'g'); row(9920, 4, 64, 'v', 0, 250);
     B(10300, 376, 'box', 'glasses'); BR(10364, 376, 2, 'brick');
-    E('crt', 10500); E('hop', 10650); E('crt', 10800); E('pad', 10950); E('hop', 11100);
+    E('crt', 10500); E('dice', 10650); E('crt', 10800); E('pad', 10950); E('dice', 11100);
     row(10500, 8, 70, 'v'); T(10200, 'cab', 1.1); T(11000, 'lamp', 1);
-    P(11420, 500, 140, 34, 'blue'); it(11490, 380, 'g'); row(11440, 2, 60, 'v', 0, 450);
+    P(11420, 500, 140, 34, 'blue'); BUMP(11620, 520, 36, '#7af6ff'); it(11490, 380, 'g'); row(11440, 2, 60, 'v', 0, 450);
     G([[11700, 620], [13400, 620]]);
     stair(12100, 5, 620); C(7700);
     T(12700, 'cab', 1.2); T(13100, 'lamp', 1);
@@ -354,9 +364,13 @@ function buildLevel(id) {
     G([[3350, 600], [4450, 600]]);
     T(3500, 'pine', 1.2); T(4000, 'snowman', 0.9);
     B(3700, 376, 'box', 'c'); B(3764, 376, 'brick'); B(3828, 376, 'box', 'v');
-    E('pad', 3900); E('crt', 4150); C(3600);
+    E('pad', 3900); C(3600);
+    // icicle gallery under a frozen ledge
+    TIP(3880, 'WATCH OUT FOR FALLING ICICLES!', '#bfe8ff');
+    P(3980, 300, 400, 34, 'blue'); for (let k = 0; k < 4; k++) ICE(4030 + k * 100, 334, 70 + (k % 2) * 20);
+    row(4030, 4, 100, 'v', 0, 520); E('snowy', 4415); row(4040, 4, 100, 'v', 0, 250);
     G([[4450, 400], [5350, 400]]); S(4390, 1260);
-    row(4550, 7, 60, 'v'); E('hop', 4900); E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 220;
+    row(4550, 7, 60, 'v'); E('snowy', 4950); E('bat', 5000, 0); L.enemies[L.enemies.length - 1].ay = 220;
     it(5250, 100, 'g'); B(5186, 208, 'stone'); B(5250, 208, 'stone');
     G([[5350, 600], [5550, 640], [6300, 640], [6500, 600]]);
     D(5600, 1); const lp = O(5920, 200); ring(lp.cx, lp.cy, 148, 12, 'v'); T(6400, 'pine', 1.1);
@@ -365,9 +379,11 @@ function buildLevel(id) {
     E('bat', 7000, 0); L.enemies[L.enemies.length - 1].ay = 300; it(7160, 280, 'g'); // jump from the sliding platform
     G([[7600, 600], [8200, 600], [8600, 520], [9000, 600], [9800, 600], [10100, 740], [10400, 600], [11000, 600]]);
     T(7800, 'pine', 1.2); T(8800, 'snowman', 1); T(9500, 'pine', 1);
-    E('pad', 8300); E('pad', 8450); E('hop', 9200); E('crt', 9600); C(9400);
+    E('pad', 8300); E('hop', 9200); E('snowy', 9650); C(9400);
+    P(7700, 310, 480, 34, 'blue'); for (let k = 0; k < 5; k++) ICE(7750 + k * 95, 344, 70 + (k % 2) * 25);
+    row(7760, 5, 95, 'v', 0, 520); it(7940, 250, 'c'); E('snowy', 8240);
     row(9950, 5, 50, 'v', 40); arc(8400, 8800, 110, 7, 'v');
-    B(10600, 376, 'box', 'glasses'); BR(10664, 376, 2, 'brick'); E('crt', 10800);
+    B(10600, 376, 'box', 'glasses'); BR(10664, 376, 2, 'brick'); E('snowy', 10850);
     P(11080, 520, 150, 34, 'blue'); P(11300, 450, 150, 34, 'pink'); it(11375, 330, 'g');
     G([[11500, 600], [12900, 600]]);
     stair(11700, 6, 600); T(12500, 'pine', 1.2); T(12800, 'snowman', 1);
@@ -378,10 +394,11 @@ function buildLevel(id) {
     L.lava = 760; L.deathY = 900; L.camBottom = 840;
     G([[-300, 560], [900, 560]]);
     T(-60, 'torch', 1); T(300, 'pillar', 1); T(650, 'torch', 1); T(850, 'pillar', 0.9);
-    row(250, 4, 60); B(450, 336, 'box', 'mix'); B(514, 336, 'brick'); B(578, 336, 'box', 'v'); E('crt', 750);
+    row(250, 4, 60); B(450, 336, 'box', 'mix'); B(514, 336, 'brick'); B(578, 336, 'box', 'v'); E('knight', 760);
+    TIP(560, 'SHIELD KNIGHTS BLOCK ROLLS FROM THE FRONT: STOMP THEM!', '#d8e0ff');
     P(990, 520, 120, 34, 'pink'); it(1050, 470, 'v');
     G([[1150, 600], [2000, 600]]);
-    stair(1350, 3, 600); E('hop', 1650); E('crt', 1850); T(1600, 'torch', 1); B(1700, 312, 'box', 'c');
+    stair(1350, 3, 600); E('hop', 1650); E('knight', 1850); T(1600, 'torch', 1); B(1700, 312, 'box', 'c');
     M(2080, 540, 150, 0, 120, 3); M(2340, 480, 150, 180, 0, 3.2);
     row(2110, 2, 55, 'v', 0, 480); row(2390, 3, 50, 'v', 0, 420);
     E('bat', 2300, 0); L.enemies[L.enemies.length - 1].ay = 330;
@@ -390,17 +407,22 @@ function buildLevel(id) {
     P(4520, 520, 140, 34, 'pink'); E('bat', 4600, 0); L.enemies[L.enemies.length - 1].ay = 360; it(4590, 420, 'g');
     G([[4800, 600], [5800, 600]]);
     BR(5000, 432, 9, 'brick'); B(5256, 432, 'box', 'v'); E('pad', 5150); E('pad', 5450); E('hop', 5700);
-    row(5040, 8, 64, 'v', 50); it(5300, 240, 'g'); // jump from the top of the brick row T(4900, 'torch', 1); T(5600, 'pillar', 1); C(5750);
+    row(5040, 8, 64, 'v', 50); it(5300, 240, 'g'); // jump from the top of the brick row
+    T(4900, 'torch', 1); T(5600, 'pillar', 1); C(5750);
     M(5880, 520, 150, 0, 140, 3); M(6130, 440, 150, 0, -140, 3, 1.5); M(6380, 520, 150, 220, 0, 3.5); M(6760, 460, 150, 0, 120, 3);
     row(5910, 2, 55, 'v', 0, 460); row(6160, 2, 55, 'v', 0, 330); row(6430, 3, 50, 'c', 0, 450); row(6790, 2, 55, 'v', 0, 400);
     E('bat', 6250, 0); L.enemies[L.enemies.length - 1].ay = 300; E('bat', 6650, 0); L.enemies[L.enemies.length - 1].ay = 330;
-    G([[6950, 600], [7600, 600], [8000, 500], [8400, 600], [9000, 600]]);
-    T(7100, 'torch', 1); T(7800, 'pillar', 1.1); T(8700, 'torch', 1);
-    E('hop', 7300); E('crt', 7500); E('bat', 8000, 0); L.enemies[L.enemies.length - 1].ay = 330; E('crt', 8600); E('hop', 8800);
-    B(7400, 376, 'box', 'glasses'); arc(7700, 8300, 110, 9, 'v');
+    // the flooding hall: lava rises while Retro is inside, so climb!
+    G([[6950, 600], [7180, 600], [7240, 650, 'l'], [8480, 650]]);
+    G([[8480, 330], [8700, 330], [9000, 600]]);
+    C(7020); T(7100, 'torch', 1); T(8600, 'torch', 1);
+    L.lavaBase = L.lava; L.rises.push({ x0: 7230, x1: 8490, top: 470, rate: 58 });
+    P(7330, 560, 160, 34, 'pink'); P(7580, 490, 150, 34, 'blue'); P(7820, 420, 150, 34, 'pink'); P(8050, 360, 150, 34, 'blue'); P(8270, 300, 210, 34, 'pink');
+    row(7370, 2, 60, 'v', 0, 500); row(7620, 2, 60, 'v', 0, 430); row(7860, 2, 60, 'c', 0, 360); row(8090, 2, 60, 'v', 0, 300); row(8310, 2, 60, 'v', 0, 240);
+    B(8560, 140, 'box', 'glasses'); E('knight', 8660); E('hop', 8850);
     P(9100, 500, 130, 34, 'blue'); row(9120, 2, 50, 'v', 0, 450);
     G([[9300, 600], [10050, 600]]);
-    T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); C(9800); S(9450, 1350); it(9450, 140, 'g');
+    T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); E('knight', 9700); C(9800); S(9450, 1350); it(9450, 140, 'g');
     G([[10050, 600], [11600, 600]]);
     T(10100, 'pillar', 1.2); T(11500, 'pillar', 1.2); T(10500, 'torch', 1); T(11100, 'torch', 1);
     L.boss = { name: 'GLITCH KING', img: 'e_king', spd: 190, shotN: 2, double: true, jumpV: 1250, arena: [10150, 11500], trigger: 10380, x: 11150, y: -200, hp: 9, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
