@@ -737,7 +737,9 @@ function buildLevel(id) {
     let x = HX ?? -300, y = HX === null ? 560 : HY;
     const foe = (ex, flying) => {
       const t = flying ? 'bat' : pick(cfg.foes);
-      if (t === 'bat') { E('bat', ex, 0); L.enemies[L.enemies.length - 1].ay = gy(ex) - 190; } else E(t, ex);
+      if (t === 'bat') { E('bat', ex, 0); L.enemies[L.enemies.length - 1].ay = gy(ex) - 190; }
+      else if (t === 'soldier') { for (let i = 0; i < 3; i++) { E(t, ex + (i - 1) * 70); L.enemies[L.enemies.length - 1].sq = i; } }
+      else E(t, ex);
     };
     const deco = (x0, x1) => { for (let dx = x0 + rr(60, 200); dx < x1 - 60; dx += rr(300, 560)) T(dx, pick(cfg.deco), rr(0.85, 1.3)); };
     const foes = (x0, x1, n) => { for (let i = 0; i < n; i++) foe(x0 + (x1 - x0) * (i + 0.5) / n + rr(-40, 40)); };
@@ -1321,6 +1323,7 @@ function buildLevel(id) {
   // keep every bat low enough to bounce on
   for (const e of L.enemies) if (e.type === 'bat') e.ay = Math.max(e.ay, gy(e.ax) - 200);
   L.gy = gy;
+  F7.makeElites(id);
   // mark chunk ends that butt seamlessly against a neighbour (no cliff shading there)
   for (const c of L.chunks) for (const o of L.chunks) if (o !== c) {
     if (Math.abs(o.x0 - c.x1) <= 8 && Math.abs(o.ys[0] - c.ys[c.ys.length - 1]) < 6) { c.joinR = true; o.joinL = true; }

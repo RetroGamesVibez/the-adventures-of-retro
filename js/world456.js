@@ -99,6 +99,7 @@ const W4 = (() => {
 
   // ================= enemies =================
   function enemy(e, dt) {
+    if (F7.OWN[e.type]) return;
     const dx = P.x - e.x, t = W7.ALIAS[e.type] || e.type;
     if (!SC[t]) return;
     const edge = () => { const a = floorAt(e.x + e.dir * 34, e.y - 24, 4); return !a || a.y > e.y + 30; };
@@ -171,7 +172,7 @@ const W4 = (() => {
     }
   }
   // second stomp on a mummy unwraps it instead of killing it
-  function hit(e) { e.hitT = 0.4; popup(e.x, e.y - 110, e.type === 'hourglass' ? 'CRACKED!' : 'UNWRAPPED!', '#ffe0a0'); for (let i = 0; i < 8; i++) part({ x: e.x, y: e.y - 50, vx: rnd(-260, 260), vy: rnd(-420, -120), g: G, life: 0.9, s: rnd(6, 12), col: '#5a3a20', k: 'debris', vr: rnd(-12, 12) }); }
+  function hit(e) { e.hitT = 0.4; popup(e.x, e.y - 110, e.hitTxt || 'UNWRAPPED!', '#ffe0a0'); for (let i = 0; i < 8; i++) part({ x: e.x, y: e.y - 50, vx: rnd(-260, 260), vy: rnd(-420, -120), g: G, life: 0.9, s: rnd(6, 12), col: '#5a3a20', k: 'debris', vr: rnd(-12, 12) }); }
 
   // ================= world update =================
   function update(dt) {
@@ -494,6 +495,7 @@ const W4 = (() => {
     ctx.fillStyle = 'rgba(255,212,71,.9)'; for (let y = g.y0 + 20; y < g.y1; y += 34) ctx.fillRect(g.face - 3, y, 6, 18);
   }
   function drawEnemy(e) {
+    if (F7.OWN[e.type]) return;
     const t = W7.ALIAS[e.type] || e.type, im = IMG['e_' + e.type], s = SC[e.type] || SC[t]; if (!im || !s) return;
     const w = im.width * s, h = im.height * s;
     if (W2.CENTRED[t]) {

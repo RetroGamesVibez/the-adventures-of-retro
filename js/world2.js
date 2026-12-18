@@ -309,7 +309,13 @@ const W2 = (() => {
   function drawFront() {
     const v0 = cam.x - 300, v1 = cam.x + W + 300;
     for (const c of L.crushers) if (c.x > v0 && c.x < v1) drawCrusher(c);
-    for (const s of L.eshots) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowPink, s.x - 26, s.y - 26, 52, 52); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#ffe0e0'; ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, TAU); ctx.fill(); }
+    for (const s of L.eshots) if (s.cork || s.feather) {
+      ctx.save(); ctx.translate(s.x, s.y); if (s.vx < 0) ctx.scale(-1, 1);
+      if (s.cork) { ctx.fillStyle = '#c8945a'; ctx.fillRect(-10, -7, 20, 14); ctx.fillStyle = '#9a6a3a'; ctx.fillRect(6, -7, 4, 14); }
+      else { ctx.rotate(Math.sin(s.t * 12) * 0.2); ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.ellipse(0, 0, 16, 6, 0, 0, TAU); ctx.fill(); ctx.strokeStyle = '#c8b8a0'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(-16, 0); ctx.lineTo(16, 0); ctx.stroke(); }
+      ctx.restore();
+    }
+    for (const s of L.eshots.filter(s => !s.cork && !s.feather)) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowPink, s.x - 26, s.y - 26, 52, 52); ctx.globalCompositeOperation = 'source-over'; ctx.fillStyle = '#ffe0e0'; ctx.beginPath(); ctx.arc(s.x, s.y, 8, 0, TAU); ctx.fill(); }
     for (const w of L.water) if (w.x1 > v0 && w.x0 < v1) drawWater(w);
   }
   return { update, enemy, drawEnemy, drawBack, drawFront, playerWater, swimStroke, vineUpdate, waterAt, CENTRED, get clock() { return clock; } };
