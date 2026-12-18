@@ -95,6 +95,7 @@ const SHOP = (() => {
   };
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const FY = () => H * 0.94, KH = () => H * 0.46, RH = () => H * 0.27;
+  const HS = { rocco: 0.94, angel: 1.1 };   // Angel stands a head taller than Rocco
   const sx = st => W * (typeof st === 'string' ? ST.find(s => s.id === st).x : st.x);
 
   function open() {
@@ -186,7 +187,7 @@ const SHOP = (() => {
   function shadow(cx, y, rx) { ctx.fillStyle = 'rgba(20,8,20,.35)'; ctx.beginPath(); ctx.ellipse(cx, y, rx, rx * 0.22, 0, 0, TAU); ctx.fill(); }
   function keeper(who, cx, baseY) {
     const talking = S.wave[who] > 0, i = im('k_' + who + (talking ? '_b' : '_a')); if (!i) return;
-    const h = KH() * (who === 'angel' ? 0.97 : 1), w = i.width * h / i.height, br = 1 + Math.sin(S.t * 2.3 + (who === 'angel' ? 1.3 : 0)) * 0.012;
+    const h = KH() * HS[who], w = i.width * h / i.height, br = 1 + Math.sin(S.t * 2.3 + (who === 'angel' ? 1.3 : 0)) * 0.012;
     shadow(cx, baseY, w * 0.42);
     ctx.save(); ctx.translate(cx, baseY); ctx.scale(1 / br, br); ctx.drawImage(i, -w / 2, -h, w, h); ctx.restore();
   }
@@ -231,12 +232,12 @@ const SHOP = (() => {
     ctx.save(); ctx.translate(S.x, fy + 8 + (S.moving ? 0 : Math.sin(S.t * 3) * 1.5)); if (S.dir < 0) ctx.scale(-1, 1); ctx.drawImage(ri, -rw * ((SPR.anc && SPR.anc[key]) || 0.5), -rh, rw, rh); ctx.restore();
     // prompt over the nearest station
     if (n) {
-      const lab = (isTouch ? '' : n.id === 'exit' ? '' : '▲ ') + n.label, py = n.id === 'exit' ? fy - H * 0.55 : n.id === 'rocco' || n.id === 'angel' ? fy - kh - H * 0.08 : fy - H * 0.53;
+      const lab = (isTouch ? '' : n.id === 'exit' ? '' : '▲ ') + n.label, py = n.id === 'exit' ? fy - H * 0.55 : n.id === 'rocco' || n.id === 'angel' ? fy - kh * HS[n.id] - H * 0.08 : fy - H * 0.53;
       const bob = Math.sin(S.t * 5) * 4; ctx.font = `24px ${FONT}`; const tw = ctx.measureText(lab).width + 30, px = clamp(sx(n), tw / 2 + 8, W - tw / 2 - 8);
       if (!S.say[n.id]) { ctx.fillStyle = 'rgba(255,61,110,.92)'; rr(ctx, px - tw / 2, py - 30 + bob, tw, 40, 20); ctx.fill(); txt(lab, px, py - 2 + bob, 24, { align: 'center', lw: 5 }); }
     }
-    bubble('rocco', sx('rocco'), fy - H * 0.01 - kh);
-    bubble('angel', sx('angel'), fy - kh);
+    bubble('rocco', sx('rocco'), fy - H * 0.01 - kh * HS.rocco);
+    bubble('angel', sx('angel'), fy - kh * HS.angel);
     // HUD
     ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, 12, 12, 150, 48, 20); ctx.fill(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 3; ctx.stroke(); txt('◀ Leave', 87, 45, 24, { align: 'center', fill: '#9ff3ff', lw: 5 });
     ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, W - 250, 12, 236, 48, 20); ctx.fill(); ctx.stroke();
