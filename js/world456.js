@@ -99,7 +99,7 @@ const W4 = (() => {
 
   // ================= enemies =================
   function enemy(e, dt) {
-    const dx = P.x - e.x, t = e.type;
+    const dx = P.x - e.x, t = W7.ALIAS[e.type] || e.type;
     if (!SC[t]) return;
     const edge = () => { const a = floorAt(e.x + e.dir * 34, e.y - 24, 4); return !a || a.y > e.y + 30; };
     if (t === 'skater') {
@@ -171,7 +171,7 @@ const W4 = (() => {
     }
   }
   // second stomp on a mummy unwraps it instead of killing it
-  function hit(e) { e.hitT = 0.4; popup(e.x, e.y - 110, 'UNWRAPPED!', '#ffe0a0'); for (let i = 0; i < 8; i++) part({ x: e.x, y: e.y - 50, vx: rnd(-260, 260), vy: rnd(-420, -120), g: G, life: 0.9, s: rnd(6, 12), col: '#5a3a20', k: 'debris', vr: rnd(-12, 12) }); }
+  function hit(e) { e.hitT = 0.4; popup(e.x, e.y - 110, e.type === 'hourglass' ? 'CRACKED!' : 'UNWRAPPED!', '#ffe0a0'); for (let i = 0; i < 8; i++) part({ x: e.x, y: e.y - 50, vx: rnd(-260, 260), vy: rnd(-420, -120), g: G, life: 0.9, s: rnd(6, 12), col: '#5a3a20', k: 'debris', vr: rnd(-12, 12) }); }
 
   // ================= world update =================
   function update(dt) {
@@ -494,8 +494,8 @@ const W4 = (() => {
     ctx.fillStyle = 'rgba(255,212,71,.9)'; for (let y = g.y0 + 20; y < g.y1; y += 34) ctx.fillRect(g.face - 3, y, 6, 18);
   }
   function drawEnemy(e) {
-    const im = IMG['e_' + e.type], s = SC[e.type]; if (!im || !s) return;
-    const w = im.width * s, h = im.height * s, t = e.type;
+    const t = W7.ALIAS[e.type] || e.type, im = IMG['e_' + e.type], s = SC[e.type] || SC[t]; if (!im || !s) return;
+    const w = im.width * s, h = im.height * s;
     if (W2.CENTRED[t]) {
       if (t === 'spider' && e.thread) { ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1.5; ctx.beginPath(); ctx.moveTo(e.ax, e.ay - 60); ctx.lineTo(e.x, e.y); ctx.stroke(); }
       if (t === 'propbot') { ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(e.x, e.y - h * 0.5, 34 * Math.abs(Math.sin(e.t * 30)) + 6, 4, 0, 0, TAU); ctx.fill(); }
@@ -521,7 +521,7 @@ const W4 = (() => {
     const v0 = cam.x - 400, v1 = cam.x + W + 400;
     for (const wh of L.wheels) if (Math.abs(wh.cx - cam.x - W / 2) < W + wh.r) drawWheel(wh);
     for (const tr of L.trains) if (tr.x1 + 400 > v0 && tr.x0 - 400 < v1) drawTrack(tr);
-    for (const r of L.rails) if (r.x1 > v0 && r.x0 < v1) drawRail(r);
+    for (const r of L.rails) if (!r.coaster && r.x1 > v0 && r.x0 < v1) drawRail(r);
     for (const z of L.zips) if (z.x1 > v0 && z.x0 < v1) drawZip(z);
     for (const r of L.ropes) if (r.x > v0 && r.x < v1) drawRope(r);
     for (const p of L.rafts) if (p.x + p.w > v0 && p.x < v1) drawRaft(p);

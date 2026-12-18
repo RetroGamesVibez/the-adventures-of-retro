@@ -25,15 +25,20 @@ Then open http://localhost:8000.
 ## Layout
 - `index.html` — page shell, loader, touch controls
 - `js/game.js` — engine, physics, rendering, HUD, menus and game flow
-- `js/levels.js` — level builder + 30 stages in 6 worlds:
+- `js/levels.js` — level builder + 55 stages in 11 worlds:
   - World 1: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King boss)
   - World 2: Boombox Beach, Walkman Waves, Jukebox Jungle, Bassline Bayou, Pressing Plant (lava, Press-O-Tron boss)
   - World 3: VHS Haunt, Rewind Manor, Synth Space Station (low gravity), Starfield Stereo (low gravity), Glitch Core (lava, Glitch King MAX final boss)
   - World 4 Neo Retro City: Skate Park Plaza (grind rails), Mixtape Metro (zip-lines, subway trains, commuter cars), Rooftop Radio, Laser Disco (portals), Mega Mall Mayhem (mine carts, MALL-BOT 3000 boss)
   - World 5 Wild Frontier: Crystal Caverns (ropes), Volcano Vinyl (sinking rafts, meteor showers), Thunder Tape Peaks (gusting wind, lightning), Pyramid of Pong (timed switch gates), Sky Fortress Fidelity (Ferris wheels, fans, CAPTAIN STATIC boss)
   - World 6 The Source: 8-Bit Badlands (dimension rifts), Speedrun Circuit (launch rings), Tower of Tapes (wall jumps), Pixel Paint Studio (speed and bounce paint), The Source Code (lava, NULL EMPEROR final boss)
-  - Stages 6–30 are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
-- `js/world1.js`, `js/world2.js`, `js/world3.js`, `js/world456.js` — per-world mechanics and enemies (world456.js holds every World 4–6 mechanic)
+  - World 7 Coral Cassette Sea: Kelp Kassette Forest (currents, bubble columns), Sunken Arcade (sea mines), Geyser Grotto, Pearl Pipeline (rapids), Leviathan Lagoon (TIDE TYRANT boss)
+  - World 8 Toy Box Town: Building Block Boulevard (jack-in-the-boxes), Domino Dash (falling dominoes), Wind-Up Workshop (wind-up platforms), Bouncy Ball Bay, Toy Tyrant Tower (GENERAL WIND-UP boss)
+  - World 9 Candy Carnival: Cotton Candy Clouds (pop balloons), Coaster Canyon (roller coaster), Funhouse Mirrors, Popcorn Pavilion (popper pistons), Ringmaster's Big Top (RINGMASTER RAZZLE boss)
+  - World 10 Dino Disc Valley: Fern Fossil Forest (pterodactyl rides), Tar Pit Turntables, Boulder Run, Stomping Grounds (stomp quakes), Rex's Volcano Den (REX RECORDER boss)
+  - World 11 Clockwork Cosmos: Gearwork Galaxy (rotating clock hands), Pendulum Planet, Time Freeze Tower (time-freeze switches), Hourglass Highway, The Final Second (CHRONO CURATOR final boss)
+  - Every stage has a harder second half; stages 6–55 (and the World 1 extensions) are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
+- `js/world1.js`, `js/world2.js`, `js/world3.js`, `js/world456.js`, `js/world711.js` — per-world mechanics and enemies (world456.js holds every World 4–6 mechanic, world711.js every World 7–11 mechanic)
 - `js/audio.js` — original chiptune soundtrack (a song for every level, world map, title and boss) and sound effects, synthesized live with WebAudio
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 

@@ -213,15 +213,95 @@ const THEMES = {
     top: '#2a1a4a', topHi: '#7af6ff', topLo: '#140a2a', lip: '#ff4ad8', glowEdge: true,
     sky: ['#05020f', '#2a0a4a'], haze: 'rgba(120,200,255,', hills: ['#1a0a3a', '#0a0420'],
     sun: [0.5, 0.3], sunCol: 'rgba(160,240,255,', fg: '#02010a', grade: 'rgba(80,40,200,0.08)', flora: 'lights'
+  },
+  // ---- Worlds 7-11 ----
+  kelp: {
+    far: 'l31_far', mid: 'l31_mid', music: 'lv31', earth: '#2a6a6a', band: '#1a4a5a', bandHi: '#7af0e0', speck: '#123a40', top: '#3aa08a', topHi: '#9af0d0', topLo: '#1a5a50', lip: '#ff9ab0', sky: ['#0a3a5a', '#3aa0b0'], haze: 'rgba(160,240,255,', hills: ['#1a5a6a', '#0a3a4a'], sun: [0.5, 0.05], sunCol: 'rgba(200,250,255,', fg: '#021a20', grade: 'rgba(60,200,220,0.07)', flora: 'flowers'
+  },
+  sunken: {
+    far: 'l32_far', mid: 'l32_mid', music: 'lv32', earth: '#1a3a5a', band: '#102a44', bandHi: '#ff7ad0', speck: '#0a1a30', top: '#2a5a7a', topHi: '#8ae0ff', topLo: '#14304a', lip: '#ff7ad0', sky: ['#040a24', '#1a4a7a'], haze: 'rgba(120,200,255,', hills: ['#12304a', '#081a30'], sun: [0.3, 0.08], sunCol: 'rgba(160,220,255,', fg: '#01060f', grade: 'rgba(40,120,220,0.08)', flora: 'lights', pattern: 'grid'
+  },
+  grotto: {
+    far: 'l33_far', mid: 'l33_mid', music: 'lv33', earth: '#3a4a5a', band: '#2a3040', bandHi: '#6af0e0', speck: '#1a2030', top: '#4a7a7a', topHi: '#9affe8', topLo: '#2a4a4a', lip: '#6af0e0', sky: ['#0a1a2a', '#2a6a7a'], haze: 'rgba(150,255,240,', hills: ['#203a44', '#10202a'], sun: [0.6, 0.1], sunCol: 'rgba(180,255,240,', fg: '#040a10', grade: 'rgba(80,220,200,0.07)', flora: 'pebbles'
+  },
+  pipeline: {
+    far: 'l34_far', mid: 'l34_mid', music: 'lv34', earth: '#6a5a3a', band: '#4a3a24', bandHi: '#ffd447', speck: '#2a2014', top: '#8a7a4a', topHi: '#ffe08a', topLo: '#4a3a1a', lip: '#7af0e0', sky: ['#062a4a', '#2a8ab0'], haze: 'rgba(160,230,255,', hills: ['#1a4a6a', '#0a2a40'], sun: [0.4, 0.06], sunCol: 'rgba(210,250,255,', fg: '#02101a', grade: 'rgba(60,180,220,0.06)', flora: 'pebbles', pattern: 'bricks'
+  },
+  lagoon: {
+    far: 'l35_far', mid: 'l35_mid', music: 'lv35', earth: '#2a3a4a', band: '#1a2430', bandHi: '#7ad0ff', speck: '#10161e', top: '#3a5a5a', topHi: '#8ad8d0', topLo: '#1a3030', lip: '#ffd447', sky: ['#0a1020', '#3a4a6a'], haze: 'rgba(140,180,220,', hills: ['#1a2a3a', '#0a141e'], sun: [0.8, 0.2], sunCol: 'rgba(255,220,160,', fg: '#020408', grade: 'rgba(40,80,140,0.08)', flora: 'rubble'
+  },
+  blocks: {
+    far: 'l36_far', mid: 'l36_mid', music: 'lv36', earth: '#f0c060', band: '#e04a4a', bandHi: '#ffffff', speck: '#3a6ae8', top: '#4ac060', topHi: '#9af08a', topLo: '#2a8a3a', lip: '#ffd447', sky: ['#5ab0ff', '#c8ecff'], haze: 'rgba(220,240,255,', hills: ['#8ad0a0', '#5ab080'], sun: [0.75, 0.15], sunCol: 'rgba(255,250,220,', fg: '#1a2a3a', grade: 'rgba(255,240,200,0.04)', flora: 'flowers', pattern: 'bricks'
+  },
+  domino: {
+    far: 'l37_far', mid: 'l37_mid', music: 'lv37', earth: '#c8a070', band: '#8a5a30', bandHi: '#ffe0a0', speck: '#5a3a20', top: '#e8d0a0', topHi: '#fff0d0', topLo: '#a88050', lip: '#ff4a6a', sky: ['#3a2a4a', '#e8a070'], haze: 'rgba(255,220,180,', hills: ['#7a5a6a', '#4a3a4a'], sun: [0.3, 0.2], sunCol: 'rgba(255,230,180,', fg: '#1a1018', grade: 'rgba(255,200,140,0.06)', flora: 'pebbles'
+  },
+  workshop: {
+    far: 'l38_far', mid: 'l38_mid', music: 'lv38', earth: '#8a5a3a', band: '#5a3a20', bandHi: '#ffd447', speck: '#3a2414', top: '#b8804a', topHi: '#ffd08a', topLo: '#6a4020', lip: '#d8b04a', sky: ['#2a1a14', '#8a5a3a'], haze: 'rgba(255,210,150,', hills: ['#4a3020', '#2a1a10'], sun: [0.5, 0.12], sunCol: 'rgba(255,220,150,', fg: '#0a0604', grade: 'rgba(255,180,90,0.07)', flora: 'rubble', pattern: 'bricks'
+  },
+  ballpit: {
+    far: 'l39_far', mid: 'l39_mid', music: 'lv39', earth: '#ff8ab0', band: '#ff4a8a', bandHi: '#ffe066', speck: '#4ab0ff', top: '#7ad0ff', topHi: '#c8f0ff', topLo: '#3a8ad0', lip: '#ffe066', sky: ['#7ad0ff', '#fff0f8'], haze: 'rgba(255,240,250,', hills: ['#ffc0d8', '#ff9ac0'], sun: [0.7, 0.12], sunCol: 'rgba(255,255,230,', fg: '#3a1a3a', grade: 'rgba(255,220,240,0.04)', flora: 'flowers'
+  },
+  toyfort: {
+    far: 'l40_far', mid: 'l40_mid', music: 'lv40', earth: '#4a4a7a', band: '#e04a4a', bandHi: '#ffd447', speck: '#2a2a4a', top: '#6a6aa0', topHi: '#b0b0ff', topLo: '#3a3a6a', lip: '#ffd447', sky: ['#2a1a3a', '#e0704a'], haze: 'rgba(255,200,170,', hills: ['#4a2a4a', '#2a1a2a'], sun: [0.5, 0.25], sunCol: 'rgba(255,200,140,', fg: '#0a0610', grade: 'rgba(255,140,100,0.06)', flora: 'pebbles', pattern: 'bricks'
+  },
+  cotton: {
+    far: 'l41_far', mid: 'l41_mid', music: 'lv41', earth: '#ffd0e8', band: '#ffa0d0', bandHi: '#ffffff', speck: '#a0d0ff', top: '#ffffff', topHi: '#ffffff', topLo: '#ffd0e8', lip: '#a0e8ff', sky: ['#a0c8ff', '#ffe0f0'], haze: 'rgba(255,240,250,', hills: ['#ffd8f0', '#d8c8ff'], sun: [0.3, 0.15], sunCol: 'rgba(255,255,240,', fg: '#6a4a7a', grade: 'rgba(255,220,250,0.05)', flora: 'flowers'
+  },
+  coaster: {
+    far: 'l42_far', mid: 'l42_mid', music: 'lv42', earth: '#d8703a', band: '#a04a2a', bandHi: '#ffd447', speck: '#6a2a1a', top: '#ff9a5a', topHi: '#ffd08a', topLo: '#a05a30', lip: '#ff4a8a', sky: ['#4a1a4a', '#ff9a5a'], haze: 'rgba(255,200,160,', hills: ['#8a3a4a', '#5a2a3a'], sun: [0.7, 0.3], sunCol: 'rgba(255,210,150,', fg: '#1a0810', grade: 'rgba(255,150,100,0.06)', flora: 'pebbles'
+  },
+  funhouse: {
+    far: 'l43_far', mid: 'l43_mid', music: 'lv43', earth: '#5a2a7a', band: '#ffd447', bandHi: '#ffffff', speck: '#3a1a4a', top: '#8a4ab0', topHi: '#ff9ae0', topLo: '#4a2060', lip: '#ffd447', sky: ['#2a0a3a', '#8a3ab0'], haze: 'rgba(255,180,255,', hills: ['#4a1a5a', '#2a0a3a'], sun: [0.5, 0.2], sunCol: 'rgba(255,220,255,', fg: '#0a0210', grade: 'rgba(200,100,255,0.07)', flora: 'lights', pattern: 'grid'
+  },
+  midway: {
+    far: 'l44_far', mid: 'l44_mid', music: 'lv44', earth: '#7a3a2a', band: '#c8402a', bandHi: '#ffe066', speck: '#3a1a10', top: '#a05a3a', topHi: '#ffc08a', topLo: '#5a2a1a', lip: '#ffe066', sky: ['#0a0a2a', '#3a2a5a'], haze: 'rgba(255,200,140,', hills: ['#2a1a3a', '#140a20'], sun: [0.8, 0.15], sunCol: 'rgba(255,240,200,', fg: '#04020a', grade: 'rgba(255,160,80,0.06)', flora: 'lights'
+  },
+  bigtop: {
+    far: 'l45_far', mid: 'l45_mid', music: 'lv45', earth: '#8a1a2a', band: '#ffd447', bandHi: '#ffffff', speck: '#4a0a14', top: '#c83a4a', topHi: '#ff9a9a', topLo: '#6a1020', lip: '#ffd447', sky: ['#2a0a10', '#8a2a20'], haze: 'rgba(255,200,140,', hills: ['#4a1018', '#2a0810'], sun: [0.5, 0.1], sunCol: 'rgba(255,240,180,', fg: '#0a0204', grade: 'rgba(255,120,80,0.07)', flora: 'lights', pattern: 'bricks'
+  },
+  ferns: {
+    far: 'l46_far', mid: 'l46_mid', music: 'lv46', earth: '#6a4a2a', band: '#4a3a1a', bandHi: '#c8e070', speck: '#3a2a14', top: '#5a9a3a', topHi: '#a8e070', topLo: '#3a6a20', lip: '#e0c060', sky: ['#4a7a5a', '#e8e0a0'], haze: 'rgba(230,240,200,', hills: ['#4a7a4a', '#2a5a3a'], sun: [0.65, 0.18], sunCol: 'rgba(255,245,200,', fg: '#0a1408', grade: 'rgba(200,230,140,0.05)'
+  },
+  tarpit: {
+    far: 'l47_far', mid: 'l47_mid', music: 'lv47', earth: '#5a3a2a', band: '#2a1a14', bandHi: '#ffb04a', speck: '#1a100a', top: '#8a6a3a', topHi: '#e0b060', topLo: '#4a3018', lip: '#ffb04a', sky: ['#3a1a1a', '#ffa04a'], haze: 'rgba(255,190,120,', hills: ['#5a2a1a', '#3a1a10'], sun: [0.4, 0.3], sunCol: 'rgba(255,200,120,', fg: '#0a0402', grade: 'rgba(255,150,60,0.07)', flora: 'rubble'
+  },
+  boulder: {
+    far: 'l48_far', mid: 'l48_mid', music: 'lv48', earth: '#b0703a', band: '#8a4a20', bandHi: '#ffc070', speck: '#5a2a10', top: '#c88a4a', topHi: '#ffd08a', topLo: '#7a4a20', lip: '#ffe0a0', sky: ['#e07a3a', '#ffe0a0'], haze: 'rgba(255,220,170,', hills: ['#c0704a', '#8a4a2a'], sun: [0.3, 0.2], sunCol: 'rgba(255,240,200,', fg: '#2a1008', grade: 'rgba(255,180,100,0.05)', flora: 'pebbles'
+  },
+  plains: {
+    far: 'l49_far', mid: 'l49_mid', music: 'lv49', earth: '#7a6a3a', band: '#5a4a20', bandHi: '#e0d080', speck: '#3a3014', top: '#8aa04a', topHi: '#c8e070', topLo: '#5a7030', lip: '#e0d080', sky: ['#5a6a8a', '#e0d0a0'], haze: 'rgba(240,230,200,', hills: ['#6a7a5a', '#4a5a40'], sun: [0.75, 0.2], sunCol: 'rgba(255,240,200,', fg: '#14140a', grade: 'rgba(220,210,150,0.05)'
+  },
+  rexden: {
+    far: 'l50_far', mid: 'l50_mid', music: 'lv50', earth: '#3a1a14', band: '#ff5a1a', bandHi: '#ffb05a', speck: '#1a0808', top: '#5a2a1a', topHi: '#ff8a4a', topLo: '#2a100a', lip: '#ff5a1a', sky: ['#1a0404', '#7a1a0a'], haze: 'rgba(255,140,80,', hills: ['#3a0a08', '#1a0404'], sun: [0.5, 0.4], sunCol: 'rgba(255,140,60,', fg: '#050101', grade: 'rgba(255,80,30,0.08)', flora: 'rubble', weather: 'embers'
+  },
+  gears: {
+    far: 'l51_far', mid: 'l51_mid', music: 'lv51', earth: '#3a2a5a', band: '#ffd447', bandHi: '#fff0b0', speck: '#1a1030', top: '#6a4a9a', topHi: '#d0a0ff', topLo: '#2a1a4a', lip: '#ffd447', sky: ['#06041a', '#3a1a5a'], haze: 'rgba(220,190,255,', hills: ['#2a1a4a', '#140a2a'], sun: [0.3, 0.2], sunCol: 'rgba(255,230,180,', fg: '#02010a', grade: 'rgba(160,100,255,0.07)', flora: 'lights', pattern: 'grid'
+  },
+  pendulum: {
+    far: 'l52_far', mid: 'l52_mid', music: 'lv52', earth: '#4a2a6a', band: '#2a1a40', bandHi: '#ffd447', speck: '#1a0a2a', top: '#7a4aa0', topHi: '#c8a0f0', topLo: '#3a2050', lip: '#ffd447', sky: ['#1a0a3a', '#8a4ab0'], haze: 'rgba(230,180,255,', hills: ['#3a1a5a', '#1a0a30'], sun: [0.7, 0.25], sunCol: 'rgba(255,220,255,', fg: '#06020e', grade: 'rgba(180,100,255,0.07)', flora: 'flowers'
+  },
+  crystal: {
+    far: 'l53_far', mid: 'l53_mid', music: 'lv53', earth: '#3a5a8a', band: '#2a3a6a', bandHi: '#bfefff', speck: '#1a2a4a', top: '#8ac8ff', topHi: '#e8f8ff', topLo: '#4a7ab0', lip: '#ffd447', sky: ['#0a1a3a', '#6aa8e0'], haze: 'rgba(200,235,255,', hills: ['#2a4a7a', '#14284a'], sun: [0.5, 0.15], sunCol: 'rgba(230,250,255,', fg: '#020810', grade: 'rgba(140,200,255,0.07)', flora: 'snow', weather: 'snow'
+  },
+  hourglass: {
+    far: 'l54_far', mid: 'l54_mid', music: 'lv54', earth: '#c8a05a', band: '#8a6a30', bandHi: '#ffe8a0', speck: '#5a4018', top: '#e0c080', topHi: '#fff0c0', topLo: '#a08040', lip: '#7af6ff', sky: ['#0a0a2a', '#3a3a7a'], haze: 'rgba(255,230,180,', hills: ['#2a2a5a', '#14143a'], sun: [0.2, 0.2], sunCol: 'rgba(255,240,200,', fg: '#04040e', grade: 'rgba(255,210,140,0.06)', flora: 'pebbles'
+  },
+  heart: {
+    far: 'l55_far', mid: 'l55_mid', music: 'lv55', earth: '#2a1a0a', band: '#ffd447', bandHi: '#ffffff', speck: '#140a04', top: '#6a4a1a', topHi: '#ffe08a', topLo: '#3a2a0a', lip: '#7af6ff', glowEdge: true, sky: ['#04020a', '#3a2a0a'], haze: 'rgba(255,220,140,', hills: ['#2a1a08', '#140a04'], sun: [0.5, 0.3], sunCol: 'rgba(255,230,160,', fg: '#020100', grade: 'rgba(255,200,80,0.08)', flora: 'lights', weather: 'embers'
   }
-
 };
 const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle',
   'Boombox Beach', 'Walkman Waves', 'Jukebox Jungle', 'Bassline Bayou', 'Pressing Plant',
   'VHS Haunt', 'Rewind Manor', 'Synth Space Station', 'Starfield Stereo', 'Glitch Core',
   'Skate Park Plaza', 'Mixtape Metro', 'Rooftop Radio', 'Laser Disco', 'Mega Mall Mayhem',
   'Crystal Caverns', 'Volcano Vinyl', 'Thunder Tape Peaks', 'Pyramid of Pong', 'Sky Fortress Fidelity',
-  '8-Bit Badlands', 'Speedrun Circuit', 'Tower of Tapes', 'Pixel Paint Studio', 'The Source Code'];
+  '8-Bit Badlands', 'Speedrun Circuit', 'Tower of Tapes', 'Pixel Paint Studio', 'The Source Code',
+  'Kelp Kassette Forest', 'Sunken Arcade', 'Geyser Grotto', 'Pearl Pipeline', 'Leviathan Lagoon',
+  'Building Block Boulevard', 'Domino Dash', 'Wind-Up Workshop', 'Bouncy Ball Bay', 'Toy Tyrant Tower',
+  'Cotton Candy Clouds', 'Coaster Canyon', 'Funhouse Mirrors', 'Popcorn Pavilion', "Ringmaster's Big Top",
+  'Fern Fossil Forest', 'Tar Pit Turntables', 'Boulder Run', 'Stomping Grounds', "Rex's Volcano Den",
+  'Gearwork Galaxy', 'Pendulum Planet', 'Time Freeze Tower', 'Hourglass Highway', 'The Final Second'];
 const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
 // Recipes for the generated levels (6+). Each word is a hand-tested section type.
 const GEN = {
@@ -267,13 +347,48 @@ const GEN = {
   28: { theme: 'tapes', d: 6, seq: 'start flat tower cp stairs tower cp pits tower ! cp rings tower cp gauntlet riftclimb tower goal', deco: ['cassette', 'pillar', 'torch', 'vinylprop'], foes: ['crt', 'hop', 'pad'] },
   29: { theme: 'paint', d: 6, seq: 'start flat paint cp paintpit hills cp paint paintpit ! cp tower paint cp gauntlet paintpit rifts paint goal', deco: ['flowers', 'bush', 'vinylprop', 'tree'], foes: ['brush', 'brush', 'hop'] },
   30: { theme: 'source', d: 6, lava: true, seq: 'start flat rifts cp rings lasers cp tower chase ! cp portals riftclimb cp grind zips cp rafts windy cp gauntlet carts boss', deco: ['crystal', 'cab', 'pillar', 'crystal'], foes: ['virus', 'pixel', 'rc'],
-    boss: { name: 'NULL EMPEROR', img: 'e_null', spd: 235, shotN: 3, double: true, jumpV: 1320, hp: 14 } }
+    boss: { name: 'NULL EMPEROR', img: 'e_null', spd: 235, shotN: 3, double: true, jumpV: 1320, hp: 14 } },
+  // World 7: Coral Cassette Sea,
+  31: { theme: 'kelp', d: 5, water: true, seq: 'start flat kelp cp hills kelp cp lagoon ! cp kelp pits cp gauntlet kelp seamines goal', deco: ['palm', 'rock', 'flowers', 'vinylprop'], foes: ['crab', 'puffer', 'fish'] },
+  32: { theme: 'sunken', d: 5, water: true, seq: 'start flat seamines cp reef seamines cp kelp ! cp seamines movers cp gauntlet seamines kelp goal', deco: ['cab', 'rock', 'cab', 'crystal'], foes: ['puffer', 'crab', 'fish'] },
+  33: { theme: 'grotto', d: 6, water: true, seq: 'start flat geysers cp hills geysers cp kelp ! cp geysers pits cp gauntlet geysers seamines goal', deco: ['crystal', 'mushroom', 'rock', 'crystal'], foes: ['puffer', 'squid', 'crab'] },
+  34: { theme: 'pipeline', d: 6, water: true, seq: 'start flat rapids cp geysers rapids cp seamines ! cp rapids kelp cp gauntlet rapids geysers goal', deco: ['pillar', 'rock', 'gear', 'pillar'], foes: ['fish', 'puffer', 'squid'] },
+  35: { theme: 'lagoon', d: 6, water: true, seq: 'start flat kelp cp seamines rapids cp geysers ! cp rapids kelp cp gauntlet seamines boss', deco: ['rock', 'deadtree', 'rock', 'torch'], foes: ['puffer', 'squid', 'crab'],
+    boss: { name: 'TIDE TYRANT', img: 'e_tide', spd: 225, shotN: 3, hp: 12 } },
+  // World 8: Toy Box Town,
+  36: { theme: 'blocks', d: 6, seq: 'start flat jacks cp stairs jacks cp fort ! cp jacks pits cp gauntlet jacks movers goal', deco: ['tree', 'cassette', 'bush', 'vinylprop'], foes: ['soldier', 'mouse', 'crt'] },
+  37: { theme: 'domino', d: 6, seq: 'start flat dominos cp hills dominos cp jacks ! cp dominos pits cp gauntlet dominos dominos goal', deco: ['cassette', 'lamp', 'vinylprop', 'cab'], foes: ['mouse', 'soldier', 'pad'] },
+  38: { theme: 'workshop', d: 6, seq: 'start flat windups cp pits windups cp jacks ! cp windups dominos cp gauntlet windups movers goal', deco: ['gear', 'lamp', 'gear', 'pillar'], foes: ['mouse', 'soldier', 'mouse'] },
+  39: { theme: 'ballpit', d: 7, seq: 'start flat balls cp windups balls cp tramps ! cp balls dominos cp gauntlet balls jacks goal', deco: ['flowers', 'bush', 'vinylprop', 'palm'], foes: ['mouse', 'soldier', 'hop'] },
+  40: { theme: 'toyfort', d: 7, seq: 'start flat jacks cp dominos windups cp balls ! cp dominos jacks cp gauntlet windups balls boss', deco: ['pillar', 'torch', 'pillar', 'lamp'], foes: ['soldier', 'soldier', 'mouse'],
+    boss: { name: 'GENERAL WIND-UP', img: 'e_general', spd: 230, shotN: 3, double: true, jumpV: 1280, hp: 12 } },
+  // World 9: Candy Carnival,
+  41: { theme: 'cotton', d: 7, seq: 'start flat balloons cp hills balloons cp pits ! cp balloons movers cp gauntlet balloons balls goal', deco: ['flowers', 'bush', 'flowers', 'vinylprop'], foes: ['popcorn', 'balloondog', 'hop'] },
+  42: { theme: 'coaster', d: 7, seq: 'start flat coaster cp hills coaster cp balloons ! cp coaster pits cp gauntlet coaster balloons goal', deco: ['lamp', 'cab', 'palm', 'lamp'], foes: ['popcorn', 'balloondog', 'crt'] },
+  43: { theme: 'funhouse', d: 7, seq: 'start flat portals cp balloons poppers cp loop ! cp portals poppers cp gauntlet balloons portals goal', deco: ['lamp', 'crystal', 'cab', 'vinylprop'], foes: ['popcorn', 'dancer', 'balloondog'] },
+  44: { theme: 'midway', d: 7, seq: 'start flat poppers cp hills poppers cp balloons ! cp poppers coaster cp gauntlet poppers pits goal', deco: ['lamp', 'cab', 'lamp', 'vinylprop'], foes: ['popcorn', 'popcorn', 'balloondog'] },
+  45: { theme: 'bigtop', d: 8, seq: 'start flat coaster cp balloons poppers cp portals ! cp poppers coaster cp gauntlet balloons boss', deco: ['pillar', 'lamp', 'pillar', 'torch'], foes: ['popcorn', 'balloondog', 'dancer'],
+    boss: { name: 'RINGMASTER RAZZLE', img: 'e_ringmaster', spd: 240, shotN: 3, double: true, hp: 13 } },
+  // World 10: Dino Disc Valley,
+  46: { theme: 'ferns', d: 7, seq: 'start flat pteros cp hills pteros cp pits ! cp pteros movers cp gauntlet pteros stairs goal', deco: ['tree', 'bush', 'tree', 'rock'], foes: ['raptor', 'trike', 'hop'] },
+  47: { theme: 'tarpit', d: 7, seq: 'start flat tarpits cp pteros tarpits cp hills ! cp tarpits pits cp gauntlet tarpits pteros goal', deco: ['deadtree', 'rock', 'deadtree', 'torch'], foes: ['raptor', 'trike', 'raptor'] },
+  48: { theme: 'boulder', d: 8, seq: 'start flat boulders cp tarpits boulders cp hills ! cp boulders pits cp gauntlet boulders tarpits goal', deco: ['cactus', 'rock', 'palm', 'rock'], foes: ['trike', 'raptor', 'hop'] },
+  49: { theme: 'plains', d: 8, seq: 'start flat quakes cp boulders quakes cp pteros ! cp quakes tarpits cp gauntlet quakes boulders goal', deco: ['tree', 'rock', 'bush', 'rock'], foes: ['trike', 'trike', 'raptor'] },
+  50: { theme: 'rexden', d: 8, lava: true, seq: 'start flat quakes cp boulders pteros cp tarpits ! cp quakes boulders cp gauntlet pteros boss', deco: ['rock', 'torch', 'deadtree', 'torch'], foes: ['raptor', 'trike', 'lizard'],
+    boss: { name: 'REX RECORDER', img: 'e_rex', spd: 245, shotN: 3, double: true, jumpV: 1300, hp: 14 } },
+  // World 11: Clockwork Cosmos,
+  51: { theme: 'gears', d: 8, seq: 'start flat hands cp stairs hands cp movers ! cp hands pits cp gauntlet hands hands goal', deco: ['gear', 'crystal', 'gear', 'lamp'], foes: ['gearbot', 'cuckoo', 'hourglass'] },
+  52: { theme: 'pendulum', d: 8, seq: 'start flat pendulums cp hands pendulums cp freezes ! cp pendulums hands cp gauntlet pendulums freezes goal', deco: ['crystal', 'gear', 'pillar', 'crystal'], foes: ['cuckoo', 'hourglass', 'gearbot'] },
+  53: { theme: 'crystal', d: 9, seq: 'start flat freezes cp hands freezes cp pendulums ! cp freezes hands cp gauntlet freezes pits goal', deco: ['crystal', 'pine', 'crystal', 'lamp'], foes: ['hourglass', 'gearbot', 'cuckoo'] },
+  54: { theme: 'hourglass', d: 9, seq: 'start flat rings cp hands freezes cp boulders ! cp coaster freezes cp gauntlet hands rings goal', deco: ['cactus', 'pillar', 'rock', 'gear'], foes: ['hourglass', 'raptor', 'gearbot'] },
+  55: { theme: 'heart', d: 9, lava: true, seq: 'start flat hands cp geysers dominos cp balloons coaster cp pteros ! cp freezes boulders cp jacks poppers cp gauntlet hands boss', deco: ['gear', 'crystal', 'pillar', 'gear'], foes: ['hourglass', 'gearbot', 'cuckoo'],
+    boss: { name: 'CHRONO CURATOR', img: 'e_curator', spd: 255, shotN: 3, double: true, jumpV: 1350, hp: 16 } }
 };
 
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], rails: [], zips: [], ropes: [], trains: [], portals: [], carts: [], rafts: [], meteorZones: [], meteors: [], winds: [], boltZones: [], bolts: [], switches: [], wheels: [], rifts: [], rings: [], paints: [], grips: [], walls: [], wind: 0, dimB: false, goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], rails: [], zips: [], ropes: [], trains: [], portals: [], carts: [], rafts: [], meteorZones: [], meteors: [], winds: [], boltZones: [], bolts: [], switches: [], wheels: [], rifts: [], rings: [], paints: [], grips: [], walls: [], wind: 0, dimB: false, currents: [], mines: [], geysers: [], jacks: [], dominos: [], windups: [], poppers: [], balloons: [], pteros: [], tars: [], boulderZones: [], boulders: [], quakes: [], hands: [], freezes: [], frozenT: 0, goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -363,6 +478,32 @@ function buildLevel(id) {
   const PAINT = (x0, x1, kind) => L.paints.push({ x0, x1, kind });
   const GRIP = (x0, x1, y0, y1, face) => L.grips.push({ x0, x1, y0, y1, face });
   const ROCK = (x, y, len = 60) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0, rock: true });
+  // ---- Worlds 7-11 ----
+  const CURRENT = (x0, x1, y0, y1, f) => L.currents.push({ x0, x1, y0, y1, f });
+  const BUBBLE = (x, w, top) => L.drafts.push({ x, w, top, bub: true, base: gy(x + w / 2) });
+  const MINE = (x, y) => L.mines.push({ x, y, by: y, st: 'idle', t: 0 });
+  const GEYSER = (x, per = 2.6, ph = 0, top = 420) => L.geysers.push({ x, y: gy(x), per, ph, top, h: 0 });
+  const JACK = (x, per = 2.4, ph = 0) => { const p = { x: x - 45, y: gy(x) - 70, w: 90, h: 70, col: 'blue', skin: 'jack' }; L.plats.push(p); L.jacks.push({ x, p, per, ph, pop: 0 }); };
+  const DOMINOS = (x, n, y, gap = 0.21) => {
+    const tiles = [], cs = ['#f4f0e8', '#ff5a7a', '#3a8aff', '#ffd447'];
+    for (let i = 0; i < n; i++) { const p = { x: x + i * 80, y, w: 80, h: 30, col: 'pink', skin: 'domino', c: cs[i % 4], tip: 0, off: false }; L.plats.push(p); tiles.push(p); }
+    L.dominos.push({ tiles, gap, go: false, t: 0 });
+  };
+  const WINDUP = (x, y, w, len, sp = 170) => { const m = { x, y, w, h: 26, bx: x, by: y, dx: 0, dy: 0, per: 1, ph: 0, vx: 0, vy: 0, skin: 'windup', x0: x, len, sp, u: 0 }; L.movers.push(m); L.windups.push(m); };
+  const BALL = (cx, y, r = 70, c = '#ff5a8a') => { const p = { x: cx - r, y, w: r * 2, h: 30, col: 'pink', skin: 'tramp', tramp: true, sq: 0, ball: true, c }; L.plats.push(p); L.tramps.push(p); };
+  const BALLOON = (x, y, col = '#ff5a8a') => L.balloons.push({ x, y, col, pop: 0 });
+  const COASTER = pts => { let prev = null; for (let i = 0; i < pts.length - 1; i++) { const r = { x0: pts[i][0], y0: pts[i][1], x1: pts[i + 1][0], y1: pts[i + 1][1], coaster: true }; L.rails.push(r); if (prev) prev.next = r; prev = r; } };
+  const POPPER = (x, w, low, high, per = 2.6, ph = 0) => { const m = { x, y: low, w, h: 26, bx: x, by: low, dx: 0, dy: 0, per, ph, vx: 0, vy: 0, skin: 'popper', low, high }; L.movers.push(m); L.poppers.push(m); };
+  const PTERO = (x0, x1, y0, lift = 150) => L.pteros.push({ x0, x1, y0, lift, x: x0, y: y0, st: 'wait', vx: 0, flap: 0 });
+  const TAR = (x0, x1) => L.tars.push({ x0, x1 });
+  const BOULDERS = (x0, x1, every = 1.8) => L.boulderZones.push({ x0, x1, every, cd: 0.6 });
+  const QUAKE = (x0, x1, per = 3.2, ph = 0) => L.quakes.push({ x0, x1, per, ph });
+  const HAND = (cx, cy, r, n, per, dir = 1, a = 0) => {
+    const cars = [];
+    for (let i = 0; i < n; i++) { const m = { w: 110, h: 24, bx: cx, by: cy, x: cx, y: cy, dx: 0, dy: 0, per: 1, ph: 0, vx: 0, vy: 0, skin: 'hand' }; L.movers.push(m); cars.push(m); }
+    L.hands.push({ cx, cy, r, per, dir, a, cars });
+  };
+  const FREEZE = (x, time = 6) => L.freezes.push({ x, y: gy(x), time, cd: 0 });
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
   let HX = null, HY = 600; // hand-built stages (World 1) hand over to the generated sections here
@@ -1016,6 +1157,138 @@ function buildLevel(id) {
         P(x + 380, 560, 160, 34, 'pink'); P(x + 630, 490, 150, 34, 'blue'); P(x + 870, 420, 150, 34, 'pink'); P(x + 1100, 360, 150, 34, 'blue'); P(x + 1320, 300, 210, 34, 'pink');
         row(x + 420, 2, 60, 'v', 0, 500); row(x + 670, 2, 60, 'v', 0, 430); row(x + 910, 2, 60, 'c', 0, 360); row(x + 1140, 2, 60, 'v', 0, 300); row(x + 1360, 2, 60, 'v', 0, 240);
         golds.push([x + 1640, 200]); x += 2050; G([[x, 600], [x + 300, 600]]); x += 300; y = 600;
+      },
+      // ======== World 7: Coral Cassette Sea ========
+      kelp() {
+        const len = 2600, x0 = x;
+        G([[x, y], [x + 220, 600], [x + 520, 980], [x + len - 520, 980], [x + len - 220, 600], [x + len, 600]]);
+        L.water.push({ x0: x + 200, x1: x + len - 200, y: 650, floor: 980 }); TIP(x + 20, 'Ride the currents - bubble columns lift you up!', '#9af0ff');
+        CURRENT(x + 560, x + 1150, 650, 1000, -240); CURRENT(x + 1400, x + 2000, 650, 1000, 320);
+        G([[x + 1150, 980], [x + 1200, 760, 'o'], [x + 1330, 760], [x + 1380, 980, 'q']]); row(x + 1200, 3, 60, 'v', 0, 700);
+        row(x + 600, 5, 100, 'v', 0, 900); row(x + 1450, 5, 100, 'v', 0, 820);
+        BUBBLE(x + 2030, 120, 300); P(x + 2160, 380, 200, 34, 'blue'); row(x + 2190, 3, 60, 'v', 0, 330); golds.push([x + 2290, 300]);
+        E('fish', x + 900, 860); E('fish', x + 1700, 800); if (d > 5) MINE(x + 1600, 880);
+        deco(x0, x0 + 160); deco(x + len - 160, x + len); x += len; y = 600;
+      },
+      seamines() {
+        const len = 2400, x0 = x;
+        G([[x, y], [x + 220, 600], [x + 520, 980], [x + len - 640, 980], [x + len - 220, 600], [x + len, 600]]);
+        L.water.push({ x0: x + 200, x1: x + len - 200, y: 650, floor: 980 }); TIP(x + 20, 'Sea mines! Swim past before they blow!', '#ff9a9a');
+        for (const [mx, my] of [[700, 820], [1000, 900], [1250, 760], [1550, 880], [1850, 780]]) MINE(x + mx, my);
+        if (d > 5) MINE(x + 1400, 700);
+        row(x + 560, 6, 90, 'v', 0, 940); arc(x + 1100, x + 1400, 110, 5, 'v', 900); golds.push([x + 1200, 950]);
+        E('puffer', x + 1500); deco(x0, x0 + 160); deco(x + len - 160, x + len); x += len; y = 600;
+      },
+      geysers() {
+        const len = 2200; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Stand on a geyser and ride the blast!', '#9af0ff');
+        for (let i = 0; i < 3; i++) {
+          const gx = x + 300 + i * 650; GEYSER(gx, 2.4, i * 0.8);
+          for (let k = 0; k < 5; k++) B(gx + 200, 600 - 64 * (k + 1), 'stone');
+          row(gx - 40, 3, 40, 'v', 0, 400); if (i === 1) golds.push([gx + 232, 170]);
+          if (i < 2) foe(gx + 420);
+        }
+        deco(x, x + len); x += len; y = 600;
+      },
+      rapids() {
+        const len = 2800, x0 = x;
+        G([[x, y], [x + 220, 600], [x + 520, 980], [x + len - 520, 980], [x + len - 220, 600], [x + len, 600]]);
+        L.water.push({ x0: x + 200, x1: x + len - 200, y: 650, floor: 980 }); TIP(x + 20, 'The rapids sweep you along - dodge the mines!', '#9af0ff');
+        CURRENT(x + 400, x + len - 400, 650, 1000, 420);
+        for (const [mx, my] of [[800, 700], [1100, 900], [1400, 760], [1700, 880], [2000, 720], [2300, 860]]) MINE(x + mx, my);
+        row(x + 700, 8, 180, 'v', 0, 820); golds.push([x + 1550, 950]);
+        deco(x0, x0 + 160); deco(x + len - 160, x + len); x += len; y = 600;
+      },
+      // ======== World 8: Toy Box Town ========
+      jacks() {
+        const len = 2000; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Stand on a jack-in-the-box and wait for the BOING!', '#ffd447');
+        for (let i = 0; i < 3; i++) {
+          const jx = x + 300 + i * 560; JACK(jx, 2.2, i * 0.7);
+          for (let k = 0; k < 6; k++) B(jx + 150, 600 - 64 * (k + 1), 'stone');
+          row(jx + 150, 2, 40, 'v', 0, 160); if (i === 1) golds.push([jx + 182, 60]);
+          if (i < 2) foe(jx + 330);
+        }
+        deco(x, x + len); x += len; y = 600;
+      },
+      dominos() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Dominoes topple behind you - RUN!', '#ff9a9a'); deco(x, x + 250); x += 300;
+        const n = 14 + (d > 6 ? 2 : 0); DOMINOS(x + 40, n, 480, d > 6 ? 0.19 : 0.21);
+        row(x + 80, n - 1, 80, 'v', 0, 430); golds.push([x + 40 + n * 40, 300]);
+        x += 40 + n * 80 + 40; G([[x, 600], [x + 400, 600]]); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      windups() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Wind-up platforms only move while you ride them!', '#ffd447'); deco(x, x + 250); x += 300;
+        WINDUP(x + 60, 540, 180, 520); WINDUP(x + 880, 470, 180, 480);
+        row(x + 300, 4, 100, 'v', 0, 460); row(x + 1100, 4, 100, 'v', 0, 390); golds.push([x + 1150, 280]);
+        if (d > 5) foe(x + 700, true);
+        x += 1600; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      balls() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Bounce from ball to ball!', '#ff9ae0'); deco(x, x + 250); x += 300;
+        const cs = ['#ff5a8a', '#3a8aff', '#ffd447', '#5ad06a', '#b05aff'];
+        for (let i = 0; i < 5; i++) { BALL(x + 120 + i * 260, 540 - i * 20, 70, cs[i]); row(x + 100 + i * 260, 2, 40, 'v', 0, 380 - i * 20); }
+        golds.push([x + 640, 120]); if (d > 6) foe(x + 500, true);
+        x += 120 + 4 * 260 + 220; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      // ======== World 9: Candy Carnival ========
+      balloons() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Pop balloons to bounce across!', '#ff9ae0'); deco(x, x + 250); x += 300;
+        const cs = ['#ff5a8a', '#3a8aff', '#ffd447', '#5ad06a', '#b05aff', '#ff8a3a'];
+        for (let i = 0; i < 6; i++) BALLOON(x + 150 + i * 250, 420 - (i % 2) * 40, cs[i]);
+        arc(x + 150, x + 1400, 200, 10, 'v', 380); golds.push([x + 775, 150]);
+        x += 150 + 5 * 250 + 200; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      coaster() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Jump into the coaster - jump the gaps!', '#ffd447'); deco(x, x + 250);
+        COASTER([[x + 260, 540], [x + 700, 700], [x + 1100, 520]]);
+        COASTER([[x + 1350, 470], [x + 1750, 690], [x + 2100, 480]]);
+        COASTER([[x + 2350, 440], [x + 2800, 600]]);
+        row(x + 400, 4, 80, 'v', 0, 560); row(x + 1500, 4, 80, 'v', 0, 520); golds.push([x + 1230, 260]);
+        x += 2780; G([[x, 600], [x + 500, 600]]); foes(x + 250, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      poppers() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Popper pistons pop up - hop across!', '#ffd447'); deco(x, x + 250); x += 300;
+        for (let i = 0; i < 5; i++) { POPPER(x + 80 + i * 300, 160, 860, 470 - (i % 2) * 40, 2.6, (4 - i) * 0.45); row(x + 120 + i * 300, 2, 60, 'v', 0, 400 - (i % 2) * 40); }
+        golds.push([x + 760, 250]); if (d > 6) foe(x + 700, true);
+        x += 80 + 4 * 300 + 280; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      // ======== World 10: Dino Disc Valley ========
+      pteros() {
+        G([[x, y], [x + 350, 600]]); TIP(x + 20, 'Jump up and grab a pterodactyl!', '#ffb04a'); deco(x, x + 250);
+        PTERO(x + 260, x + 1050, 330, 120); P(x + 1080, 470, 240, 34, 'yellow'); row(x + 1110, 3, 60, 'v', 0, 420); golds.push([x + 1200, 300]);
+        PTERO(x + 1250, x + 2100, 400, 170); arc(x + 1400, x + 2000, 160, 6, 'v', 260);
+        x += 2110; G([[x, 600], [x + 440, 600]]); foes(x + 240, x + 420, 1); deco(x + 50, x + 440); x += 440; y = 600;
+      },
+      tarpits() {
+        const len = 2000; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Sticky tar slows you down!', '#c8a0ff');
+        TAR(x + 300, x + 700); B(x + 760, 536, 'stone'); B(x + 760, 472, 'stone'); TAR(x + 900, x + 1300); TAR(x + 1500, x + 1800);
+        row(x + 350, 5, 70, 'v', 0, 470); golds.push([x + 1100, 330]); foe(x + 1100, true);
+        E(cfg.foes.includes('raptor') ? 'raptor' : 'hop', x + 1400); foes(x + 1850, x + len - 50, 1); deco(x, x + len); x += len; y = 600;
+      },
+      boulders() {
+        G([[x, y], [x + 300, 600], [x + 2000, 380], [x + 2400, 380], [x + 2600, 600]]); TIP(x + 20, 'Boulders! Jump over them!', '#ffb04a');
+        BOULDERS(x + 300, x + 2000, Math.max(1.2, 1.9 - 0.1 * (d - 6)));
+        P(x + 1200, 330, 200, 34, 'yellow'); golds.push([x + 1300, 270]); row(x + 500, 8, 180, 'v', 120);
+        deco(x, x + 300); deco(x + 2000, x + 2600); x += 2600; y = 600;
+      },
+      quakes() {
+        const len = 2000; G(flatPts(x, len, 30)); TIP(x + 20, 'When the ground shakes, JUMP!', '#ffb04a');
+        QUAKE(x, x + len, Math.max(2.4, 3.2 - 0.1 * (d - 7)), 0);
+        blockRow(x + 800, 376); golds.push([x + 928, 300]); foes(x + 300, x + len - 100, 2 + (d > 7)); row(x + 300, 10, 140, 'v', 60);
+        deco(x, x + len); x += len; y = 600;
+      },
+      // ======== World 11: Clockwork Cosmos ========
+      hands() {
+        G([[x, y], [x + 300, 600], [x + 490, 600]]); TIP(x + 20, 'Ride the clock hands around!', '#ffd447'); deco(x, x + 250); x += 300;
+        const per = d > 8 ? 7 : 8;
+        HAND(x + 450, 380, 300, 3, per, 1, Math.PI); HAND(x + 1150, 380, 300, 3, per, -1, 0);
+        ring(x + 450, 380, 220, 8, 'v'); golds.push([x + 450, 40]); ring(x + 1150, 380, 220, 8, 'v');
+        x += 1500; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      freezes() {
+        G([[x, y], [x + 300, 600], [x + 1900, 420], [x + 2200, 420], [x + 2400, 600]]); TIP(x + 20, 'Hit the clock to FREEZE TIME!', '#9ae8ff');
+        FREEZE(x + 200, 6); FREEZE(x + 1100, 6); BOULDERS(x + 300, x + 1900, d > 8 ? 0.65 : 0.75);
+        MINE(x + 700, gy(x + 700) - 190); MINE(x + 1450, gy(x + 1450) - 190); golds.push([x + 1000, 280]);
+        row(x + 400, 8, 180, 'v', 100); deco(x + 1900, x + 2400); x += 2400; y = 600;
       },
       // a crowded run: uneven ground, lots of walkers and a couple of bats
       gauntlet() {

@@ -239,8 +239,8 @@ const W1 = (() => {
   }
   function drawBack() {
     const v0 = cam.x - 300, v1 = cam.x + W + 300;
-    for (const d of L.drafts) if (d.x + d.w > v0 && d.x < v1) drawDraft(d);
-    for (const p of L.tramps) if (p.x + p.w > v0 && p.x < v1) drawTramp(p);
+    for (const d of L.drafts) if (!d.bub && d.x + d.w > v0 && d.x < v1) drawDraft(d);
+    for (const p of L.tramps) if (!p.ball && p.x + p.w > v0 && p.x < v1) drawTramp(p);
     for (const i of L.icicles) if (i.x > v0 && i.x < v1) drawIcicle(i);
   }
   function drawFront() {
