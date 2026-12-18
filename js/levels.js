@@ -225,40 +225,48 @@ const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy
 const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
 // Recipes for the generated levels (6+). Each word is a hand-tested section type.
 const GEN = {
+  // World 1 is hand-built; these add each stage's harder second half before its goal
+  1: { d: 1, seq: 'cp tramps hills ! pits tramps cp gauntlet spring tramps goal', deco: ['tree', 'bush', 'flowers', 'cassette'], foes: ['crt', 'pad', 'crt'] },
+  2: { d: 2, seq: 'cp drafts hills ! pits drafts cp gauntlet spring drafts boss', deco: ['cactus', 'rock', 'cactus'], foes: ['tumble', 'pad', 'crt'],
+    boss: { name: 'ARCADE BRUTE', img: 'e_boss', spd: 150, shotN: 1, hp: 6 } },
+  3: { d: 2, seq: 'cp bumpers fort ! pits bumpers cp gauntlet high bumpers goal', deco: ['cab', 'lamp', 'cab'], foes: ['dice', 'crt', 'pad'] },
+  4: { d: 3, seq: 'cp icicles hills ! pits icicles cp gauntlet movers icicles goal', deco: ['pine', 'snowman', 'pine'], foes: ['snowy', 'pad', 'hop'] },
+  5: { d: 3, seq: 'cp rising pits ! movers rising cp gauntlet pits boss', deco: ['torch', 'pillar', 'torch'], foes: ['knight', 'hop', 'knight'],
+    boss: { name: 'GLITCH KING', img: 'e_king', spd: 195, shotN: 2, double: true, jumpV: 1250, hp: 10 } },
   // World 2: every stage is built around its own signature mechanic
-  6: { theme: 'beach', d: 1, seq: 'start flat boomgap cp crabs boomtower cp loop boomgap goal', deco: ['palm', 'palm', 'bush', 'rock', 'cassette'], foes: ['crab', 'crab', 'crt'] },
-  7: { theme: 'sunset', d: 2, water: true, seq: 'start flat lagoon cp crabs reef cp lagoon pits goal', deco: ['palm', 'rock', 'palm', 'vinylprop'], foes: ['crab', 'pad', 'hop'] },
-  8: { theme: 'jungle', d: 2, seq: 'start flat vines cp halfpipe canopy cp stairs vines hills goal', deco: ['tree', 'mushroom', 'bush', 'tree', 'flowers'], foes: ['hop', 'crt', 'pad'] },
-  9: { theme: 'bayou', d: 3, swamp: true, bpm: 100, seq: 'start flat beatpads cp gators beatstairs cp beatpads gators goal', deco: ['tree', 'mushroom', 'bush', 'mushroom'], foes: ['gator', 'gator', 'hop'] },
-  10: { theme: 'factory', d: 3, lava: true, seq: 'start flat presses cp belts fort cp beltpress presses boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['bot', 'crt', 'bot', 'pad'],
+  6: { theme: 'beach', d: 1, seq: 'start flat boomgap cp crabs boomtower cp loop boomgap ! cp pits crabs boomgap cp movers gauntlet boomtower goal', deco: ['palm', 'palm', 'bush', 'rock', 'cassette'], foes: ['crab', 'crab', 'crt'] },
+  7: { theme: 'sunset', d: 2, water: true, seq: 'start flat lagoon cp crabs reef cp lagoon pits ! cp reef movers cp gauntlet lagoon pits goal', deco: ['palm', 'rock', 'palm', 'vinylprop'], foes: ['crab', 'pad', 'hop'] },
+  8: { theme: 'jungle', d: 2, seq: 'start flat vines cp halfpipe canopy cp stairs vines hills ! cp canopy pits vines cp gauntlet canopy vines goal', deco: ['tree', 'mushroom', 'bush', 'tree', 'flowers'], foes: ['hop', 'crt', 'pad'] },
+  9: { theme: 'bayou', d: 3, swamp: true, bpm: 100, seq: 'start flat beatpads cp gators beatstairs cp beatpads gators ! cp beatstairs pits cp beatpads gauntlet beatstairs goal', deco: ['tree', 'mushroom', 'bush', 'mushroom'], foes: ['gator', 'gator', 'hop'] },
+  10: { theme: 'factory', d: 3, lava: true, seq: 'start flat presses cp belts fort cp beltpress presses ! cp belts pits beltpress cp presses gauntlet boss', deco: ['gear', 'pillar', 'torch', 'cassette'], foes: ['bot', 'crt', 'bot', 'pad'],
     boss: { name: 'PRESS-O-TRON', img: 'e_boss', spd: 175, shotN: 2, hp: 7 } },
   // World 3
-  11: { theme: 'haunted', d: 3, dark: true, seq: 'start flat hauntrun cp pits fort cp hauntrun stairs high goal', deco: ['deadtree', 'tomb', 'mushroom', 'tomb'], foes: ['crt', 'hop', 'pad'] },
-  12: { theme: 'manor', d: 4, seq: 'start flat crumblebridge cp pendulums crumbleclimb cp pendulums crumblebridge goal', deco: ['lamp', 'pillar', 'torch', 'lamp'], foes: ['crt', 'hop', 'pad'] },
-  13: { theme: 'space', d: 4, seq: 'start flat flipzone cp ufos stairs cp flipzone movers goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'crt', 'pad'] },
-  14: { theme: 'starfield', d: 5, seq: 'start flat cannons cp asteroids high cp cannons asteroids goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'pad', 'crt'] },
-  15: { theme: 'core', d: 5, lava: true, seq: 'start flat lasers cp chase cp lasers pits chase boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['virus', 'virus', 'hop', 'pad'],
+  11: { theme: 'haunted', d: 3, dark: true, seq: 'start flat hauntrun cp pits fort cp hauntrun stairs high ! cp hauntrun pits cp gauntlet hauntrun movers goal', deco: ['deadtree', 'tomb', 'mushroom', 'tomb'], foes: ['crt', 'hop', 'pad'] },
+  12: { theme: 'manor', d: 4, seq: 'start flat crumblebridge cp pendulums crumbleclimb cp pendulums crumblebridge ! cp crumbleclimb pendulums cp gauntlet crumblebridge pendulums goal', deco: ['lamp', 'pillar', 'torch', 'lamp'], foes: ['crt', 'hop', 'pad'] },
+  13: { theme: 'space', d: 4, seq: 'start flat flipzone cp ufos stairs cp flipzone movers ! cp ufos flipzone cp gauntlet pits flipzone goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'crt', 'pad'] },
+  14: { theme: 'starfield', d: 5, seq: 'start flat cannons cp asteroids high cp cannons asteroids ! cp cannons pits cp gauntlet asteroids cannons goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'pad', 'crt'] },
+  15: { theme: 'core', d: 5, lava: true, seq: 'start flat lasers cp chase cp lasers pits chase ! cp lasers movers cp gauntlet chase lasers boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['virus', 'virus', 'hop', 'pad'],
     boss: { name: 'GLITCH KING MAX', img: 'e_king', spd: 215, shotN: 3, double: true, jumpV: 1300, hp: 12 } },
   // World 4: Neo Retro City
-  16: { theme: 'skate', d: 3, seq: 'start flat grind cp halfpipe stairrail cp grind ramp goal', deco: ['palm', 'rock', 'bush', 'cassette'], foes: ['skater', 'skater', 'crt'] },
-  17: { theme: 'metro', d: 3, seq: 'start flat tracks cp commuter flat cp tracks commuter goal', deco: ['lamp', 'cab', 'pillar', 'lamp'], foes: ['rat', 'rat', 'crt'] },
-  18: { theme: 'rooftop', d: 3, seq: 'start flat zips cp pits high cp zips movers goal', deco: ['lamp', 'cab', 'vinylprop', 'lamp'], foes: ['crt', 'pigeon', 'hop'] },
-  19: { theme: 'disco', d: 4, seq: 'start flat portals cp lasers stairs cp portals loop goal', deco: ['cab', 'lamp', 'vinylprop', 'crystal'], foes: ['dancer', 'dancer', 'crt'] },
-  20: { theme: 'mall', d: 4, seq: 'start flat carts cp belts fort cp carts boss', deco: ['palm', 'lamp', 'bush', 'cab'], foes: ['crt', 'bot', 'pad'],
+  16: { theme: 'skate', d: 3, seq: 'start flat grind cp halfpipe stairrail cp grind ramp ! cp stairrail pits grind cp gauntlet grind stairrail goal', deco: ['palm', 'rock', 'bush', 'cassette'], foes: ['skater', 'skater', 'crt'] },
+  17: { theme: 'metro', d: 3, seq: 'start flat tracks cp commuter flat cp tracks commuter ! cp grind tracks cp gauntlet commuter tracks goal', deco: ['lamp', 'cab', 'pillar', 'lamp'], foes: ['rat', 'rat', 'crt'] },
+  18: { theme: 'rooftop', d: 3, seq: 'start flat zips cp pits high cp zips movers ! cp zips grind cp gauntlet pits zips goal', deco: ['lamp', 'cab', 'vinylprop', 'lamp'], foes: ['crt', 'pigeon', 'hop'] },
+  19: { theme: 'disco', d: 4, seq: 'start flat portals cp lasers stairs cp portals loop ! cp zips portals cp gauntlet lasers portals goal', deco: ['cab', 'lamp', 'vinylprop', 'crystal'], foes: ['dancer', 'dancer', 'crt'] },
+  20: { theme: 'mall', d: 4, seq: 'start flat carts cp belts fort cp carts ! cp portals carts cp gauntlet tracks carts boss', deco: ['palm', 'lamp', 'bush', 'cab'], foes: ['crt', 'bot', 'pad'],
     boss: { name: 'MALL-BOT 3000', img: 'e_mallbot', spd: 200, shotN: 2, double: true, hp: 9 } },
   // World 5: Wild Frontier
-  21: { theme: 'cavern', d: 4, seq: 'start flat ropes cp mines pits cp ropes mines goal', deco: ['crystal', 'mushroom', 'rock', 'torch'], foes: ['mole', 'hop', 'crt'] },
-  22: { theme: 'volcano', d: 4, lava: true, seq: 'start flat rafts cp meteors stairs cp rafts meteors goal', deco: ['rock', 'deadtree', 'torch', 'rock'], foes: ['lizard', 'lizard', 'hop'] },
-  23: { theme: 'thunder', d: 5, seq: 'start flat windy cp bolts pits cp windy bolts goal', deco: ['pine', 'rock', 'pine', 'tree'], foes: ['kite', 'hop', 'crt'] },
-  24: { theme: 'pyramid', d: 5, seq: 'start flat gates cp gates2 cp gates fort goal', deco: ['palm', 'pillar', 'torch', 'cactus'], foes: ['mummy', 'mummy', 'hop'] },
-  25: { theme: 'sky', d: 5, seq: 'start flat wheel cp deck high cp wheel deck boss', deco: ['gear', 'lamp', 'pillar', 'gear'], foes: ['propbot', 'crt', 'pad'],
+  21: { theme: 'cavern', d: 4, seq: 'start flat ropes cp mines pits cp ropes mines ! cp ropes pits cp gauntlet mines ropes goal', deco: ['crystal', 'mushroom', 'rock', 'torch'], foes: ['mole', 'hop', 'crt'] },
+  22: { theme: 'volcano', d: 4, lava: true, seq: 'start flat rafts cp meteors stairs cp rafts meteors ! cp ropes rafts cp gauntlet meteors rafts goal', deco: ['rock', 'deadtree', 'torch', 'rock'], foes: ['lizard', 'lizard', 'hop'] },
+  23: { theme: 'thunder', d: 5, seq: 'start flat windy cp bolts pits cp windy bolts ! cp ropes windy cp gauntlet bolts windy goal', deco: ['pine', 'rock', 'pine', 'tree'], foes: ['kite', 'hop', 'crt'] },
+  24: { theme: 'pyramid', d: 5, seq: 'start flat gates cp gates2 cp gates fort ! cp bolts gates2 cp gauntlet gates meteors gates2 goal', deco: ['palm', 'pillar', 'torch', 'cactus'], foes: ['mummy', 'mummy', 'hop'] },
+  25: { theme: 'sky', d: 5, seq: 'start flat wheel cp deck high cp wheel deck ! cp windy wheel cp gauntlet deck wheel boss', deco: ['gear', 'lamp', 'pillar', 'gear'], foes: ['propbot', 'crt', 'pad'],
     boss: { name: 'CAPTAIN STATIC', img: 'e_captain', spd: 220, shotN: 3, jumpV: 1250, hp: 11 } },
   // World 6: The Source
-  26: { theme: 'badlands', d: 5, seq: 'start flat rifts cp hills riftclimb cp rifts movers goal', deco: ['cactus', 'rock', 'cactus', 'cab'], foes: ['pixel', 'pixel', 'hop'] },
-  27: { theme: 'circuit', d: 5, seq: 'start flat rings cp loop ramp cp rings loop goal', deco: ['lamp', 'cab', 'crystal', 'lamp'], foes: ['rc', 'rc', 'crt'] },
-  28: { theme: 'tapes', d: 6, seq: 'start flat tower cp stairs tower cp pits tower goal', deco: ['cassette', 'pillar', 'torch', 'vinylprop'], foes: ['crt', 'hop', 'pad'] },
-  29: { theme: 'paint', d: 6, seq: 'start flat paint cp paintpit hills cp paint paintpit goal', deco: ['flowers', 'bush', 'vinylprop', 'tree'], foes: ['brush', 'brush', 'hop'] },
-  30: { theme: 'source', d: 6, lava: true, seq: 'start flat rifts cp rings lasers cp tower chase cp paintpit boss', deco: ['crystal', 'cab', 'pillar', 'crystal'], foes: ['virus', 'pixel', 'rc'],
+  26: { theme: 'badlands', d: 5, seq: 'start flat rifts cp hills riftclimb cp rifts movers ! cp riftclimb rifts cp gauntlet pits rifts riftclimb goal', deco: ['cactus', 'rock', 'cactus', 'cab'], foes: ['pixel', 'pixel', 'hop'] },
+  27: { theme: 'circuit', d: 5, seq: 'start flat rings cp loop ramp cp rings loop ! cp rifts rings cp gauntlet ramp rings goal', deco: ['lamp', 'cab', 'crystal', 'lamp'], foes: ['rc', 'rc', 'crt'] },
+  28: { theme: 'tapes', d: 6, seq: 'start flat tower cp stairs tower cp pits tower ! cp rings tower cp gauntlet riftclimb tower goal', deco: ['cassette', 'pillar', 'torch', 'vinylprop'], foes: ['crt', 'hop', 'pad'] },
+  29: { theme: 'paint', d: 6, seq: 'start flat paint cp paintpit hills cp paint paintpit ! cp tower paint cp gauntlet paintpit rifts paint goal', deco: ['flowers', 'bush', 'vinylprop', 'tree'], foes: ['brush', 'brush', 'hop'] },
+  30: { theme: 'source', d: 6, lava: true, seq: 'start flat rifts cp rings lasers cp tower chase ! cp portals riftclimb cp grind zips cp rafts windy cp gauntlet carts boss', deco: ['crystal', 'cab', 'pillar', 'crystal'], foes: ['virus', 'pixel', 'rc'],
     boss: { name: 'NULL EMPEROR', img: 'e_null', spd: 235, shotN: 3, double: true, jumpV: 1320, hp: 14 } }
 };
 
@@ -328,7 +336,7 @@ function buildLevel(id) {
   const DRAFT = (x, w, top) => L.drafts.push({ x, w, top });
   const BUMP = (x, y, r = 40, col = '#ff4ad8') => L.bumpers.push({ x, y, r, col, hit: 0 });
   const ICE = (x, y, len = 70) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0 });
-  const TIP = (x, text, col) => L.tips.push({ x, text, col });
+  const TIP = (x, text, col) => { if (!L.tips.some(t => t.text === text)) L.tips.push({ x, text, col }); };
   // ---- Worlds 4-6 ----
   const RAIL = (x0, y0, x1, y1) => L.rails.push({ x0, y0, x1, y1 });
   const ZIP = (x0, y0, x1, y1) => L.zips.push({ x0, y0, x1, y1 });
@@ -357,6 +365,7 @@ function buildLevel(id) {
   const ROCK = (x, y, len = 60) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0, rock: true });
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
+  let HX = null, HY = 600; // hand-built stages (World 1) hand over to the generated sections here
   if (id === 1) {
     L.name = 'Groove Hills'; L.zone = levelZone(1); L.theme = THEMES.hills; L.time = 300;
     // --- terrain ---
@@ -364,7 +373,7 @@ function buildLevel(id) {
     G([[3950, 600], [6050, 600]]);
     G([[6050, 600], [6250, 520], [6900, 690], [7250, 690], [7560, 590, 'q']]);
     G([[7900, 620], [8460, 620]]);
-    G([[9450, 600], [9800, 600], [10050, 560], [10350, 620], [11250, 620], [11600, 600], [13600, 600]]);
+    G([[9450, 600], [9800, 600], [10050, 560], [10350, 620], [11250, 620], [11600, 600], [11950, 600]]);
     // walls between 5900 and 6050 (step up)
     // --- start area ---
     T(-100, 'tree', 1.2); T(260, 'bush', 1); T(420, 'flowers', 1); T(980, 'tree', 0.9); T(1320, 'tree', 1.3);
@@ -419,14 +428,8 @@ function buildLevel(id) {
     B(11300, 416, 'box', 'glasses'); B(11364, 416, 'brick'); B(11236, 416, 'brick');
     E('crt', 11550); E('crt', 11650); E('crt', 11760); E('pad', 11850);
     row(11500, 6, 60, 'v');
-    // --- end staircase + goal ---
-    stair(12000, 7, 600);
-    it(12560, 120, 'g'); row(12460, 3, 60, 'v', 0, 200);
     C(10000);
-    T(12700, 'tree', 1.2); T(13200, 'tree', 1);
-    L.goal = { x: 12850, y: gy(12850), hit: false, t: 0 };
-    L.width = 13400;
-    L.cps.sort((a, b) => a.x - b.x);
+    HX = 11950;
   } else if (id === 2) {
     L.name = 'Cassette Canyon'; L.zone = levelZone(2); L.theme = THEMES.canyon; L.time = 400;
     G([[-300, 560], [700, 560], [1100, 500], [1400, 560], [1900, 650], [2150, 650], [2420, 540, 'q']]);
@@ -468,12 +471,7 @@ function buildLevel(id) {
     G([[11050, 600], [11800, 600]]);
     C(11200); T(11400, 'cactus', 1.2); T(11650, 'rock', 1.2);
     S(11500, 1250); it(11500, 200, 'g'); // spring launches you into it
-    // boss arena
-    G([[11800, 600], [13600, 600]]);
-    T(12100, 'rock', 1.4); T(13300, 'cactus', 1.3);
-    L.boss = { name: 'ARCADE BRUTE', img: 'e_boss', spd: 140, shotN: 1, arena: [12000, 13360], trigger: 12250, x: 12950, y: -200, hp: 5, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
-    L.goal = null; L.goalX = 12950;
-    L.width = 13400;
+    HX = 11800;
   } else if (id === 3) {
     L.name = 'Neon Arcade'; L.zone = levelZone(3); L.theme = THEMES.neon; L.time = 360;
     G([[-300, 560], [900, 560], [1300, 640], [2000, 640], [2300, 540, 'q']]);
@@ -509,11 +507,8 @@ function buildLevel(id) {
     E('crt', 10500); E('dice', 10650); E('crt', 10800); E('pad', 10950); E('dice', 11100);
     row(10500, 8, 70, 'v'); T(10200, 'cab', 1.1); T(11000, 'lamp', 1);
     P(11420, 500, 140, 34, 'blue'); BUMP(11620, 520, 36, '#7af6ff'); it(11490, 380, 'g'); row(11440, 2, 60, 'v', 0, 450);
-    G([[11700, 620], [13400, 620]]);
-    stair(12100, 5, 620); C(7700);
-    T(12700, 'cab', 1.2); T(13100, 'lamp', 1);
-    L.goal = { x: 12850, y: 620, hit: false, t: 0 };
-    L.width = 13400;
+    G([[11700, 620], [12000, 600]]); C(7700);
+    HX = 12000;
   } else if (id === 4) {
     L.name = 'Frosty Floppy Peaks'; L.zone = levelZone(4); L.theme = THEMES.snow; L.time = 380;
     G([[-300, 540], [800, 540], [1200, 610], [1600, 560], [2200, 650], [2600, 650], [2900, 540, 'q']]);
@@ -544,10 +539,8 @@ function buildLevel(id) {
     row(9950, 5, 50, 'v', 40); arc(8400, 8800, 110, 7, 'v');
     B(10600, 376, 'box', 'glasses'); BR(10664, 376, 2, 'brick'); E('snowy', 10850);
     P(11080, 520, 150, 34, 'blue'); P(11300, 450, 150, 34, 'pink'); it(11375, 330, 'g');
-    G([[11500, 600], [12900, 600]]);
-    stair(11700, 6, 600); T(12500, 'pine', 1.2); T(12800, 'snowman', 1);
-    L.goal = { x: 12400, y: 600, hit: false, t: 0 };
-    L.width = 12900;
+    G([[11500, 600], [11800, 600]]);
+    HX = 11800;
   } else if (id === 5) {
     L.name = 'Cartridge Castle'; L.zone = levelZone(5); L.theme = THEMES.castle; L.time = 450;
     L.lava = 760; L.deathY = 900; L.camBottom = 840;
@@ -582,24 +575,25 @@ function buildLevel(id) {
     P(9100, 500, 130, 34, 'blue'); row(9120, 2, 50, 'v', 0, 450);
     G([[9300, 600], [10050, 600]]);
     T(9500, 'torch', 1); B(9600, 336, 'box', 'mix'); E('knight', 9700); C(9800); S(9450, 1350); it(9450, 140, 'g');
-    G([[10050, 600], [11600, 600]]);
-    T(10100, 'pillar', 1.2); T(11500, 'pillar', 1.2); T(10500, 'torch', 1); T(11100, 'torch', 1);
-    L.boss = { name: 'GLITCH KING', img: 'e_king', spd: 190, shotN: 2, double: true, jumpV: 1250, arena: [10150, 11500], trigger: 10380, x: 11150, y: -200, hp: 9, state: 'wait', t: 0, vx: 0, vy: 0, dir: -1, flash: 0, alive: true, shots: [], waves: [] };
-    L.goal = null; L.goalX = 11150;
-    L.width = 11600;
-  } else {
-    // ---------- generated levels: seeded, built from hand-tested sections ----------
+    G([[10050, 600], [10400, 600]]);
+    HX = 10400;
+  }
+  {
+    // ---------- generated levels (and World 1's second half): seeded, built from hand-tested sections ----------
     const cfg = GEN[id]; let seed = id * 7919 + 17;
     const rnd = () => { seed = (seed + 0x6D2B79F5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
     const rr = (a, b) => a + rnd() * (b - a), pick = a => a[Math.floor(rnd() * a.length)];
     const cols = ['pink', 'blue', 'yellow', 'green'];
-    L.name = LEVELS[id - 1]; L.zone = levelZone(id); L.theme = THEMES[cfg.theme]; L.time = 420;
-    if (cfg.lava || cfg.swamp) { L.lava = 760; L.deathY = 900; L.camBottom = 840; L.swamp = !!cfg.swamp; }
-    if (cfg.water) { L.camBottom = 1120; L.deathY = 1300; }
-    L.dark = !!cfg.dark;
-    L.bpm = cfg.bpm;
-    const d = cfg.d, golds = [];
-    let x = -300, y = 560;
+    if (HX === null) {
+      L.name = LEVELS[id - 1]; L.zone = levelZone(id); L.theme = THEMES[cfg.theme];
+      if (cfg.lava || cfg.swamp) { L.lava = 760; L.deathY = 900; L.camBottom = 840; L.swamp = !!cfg.swamp; }
+      if (cfg.water) { L.camBottom = 1120; L.deathY = 1300; }
+      L.dark = !!cfg.dark;
+      L.bpm = cfg.bpm;
+    }
+    L.time = 600;
+    let d = cfg.d; const golds = [];
+    let x = HX ?? -300, y = HX === null ? 560 : HY;
     const foe = (ex, flying) => {
       const t = flying ? 'bat' : pick(cfg.foes);
       if (t === 'bat') { E('bat', ex, 0); L.enemies[L.enemies.length - 1].ay = gy(ex) - 190; } else E(t, ex);
@@ -987,10 +981,51 @@ function buildLevel(id) {
         arc(x + 230, x + 430, 200, 4, 'v', 600); E('brush', x + 580); golds.push([x + 830, 300]);
         deco(x + 980, x + 1300); x += 1300; y = 600;
       },
+      // ======== World 1 second halves (copies of the hand-tested World 1 set pieces) ========
+      tramps() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Chain the trampolines!', '#ffe066'); deco(x, x + 250); x += 300;
+        const n = 3 + (d > 2); for (let i = 0; i < n; i++) { TRAMP(x + 65 + i * 200, 560 - i * 30, 150, i % 2 ? '#4a9aff' : undefined); row(x + 95 + i * 200, 2, 50, 'v', 0, 430 - i * 40); }
+        golds.push([x + 65 + n * 100, 250]); if (d > 1) foe(x + n * 100, true);
+        x += 65 + n * 200 + 20; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      drafts() {
+        G([[x, y], [x + 300, 600], [x + 400, 560]]); TIP(x + 20, 'Updrafts! Hold jump to rise faster', '#ffe0a0'); deco(x, x + 250); x += 400;
+        DRAFT(x + 70, 140, 330); P(x + 300, 420, 150, 34, 'blue'); DRAFT(x + 530, 140, 210); DRAFT(x + 850, 140, 330);
+        for (let k = 0; k < 3; k++) { it(x + 140, 640 - k * 100); it(x + 920, 640 - k * 100); }
+        row(x + 330, 2, 60, 'v', 0, 370); golds.push([x + 600, 150]); row(x + 730, 2, 60, 'c', 0, 240);
+        foe(x + 400, true); L.enemies[L.enemies.length - 1].ay = 260;
+        x += 1050; G([[x, 600], [x + 500, 600]]); foes(x + 250, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      bumpers() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Bounce across on the bumpers!', '#ff9ae0'); deco(x, x + 250); x += 300;
+        BUMP(x + 290, 570, 44); BUMP(x + 700, 550, 44, '#7af6ff'); BUMP(x + 1100, 570, 44);
+        arc(x, x + 290, 200, 5, 'v', 430); arc(x + 290, x + 700, 230, 5, 'c', 440); arc(x + 700, x + 1100, 230, 5, 'v', 440);
+        golds.push([x + 900, 200]); if (d > 2) foe(x + 500, true);
+        x += 1250; G([[x, 600], [x + 500, 600]]); foes(x + 250, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      icicles() {
+        const len = 1400; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Watch out for falling icicles!', '#bfe8ff');
+        P(x + 300, 300, 480, 34, 'blue'); for (let k = 0; k < 5; k++) ICE(x + 350 + k * 95, 334, 70 + (k % 2) * 25);
+        row(x + 360, 5, 95, 'v', 0, 520); golds.push([x + 540, 240]);
+        foes(x + 900, x + len - 80, 1 + (d > 2)); deco(x, x + len); x += len; y = 600;
+      },
+      rising() {
+        // the flooding hall: the lava rises while Retro is inside, so climb!
+        G([[x, y], [x + 230, 600], [x + 290, 650, 'l'], [x + 1530, 650]]); G([[x + 1530, 330], [x + 1750, 330], [x + 2050, 600]]);
+        TIP(x + 20, 'The lava is rising - climb!', '#ff9a5a'); L.lavaBase = L.lava; L.rises.push({ x0: x + 280, x1: x + 1540, top: 470, rate: 58 + 8 * (d - 3) });
+        P(x + 380, 560, 160, 34, 'pink'); P(x + 630, 490, 150, 34, 'blue'); P(x + 870, 420, 150, 34, 'pink'); P(x + 1100, 360, 150, 34, 'blue'); P(x + 1320, 300, 210, 34, 'pink');
+        row(x + 420, 2, 60, 'v', 0, 500); row(x + 670, 2, 60, 'v', 0, 430); row(x + 910, 2, 60, 'c', 0, 360); row(x + 1140, 2, 60, 'v', 0, 300); row(x + 1360, 2, 60, 'v', 0, 240);
+        golds.push([x + 1640, 200]); x += 2050; G([[x, 600], [x + 300, 600]]); x += 300; y = 600;
+      },
+      // a crowded run: uneven ground, lots of walkers and a couple of bats
+      gauntlet() {
+        const len = 1700; G(flatPts(x, len, 60)); foes(x + 250, x + len - 120, 3 + Math.floor(d / 2)); foe(x + 600, true); foe(x + 1250, true);
+        blockRow(x + 700, 376); row(x + 300, 8, 64); golds.push([x + 828, 300]); deco(x, x + len); x += len; y = 600;
+      },
       cp() { G([[x, y], [x + 500, 600]]); if (L.dark) LANT(x + 160); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
       goal() {
         G([[x, y], [x + 300, 600], [x + 1700, 600]]); stair(x + 300, 6, 600);
-        it(x + 750, 120, 'g'); row(x + 650, 3, 60, 'v', 0, 200);
+        it(x + 750, 120, HX !== null && id !== 1 ? 'c' : 'g'); row(x + 650, 3, 60, 'v', 0, 200);
         L.goal = { x: x + 1050, y: 600, hit: false, t: 0 }; deco(x + 900, x + 1700); L.width = x + 1550; x += 1700;
       },
       boss() {
@@ -1001,10 +1036,11 @@ function buildLevel(id) {
         L.goal = null; L.goalX = a0 + 950; L.width = a1 + 100; x += 2000;
       }
     };
-    for (const k of cfg.seq.split(' ')) SEG[k]();
+    // '!' marks the start of the harder second half: every section after it gets tougher
+    for (const k of cfg.seq.split(' ')) { if (k === '!') d++; else SEG[k](); }
     // exactly three golden carts, spread through the level; other spots get a cassette
     golds.sort((a, b) => a[0] - b[0]);
-    const want = cfg.boss ? 3 : 2, chosen = new Set();
+    const want = HX !== null ? 0 : cfg.boss ? 3 : 2, chosen = new Set();
     for (let i = 0; i < want && golds.length; i++) chosen.add(Math.min(golds.length - 1, Math.floor((i + 0.5) * golds.length / want)));
     golds.forEach((g, i) => it(g[0], g[1], chosen.has(i) ? 'g' : 'c'));
     L.cps.sort((a, b) => a.x - b.x);
