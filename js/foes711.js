@@ -210,7 +210,7 @@ const F7 = (() => {
   }
 
   // ---- elites: a glowing, tougher monster late in a world; worth 5 vinyls ----
-  function makeElites(id) {
+  function makeElites(id, L) {
     const st = (id - 1) % 5 + 1; if (id < 6 || st < 3) return;
     const pool = L.enemies.filter(e => e.type !== 'pad' && e.type !== 'bat' && e.type !== 'cuckoo' && e.x > L.width * 0.45);
     const n = st === 5 ? 3 : 2;

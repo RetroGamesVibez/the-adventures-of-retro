@@ -1348,7 +1348,7 @@ function buildLevel(id) {
   // keep every bat low enough to bounce on
   for (const e of L.enemies) if (e.type === 'bat') e.ay = Math.max(e.ay, gy(e.ax) - 200);
   L.gy = gy;
-  F7.makeElites(id);
+  F7.makeElites(id, L);
   // one playable arcade cabinet per stage, up on a ledge a little off the main path
   if (id > 1) {
     const onChunk = x => L.chunks.some(c => x >= c.x0 && x <= c.x1), kinds = ['catch', 'blow', 'rewind'];
