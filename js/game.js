@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid', 'e_fish', 'e_puffer', 'e_squid', 'e_soldier', 'e_mouse', 'e_popcorn', 'e_balloondog', 'e_raptor', 'e_trike', 'e_cuckoo', 'e_gearbot', 'e_hourglass', 'e_tide', 'e_general', 'e_ringmaster', 'e_rex', 'e_curator', 'map7', 'map8', 'map9', 'map10', 'map11', 'l31_far', 'l31_mid', 'l32_far', 'l32_mid', 'l33_far', 'l33_mid', 'l34_far', 'l34_mid', 'l35_far', 'l35_mid', 'l36_far', 'l36_mid', 'l37_far', 'l37_mid', 'l38_far', 'l38_mid', 'l39_far', 'l39_mid', 'l40_far', 'l40_mid', 'l41_far', 'l41_mid', 'l42_far', 'l42_mid', 'l43_far', 'l43_mid', 'l44_far', 'l44_mid', 'l45_far', 'l45_mid', 'l46_far', 'l46_mid', 'l47_far', 'l47_mid', 'l48_far', 'l48_mid', 'l49_far', 'l49_mid', 'l50_far', 'l50_mid', 'l51_far', 'l51_mid', 'l52_far', 'l52_mid', 'l53_far', 'l53_mid', 'l54_far', 'l54_mid', 'l55_far', 'l55_mid', 'map12', 'l56_far', 'l56_mid', 'l57_far', 'l57_mid', 'l58_far', 'l58_mid', 'l59_far', 'l59_mid', 'l60_far', 'l60_mid'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid', 'e_fish', 'e_puffer', 'e_squid', 'e_soldier', 'e_mouse', 'e_popcorn', 'e_balloondog', 'e_raptor', 'e_trike', 'e_cuckoo', 'e_gearbot', 'e_hourglass', 'e_tide', 'e_general', 'e_ringmaster', 'e_rex', 'e_curator', 'map7', 'map8', 'map9', 'map10', 'map11', 'l31_far', 'l31_mid', 'l32_far', 'l32_mid', 'l33_far', 'l33_mid', 'l34_far', 'l34_mid', 'l35_far', 'l35_mid', 'l36_far', 'l36_mid', 'l37_far', 'l37_mid', 'l38_far', 'l38_mid', 'l39_far', 'l39_mid', 'l40_far', 'l40_mid', 'l41_far', 'l41_mid', 'l42_far', 'l42_mid', 'l43_far', 'l43_mid', 'l44_far', 'l44_mid', 'l45_far', 'l45_mid', 'l46_far', 'l46_mid', 'l47_far', 'l47_mid', 'l48_far', 'l48_mid', 'l49_far', 'l49_mid', 'l50_far', 'l50_mid', 'l51_far', 'l51_mid', 'l52_far', 'l52_mid', 'l53_far', 'l53_mid', 'l54_far', 'l54_mid', 'l55_far', 'l55_mid', 'map12', 'l56_far', 'l56_mid', 'l57_far', 'l57_mid', 'l58_far', 'l58_mid', 'l59_far', 'l59_mid', 'l60_far', 'l60_mid', 'shop_room', 'p_counter', 'p_jukebox', 'p_arcade', 'p_rack', 'p_store', 'k_rocco_a', 'k_rocco_b', 'k_angel_a', 'k_angel_b', 'retroitis_logo'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -1743,8 +1743,9 @@ function segPts(w, k) {
   return [M.nodes[k]].concat(M.paths[k], [M.nodes[k + 1]]);
 }
 // smooth it (Catmull-Rom) into screen-space points with cumulative length
-function segCurve(w, k) {
-  const raw = segPts(w, k).map(p => mapPt(p[0], p[1])), out = [];
+function segCurve(w, k) { return curveOf(segPts(w, k)); }
+function curveOf(pts) {
+  const raw = pts.map(p => mapPt(p[0], p[1])), out = [];
   for (let i = 0; i < raw.length - 1; i++) {
     const p0 = raw[Math.max(0, i - 1)], p1 = raw[i], p2 = raw[i + 1], p3 = raw[Math.min(raw.length - 1, i + 2)];
     for (let t = 0; t < 1; t += 0.05) { const t2 = t * t, t3 = t2 * t;
@@ -1760,7 +1761,7 @@ function segOpen(w, k) { if (k === -1) return true; if (k === 4) return MAPS[w -
 function openMap(levelId, fresh) {
   syncSecret();
   const w = Math.ceil(levelId / 5), i = (levelId - 1) % 5;
-  MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
+  MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.inShop = false; MAPV.shopAfter = false; MAPV.enterAfter = false; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
   if (fresh) { MAPV.reveal = { k: i, t: 0 }; MAPV.after = i + 1; }   // unlock animation, then walk on
   L = null; setState('map'); Sound.play(MAPS[w - 1].song);
 }
@@ -1771,23 +1772,31 @@ function mapStartWalk(to) {
 }
 function mapArrive() {
   const w = MAPV.walk; MAPV.walk = null; MAPV.stop = w.to;
+  if (w.shop) { MAPV.inShop = w.fwd; if (w.fwd && MAPV.enterAfter) { MAPV.enterAfter = false; enterStore(); } return; }
   if (MAPV.stop === 5) { fade(() => { MAPV.w++; MAPV.stop = -1; MAPV.target = 0; Sound.play(MAPS[MAPV.w - 1].song); }); }
   else if (MAPV.stop === -1) { fade(() => { MAPV.w--; MAPV.stop = 5; MAPV.target = 4; Sound.play(MAPS[MAPV.w - 1].song); }); }
   else Sound.fx('select');
 }
-function mapPlay() { const id = mapLevel(MAPV.w, MAPV.stop); if (id > save.unlocked) return; Sound.fx('confirm'); game.level = id; fade(() => startLevel(id)); }
+function mapPlay() { if (MAPV.inShop) return enterStore(); const id = mapLevel(MAPV.w, MAPV.stop); if (id > save.unlocked) return; Sound.fx('confirm'); game.level = id; fade(() => startLevel(id)); }
 // ---- world map menu: Mixtape Bonus, Record Shop ----
 const worldGolds = w => { let n = 0; for (let i = 1; i <= 5; i++) n += Math.min(3, (save.golds || {})[(w - 1) * 5 + i] || 0); return n; };
-function mapMenuOpts() {
-  const w = MAPV.w, g = worldGolds(w), best = (save.mix || {})[w];
-  return [
-    { label: 'Mixtape Bonus', sub: g >= 15 ? (best ? 'Best grade: ' + best : 'Unlocked!') : g + ' / 15 golden carts to unlock', dis: g < 15, go: () => startMixtape(w) },
-    { label: 'Record Shop', sub: (save.bank || 0) + ' vinyls in the bank', go: () => SHOP.open() },
-    { label: 'Back', sub: '', go: () => { MAPV.menu = null; } },
-  ];
+// ---- RETROITIS: every world has a side trail to Rocco & Angel's store ----
+// [branch stop, store position in % map coords]
+const STORE_SPOTS = [[0, [26, 76]], [0, [25, 61]], [0, [32, 66]], [1, [43, 60]], [0, [25, 66]], [0, [50, 78]], [0, [72, 79]], [0, [30, 80]], [0, [30, 72]], [0, [27, 79]], [0, [62, 80]], [0, [76, 70]]];
+const storeOf = w => STORE_SPOTS[w - 1] || STORE_SPOTS[0];
+const storeOpen = w => save.unlocked >= mapLevel(w, storeOf(w)[0]);
+function storeCurve(w) {
+  const [k, s] = storeOf(w), n = MAPS[w - 1].nodes[k], mid = [(n[0] + s[0]) / 2 + (s[1] - n[1]) * 0.18, (n[1] + s[1]) / 2 - (s[0] - n[0]) * 0.18];
+  return curveOf([n, mid, s]);
 }
-function startMixtape(w) {
-  MAPV.menu = null;
+// which arrow key points from the branch stop towards the store
+function storeKey(w) {
+  const [k, s] = storeOf(w), a = mapPt(...MAPS[w - 1].nodes[k]), b = mapPt(...s), dx = b[0] - a[0], dy = b[1] - a[1];
+  return Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'rp' : 'lp') : (dy > 0 ? 'dp' : 'up');
+}
+function storeWalk(fwd) { MAPV.walk = { shop: true, c: storeCurve(MAPV.w), d: 0, fwd, to: storeOf(MAPV.w)[0] }; MAPV.inShop = false; Sound.fx('select'); }
+function enterStore() { Sound.fx('confirm'); fade(() => SHOP.open()); }
+function startMixtape(w, back) {
   MG.start('mixtape', { world: w, onDone: (won, mm) => {
     if (!mm.quit) {
       save.bank = (save.bank || 0) + won; save.mix = save.mix || {};
@@ -1796,45 +1805,29 @@ function startMixtape(w) {
       if (first) { game.lives++; Sound.fx('oneup'); }
       persist();
     }
-    setState('map'); Sound.play(MAPS[MAPV.w - 1].song);
+    if (back) back(); else { setState('map'); Sound.play(MAPS[MAPV.w - 1].song); }
   } });
-}
-function updateMapMenu() {
-  const o = mapMenuOpts(), M = MAPV.menu;
-  if (inp.dp) { M.sel = (M.sel + 1) % o.length; Sound.fx('select'); }
-  if (inp.up) { M.sel = (M.sel - 1 + o.length) % o.length; Sound.fx('select'); }
-  if (inp.cp) { if (o[M.sel].dis) Sound.fx('bump'); else { Sound.fx('confirm'); o[M.sel].go(); } }
-  else if (KD_back() || inp.fp || inp.pp) { MAPV.menu = null; Sound.fx('select'); }
-}
-const MENU_BTN = () => ({ x: W - 160, y: 66, w: 140, h: 40 });
-function menuRowRect(i) { const bw = Math.min(560, W - 40); return { x: W / 2 - bw / 2, y: H * 0.3 + i * 92, w: bw, h: 78 }; }
-function drawMapMenu() {
-  const b = MENU_BTN(); ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, b.x, b.y, b.w, b.h, 18); ctx.fill(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 3; ctx.stroke();
-  txt('☰ MENU', b.x + b.w / 2, b.y + 29, 22, { align: 'center', fill: '#ffd447', lw: 4 });
-  if (!MAPV.menu) return;
-  ctx.fillStyle = 'rgba(14,4,30,.75)'; ctx.fillRect(0, 0, W, H);
-  txt('World ' + MAPV.w + ' Menu', W / 2, H * 0.22, 44, { align: 'center', fill: '#ffd447', lw: 8 });
-  mapMenuOpts().forEach((o, i) => {
-    const r = menuRowRect(i), sel = i === MAPV.menu.sel;
-    ctx.fillStyle = sel ? 'rgba(255,61,110,.9)' : 'rgba(27,11,46,.92)'; rr(ctx, r.x, r.y, r.w, r.h, 20); ctx.fill(); ctx.strokeStyle = o.dis ? '#5a5468' : '#ffd447'; ctx.lineWidth = 3; ctx.stroke();
-    ctx.globalAlpha = o.dis ? 0.55 : 1;
-    txt(o.label, r.x + 28, r.y + (o.sub ? 36 : 50), 30, { lw: 6 }); if (o.sub) txt(o.sub, r.x + 28, r.y + 64, 18, { fill: '#9ff3ff', lw: 4 });
-    ctx.globalAlpha = 1;
-  });
 }
 function updateMap(dt) {
   MAPV.t += dt;
   if (transition) return;
-  if (MAPV.menu) { updateMapMenu(); return; }
-  if (inp.fp && !MAPV.walk && !MAPV.reveal) { MAPV.menu = { sel: worldGolds(MAPV.w) >= 15 ? 0 : 1 }; Sound.fx('confirm'); return; }
   if (MAPV.reveal) { MAPV.reveal.t += dt / 1.1; if (MAPV.reveal.t >= 1) { MAPV.reveal = null; if (MAPV.after != null) { MAPV.target = MAPV.after; MAPV.after = null; } } return; }
   if (MAPV.walk) {
     const W_ = MAPV.walk; W_.d += dt * 330;
     if (W_.d >= W_.c.len) mapArrive();
     return;
   }
-  if (MAPV.target != null && MAPV.target !== MAPV.stop) { if (!mapStartWalk(MAPV.stop + Math.sign(MAPV.target - MAPV.stop))) MAPV.target = null; return; }
+  if (MAPV.inShop) {
+    if (MAPV.target != null) { storeWalk(false); return; }
+    if (inp.cp) enterStore();
+    else if (inp.lp || inp.rp || inp.up || inp.dp) storeWalk(false);
+    else if (KD_back() || inp.pp) { fade(() => { setState('title'); menuMode = 'menu'; menuSel = 0; Sound.play('title'); }); }
+    return;
+  }
+  if (MAPV.target != null && MAPV.target !== MAPV.stop) { if (!mapStartWalk(MAPV.stop + Math.sign(MAPV.target - MAPV.stop))) { MAPV.target = null; MAPV.shopAfter = false; } return; }
   MAPV.target = null;
+  if (MAPV.shopAfter) { MAPV.shopAfter = false; if (MAPV.stop === storeOf(MAPV.w)[0] && storeOpen(MAPV.w)) { storeWalk(true); return; } }
+  if (MAPV.stop === storeOf(MAPV.w)[0] && storeOpen(MAPV.w) && inp[storeKey(MAPV.w)]) { storeWalk(true); return; }
   const fwd = inp.rp || inp.up, back = inp.lp || inp.dp;
   if (fwd) { if (!mapStartWalk(MAPV.stop + 1)) Sound.fx('bump'); }
   else if (back) { if (!(MAPV.stop === 0 && MAPV.w === 1) && !mapStartWalk(MAPV.stop - 1)) Sound.fx('bump'); }
@@ -1843,12 +1836,15 @@ function updateMap(dt) {
 }
 function mapTap(x, y) {
   if (transition) return;
-  if (MAPV.menu) { mapMenuOpts().forEach((o, i) => { const r = menuRowRect(i); if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) { MAPV.menu.sel = i; if (!o.dis) { Sound.fx('confirm'); o.go(); } } }); return; }
-  { const b = MENU_BTN(); if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h && !MAPV.walk) { MAPV.menu = { sel: 1 }; Sound.fx('confirm'); return; } }
   if (MAPV.walk || MAPV.reveal) return;
   const M = MAPS[MAPV.w - 1];
+  { const [k, sp] = storeOf(MAPV.w), [sx_, sy_] = mapPt(...sp);
+    if (storeOpen(MAPV.w) && Math.abs(x - sx_) < 50 && y > sy_ - 100 && y < sy_ + 16) {
+      if (MAPV.inShop) enterStore(); else if (MAPV.stop === k) storeWalk(true); else { MAPV.target = k; MAPV.shopAfter = true; }
+      return;
+    } }
   for (let i = 0; i < 5; i++) { const [px, py] = mapPt(...M.nodes[i]); if (Math.hypot(x - px, y - py) < 46) { if (i === MAPV.stop) mapPlay(); else MAPV.target = i; return; } }
-  if (y > H - 110) { if (MAPV.stop >= 0 && MAPV.stop <= 4) mapPlay(); }
+  if (y > H - 110) { if (MAPV.inShop) enterStore(); else if (MAPV.stop >= 0 && MAPV.stop <= 4) mapPlay(); }
 }
 function drawMap() {
   const w = MAPV.w, M = MAPS[w - 1], im = IMG[M.img];
@@ -1870,6 +1866,20 @@ function drawMap() {
       if (rev) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glow, e[0] - 50, e[1] - 50, 100, 100); ctx.restore(); }
     }
   }
+  // side trail to RETROITIS
+  { const c = storeCurve(w), open = storeOpen(w), [sx_, sy_] = mapPt(...storeOf(w)[1]);
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    const line = (col, lw, dash) => { ctx.setLineDash(dash); ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.beginPath(); c.pts.forEach((p, i) => i ? ctx.lineTo(p[0], p[1]) : ctx.moveTo(p[0], p[1])); ctx.stroke(); };
+    if (open) { line('rgba(40,18,6,.7)', 15, [0.1, 24]); line('#ffb3d9', 9, [0.1, 24]); } else line('rgba(255,255,255,.45)', 5, [3, 14]);
+    ctx.setLineDash([]); ctx.lineCap = 'butt';
+    const si = IMG.p_store, sh = 92, sw = si.width * sh / si.height, here = MAPV.inShop || (!MAPV.walk && MAPV.stop === storeOf(w)[0] && open);
+    if (here) { const r = 70 + Math.sin(MAPV.t * 4) * 6; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.55; ctx.drawImage(SPR.glowPink, sx_ - r, sy_ - 46 - r, r * 2, r * 2); ctx.restore(); }
+    ctx.fillStyle = 'rgba(20,6,30,.45)'; ctx.beginPath(); ctx.ellipse(sx_, sy_ + 2, sw * 0.5, 10, 0, 0, TAU); ctx.fill();
+    ctx.globalAlpha = open ? 1 : 0.5; ctx.drawImage(si, sx_ - sw / 2, sy_ - sh + 4, sw, sh); ctx.globalAlpha = 1;
+    ctx.font = `15px ${FONT}`; const lw_ = ctx.measureText('RETROITIS').width + 18;
+    ctx.fillStyle = 'rgba(27,11,46,.85)'; rr(ctx, sx_ - lw_ / 2, sy_ + 6, lw_, 22, 11); ctx.fill();
+    txt('RETROITIS', sx_, sy_ + 22, 15, { align: 'center', fill: '#ff8ad0', lw: 3 });
+  }
   // nodes
   for (let i = 0; i < 5; i++) {
     const id = mapLevel(w, i), [x, y] = mapPt(...M.nodes[i]), cleared = id < save.unlocked, avail = id === save.unlocked, locked = id > save.unlocked;
@@ -1885,6 +1895,7 @@ function drawMap() {
   // Retro
   let rx, ry, dirX = MAPV.dir, moving = false;
   if (MAPV.walk) { const W_ = MAPV.walk, d = W_.fwd ? W_.d : W_.c.len - W_.d, p = curveAt(W_.c, d), p2 = curveAt(W_.c, d + (W_.fwd ? 6 : -6)); rx = p[0]; ry = p[1]; if (Math.abs(p2[0] - p[0]) > 0.3) MAPV.dir = dirX = p2[0] > p[0] ? 1 : -1; moving = true; }
+  else if (MAPV.inShop) { [rx, ry] = mapPt(...storeOf(w)[1]); ry += 4; }
   else { [rx, ry] = mapPt(...stopPt(w, MAPV.stop)); }
   const key = moving ? RUN[Math.floor(MAPV.t * 9) % 4] : 'r_idle', rim = IMG[key], rh = 78, rw = rim.width * rh / rim.height, bob = moving ? 0 : Math.abs(Math.sin(MAPV.t * 3)) * -3;
   ctx.fillStyle = 'rgba(20,6,30,.5)'; ctx.beginPath(); ctx.ellipse(rx, ry - 2, 22, 7, 0, 0, TAU); ctx.fill();
@@ -1895,15 +1906,20 @@ function drawMap() {
   // banner
   const at = MAPV.walk ? null : MAPV.stop, bh = 96, by = H - bh - 14;
   ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, W / 2 - 330, by, 660, bh, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,212,71,.8)'; ctx.lineWidth = 3; ctx.stroke();
-  if (at != null && at >= 0 && at <= 4) {
+  if (MAPV.inShop || (MAPV.walk && MAPV.walk.shop && MAPV.walk.fwd)) {
+    const lg = IMG.retroitis_logo; ctx.drawImage(lg, W / 2 - 316, by + 8, 80, 80);
+    txt("Rocco & Angel's game store", W / 2 - 222, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
+    txt('RETROITIS', W / 2 - 222, by + 76, 40, { fill: '#ff8ad0', lw: 8 });
+    ctx.drawImage(IMG.i_vinyl, W / 2 + 150, by + 26, 34, 34); txt((save.bank || 0) + '', W / 2 + 192, by + 54, 30, { fill: '#ffd447', lw: 6 });
+    txt(isTouch ? 'Tap to go in' : 'Enter: go in', W / 2 + 222, by + 84, 17, { align: 'center', fill: '#7dff8a', lw: 4 });
+  } else if (at != null && at >= 0 && at <= 4) {
     const id = mapLevel(w, at), g = (save.golds || {})[id] || 0;
     txt(levelZone(id), W / 2 - 300, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
     txt(LEVELS[id - 1] + '!', W / 2 - 300, by + 74, 38, { fill: '#ffd447', lw: 8 });
     for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.28; ctx.drawImage(IMG.i_gold, W / 2 + 150 + k * 52, by + 22, 46, 34); } ctx.globalAlpha = 1;
     txt(id < save.unlocked ? 'CLEARED' : 'NEW!', W / 2 + 228, by + 82, 18, { align: 'center', fill: id < save.unlocked ? '#7dff8a' : '#ff8ab0', lw: 4 });
   } else txt(at === 5 || (MAPV.walk && MAPV.walk.to === 5) ? 'On to the next world…' : '…', W / 2, by + 60, 30, { align: 'center', lw: 6 });
-  ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage to walk there · tap it again to play' : 'Arrows: walk  ·  Enter / Jump: play  ·  Throw: menu  ·  Esc: title', W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
-  drawMapMenu();
+  ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage or the store to walk there · tap it again to go in' : (MAPV.inShop ? 'Enter / Jump: go inside  ·  Arrows: back to the trail  ·  Esc: title' : 'Arrows: walk  ·  Enter / Jump: play  ·  Esc: title'), W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
 }
 
 // ---------------- controls screen ----------------

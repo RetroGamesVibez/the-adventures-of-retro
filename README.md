@@ -18,7 +18,7 @@ Then open http://localhost:8000.
 - Jump: Space / Z (jump again in the air for a Groove Spin)
 - Roll: hold Down while running · Spin dash: hold Down while still, tap Jump, release Down
 - Throw vinyl (with the Mixtape power-up): X / Shift
-- World map: X / Shift (or the MENU button) opens the menu: Mixtape Bonus and Record Shop
+- World map: every world has a side trail to the RETROITIS store; walk onto it with the arrow key that points at the store, then Enter / Jump to go in (or tap the store)
 - Pause: Enter / Esc · Mute: M
 - Touch controls appear automatically on phones and tablets.
 - Every key can be changed from **Controls** on the title menu (two keys per action, saved in the browser under `retro_keys`).
@@ -42,8 +42,8 @@ Then open http://localhost:8000.
   - Every stage has a harder second half; stages 6–55 (and the World 1 extensions) are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
 - `js/world1.js`, `js/world2.js`, `js/world3.js`, `js/world456.js`, `js/world711.js` — per-world mechanics and enemies (world456.js holds every World 4–6 mechanic, world711.js every World 7–11 mechanic)
 - `js/foes711.js` — the World 7–11 monsters each get their own behaviour: fish lunge, puffers spike up, squids ink, toy soldiers fire in squads on the beat, wind-up mice, popcorn bursts, balloon dogs, raptors that pounce when your back is turned, charging trikes, cuckoo clocks, orbiting gearbots and flipping hourglasses. From World 2 on, later stages add gold-glowing ELITE monsters (two stomps, +5 vinyls)
-- `js/minigames.js` — Arcade cabinets (one per stage from stage 2; stand on one and press Down): Vinyl Catch, Needle Drop and Tape Rewind. Also holds the Mixtape Bonus rhythm stage (unlock it per world with 15/15 golden carts and open it from the world map MENU; the first clear gives a 1UP)
-- `js/shop.js` — Retro's Record Shop (world map MENU): spend banked vinyls on extra lives, a Lucky Star, the Vinyl Magnet and jacket colours; the jukebox plays songs from every stage you've reached
+- `js/minigames.js` — Arcade cabinets (one per stage from stage 2; stand on one and press Down): Vinyl Catch, Needle Drop and Tape Rewind. Also holds the Mixtape Bonus rhythm stage (unlock it per world with 15/15 golden carts and play it on the arcade cabinet in the RETROITIS store; the first clear gives a 1UP)
+- `js/shop.js` — RETROITIS, Rocco & Angel's game store, reached by a side trail on every world map. Inside, Retro walks the shop floor: Rocco's counter sells extra lives, the Lucky Star and the Vinyl Magnet; Angel's jacket rack sells jacket colours; the jukebox plays songs from every stage you've reached; and the arcade cabinet runs that world's Mixtape Bonus. Banked vinyls pay for everything
 - `js/audio.js` — original chiptune soundtrack (a song for every level, world map, title and boss) and sound effects, synthesized live with WebAudio
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 
