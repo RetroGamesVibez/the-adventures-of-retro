@@ -638,6 +638,9 @@ const Sound = (() => {
       bass: 'r . . . . . . . r . . . . . . .',
       sec: { a: { ch: 'Am F Dm E', mel: 'E5:4 C5:4 A4:8 | F5:4 D5:4 A4:8 | D5:4 F5:4 A4:8 | G#4:4 B4:4 E4:8' } }, form: 'a' }
   };
+  // World 12 (the B-Side): remixes of earlier themes, faster and with a gritty lead
+  const REMIX = { lv56: ['lv1', 'saw', 1.08], lv57: ['lv16', 'square', 1.06], lv58: ['lv31', 'saw', 1.1], lv59: ['lv41', 'square', 1.08], lv60: ['lv55', 'square', 1.04], map12: ['map1', 'theremin', 0.92] };
+  for (const k in REMIX) { const [src, lead, sp] = REMIX[k]; if (DEFS[src]) DEFS[k] = Object.assign({}, DEFS[src], { bpm: Math.round(DEFS[src].bpm * sp), lead, mode: 'minor' }); }
   const SONGS = {}; for (const k in DEFS) SONGS[k] = build(DEFS[k]);
 
   function schedule(until) {

@@ -289,6 +289,21 @@ const THEMES = {
   },
   heart: {
     far: 'l55_far', mid: 'l55_mid', music: 'lv55', earth: '#2a1a0a', band: '#ffd447', bandHi: '#ffffff', speck: '#140a04', top: '#6a4a1a', topHi: '#ffe08a', topLo: '#3a2a0a', lip: '#7af6ff', glowEdge: true, sky: ['#04020a', '#3a2a0a'], haze: 'rgba(255,220,140,', hills: ['#2a1a08', '#140a04'], sun: [0.5, 0.3], sunCol: 'rgba(255,230,160,', fg: '#020100', grade: 'rgba(255,200,80,0.08)', flora: 'lights', weather: 'embers'
+  },
+  bside1: {
+    far: 'l56_far', mid: 'l56_mid', music: 'lv56', earth: '#1a0a2a', band: '#ff3dd0', bandHi: '#7af6ff', speck: '#0a0414', top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true, sky: ['#0a0218', '#3a0a4a'], haze: 'rgba(255,120,240,', hills: ['#2a0a3a', '#14041e'], sun: [0.6, 0.25], sunCol: 'rgba(255,140,240,', fg: '#04010a', grade: 'rgba(255,60,200,0.07)', flora: 'lights'
+  },
+  bside2: {
+    far: 'l57_far', mid: 'l57_mid', music: 'lv57', earth: '#1a0a2a', band: '#3df0ff', bandHi: '#7af6ff', speck: '#0a0414', top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true, sky: ['#0a0218', '#3a0a4a'], haze: 'rgba(255,120,240,', hills: ['#2a0a3a', '#14041e'], sun: [0.6, 0.25], sunCol: 'rgba(140,240,255,', fg: '#04010a', grade: 'rgba(255,60,200,0.07)', flora: 'lights'
+  },
+  bside3: {
+    far: 'l58_far', mid: 'l58_mid', music: 'lv58', earth: '#1a0a2a', band: '#ff3dd0', bandHi: '#7af6ff', speck: '#0a0414', top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true, sky: ['#0a0218', '#3a0a4a'], haze: 'rgba(255,120,240,', hills: ['#2a0a3a', '#14041e'], sun: [0.6, 0.25], sunCol: 'rgba(140,255,240,', fg: '#04010a', grade: 'rgba(255,60,200,0.07)', flora: 'lights'
+  },
+  bside4: {
+    far: 'l59_far', mid: 'l59_mid', music: 'lv59', earth: '#1a0a2a', band: '#ff8a3d', bandHi: '#7af6ff', speck: '#0a0414', top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true, sky: ['#0a0218', '#3a0a4a'], haze: 'rgba(255,120,240,', hills: ['#2a0a3a', '#14041e'], sun: [0.6, 0.25], sunCol: 'rgba(255,180,140,', fg: '#04010a', grade: 'rgba(255,60,200,0.07)', flora: 'lights'
+  },
+  bside5: {
+    far: 'l60_far', mid: 'l60_mid', music: 'lv60', earth: '#1a0a2a', band: '#ff3dd0', bandHi: '#7af6ff', speck: '#0a0414', top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true, sky: ['#0a0218', '#3a0a4a'], haze: 'rgba(255,120,240,', hills: ['#2a0a3a', '#14041e'], sun: [0.6, 0.25], sunCol: 'rgba(255,140,240,', fg: '#04010a', grade: 'rgba(255,60,200,0.07)', flora: 'lights', weather: 'embers'
   }
 };
 const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle',
@@ -301,7 +316,10 @@ const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy
   'Building Block Boulevard', 'Domino Dash', 'Wind-Up Workshop', 'Bouncy Ball Bay', 'Toy Tyrant Tower',
   'Cotton Candy Clouds', 'Coaster Canyon', 'Funhouse Mirrors', 'Popcorn Pavilion', "Ringmaster's Big Top",
   'Fern Fossil Forest', 'Tar Pit Turntables', 'Boulder Run', 'Stomping Grounds', "Rex's Volcano Den",
-  'Gearwork Galaxy', 'Pendulum Planet', 'Time Freeze Tower', 'Hourglass Highway', 'The Final Second'];
+  'Gearwork Galaxy', 'Pendulum Planet', 'Time Freeze Tower', 'Hourglass Highway', 'The Final Second',
+  'B-Side Boulevard', 'Static Speedway', 'Toy Box Overdrive', 'Echo Carnival', 'The Final Remix'];
+// stages 1-55 are the main game; World 12 (56-60) is the secret B-Side
+const MAIN_STAGES = 55;
 const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
 // Recipes for the generated levels (6+). Each word is a hand-tested section type.
 const GEN = {
@@ -382,7 +400,14 @@ const GEN = {
   53: { theme: 'crystal', d: 9, seq: 'start flat freezes cp hands freezes cp pendulums ! cp freezes hands cp gauntlet freezes pits goal', deco: ['crystal', 'pine', 'crystal', 'lamp'], foes: ['hourglass', 'gearbot', 'cuckoo'] },
   54: { theme: 'hourglass', d: 9, seq: 'start flat rings cp hands freezes cp boulders ! cp coaster freezes cp gauntlet hands rings goal', deco: ['cactus', 'pillar', 'rock', 'gear'], foes: ['hourglass', 'raptor', 'gearbot'] },
   55: { theme: 'heart', d: 9, lava: true, seq: 'start flat hands cp geysers dominos cp balloons coaster cp pteros ! cp freezes boulders cp jacks poppers cp gauntlet hands boss', deco: ['gear', 'crystal', 'pillar', 'gear'], foes: ['hourglass', 'gearbot', 'cuckoo'],
-    boss: { name: 'CHRONO CURATOR', img: 'e_curator', spd: 255, shotN: 3, double: true, jumpV: 1350, hp: 16 } }
+    boss: { name: 'CHRONO CURATOR', img: 'e_curator', spd: 255, shotN: 3, double: true, jumpV: 1350, hp: 16 } },
+  // World 12: The B-Side (secret) - every world's set pieces, remixed
+  56: { theme: 'bside1', d: 9, seq: 'start flat tramps cp vines drafts cp crumblebridge pendulums ! cp bumpers icicles cp gauntlet canopy crumbleclimb goal', deco: ['crystal', 'lamp', 'cab', 'vinylprop'], foes: ['crt', 'hop', 'snowy'] },
+  57: { theme: 'bside2', d: 9, seq: 'start flat grind cp zips portals cp rings carts ! cp rifts stairrail cp gauntlet tower paint goal', deco: ['lamp', 'cab', 'pillar', 'lamp'], foes: ['skater', 'rat', 'pixel'] },
+  58: { theme: 'bside3', d: 10, seq: 'start flat jacks cp dominos windups cp geysers presses ! cp belts beltpress cp gauntlet poppers jacks goal', deco: ['gear', 'cab', 'crystal', 'vinylprop'], foes: ['soldier', 'mouse', 'bot'] },
+  59: { theme: 'bside4', d: 10, seq: 'start flat balloons cp coaster pteros cp flipzone cannons ! cp boulders quakes cp gauntlet poppers balloons goal', deco: ['crystal', 'torch', 'cab', 'crystal'], foes: ['popcorn', 'raptor', 'balloondog'] },
+  60: { theme: 'bside5', d: 10, lava: true, seq: 'start flat hands cp lasers freezes cp gates wheel cp tarpits ! cp rifts geysers cp coaster boulders cp gauntlet hands boss', deco: ['crystal', 'gear', 'cab', 'crystal'], foes: ['hourglass', 'trike', 'virus'],
+    boss: { name: 'GLITCH RETRO', img: 'e_glitch', spd: 270, shotN: 3, double: true, jumpV: 1380, hp: 18, glitch: true } }
 };
 
 function buildLevel(id) {

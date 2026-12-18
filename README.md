@@ -18,6 +18,7 @@ Then open http://localhost:8000.
 - Jump: Space / Z (jump again in the air for a Groove Spin)
 - Roll: hold Down while running · Spin dash: hold Down while still, tap Jump, release Down
 - Throw vinyl (with the Mixtape power-up): X / Shift
+- World map: X / Shift (or the MENU button) opens the menu: Mixtape Bonus and Record Shop
 - Pause: Enter / Esc · Mute: M
 - Touch controls appear automatically on phones and tablets.
 - Every key can be changed from **Controls** on the title menu (two keys per action, saved in the browser under `retro_keys`).
@@ -25,7 +26,7 @@ Then open http://localhost:8000.
 ## Layout
 - `index.html` — page shell, loader, touch controls
 - `js/game.js` — engine, physics, rendering, HUD, menus and game flow
-- `js/levels.js` — level builder + 55 stages in 11 worlds:
+- `js/levels.js` — level builder + 55 stages in 11 worlds, plus a secret 12th:
   - World 1: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King boss)
   - World 2: Boombox Beach, Walkman Waves, Jukebox Jungle, Bassline Bayou, Pressing Plant (lava, Press-O-Tron boss)
   - World 3: VHS Haunt, Rewind Manor, Synth Space Station (low gravity), Starfield Stereo (low gravity), Glitch Core (lava, Glitch King MAX final boss)
@@ -37,8 +38,12 @@ Then open http://localhost:8000.
   - World 9 Candy Carnival: Cotton Candy Clouds (pop balloons), Coaster Canyon (roller coaster), Funhouse Mirrors, Popcorn Pavilion (popper pistons), Ringmaster's Big Top (RINGMASTER RAZZLE boss)
   - World 10 Dino Disc Valley: Fern Fossil Forest (pterodactyl rides), Tar Pit Turntables, Boulder Run, Stomping Grounds (stomp quakes), Rex's Volcano Den (REX RECORDER boss)
   - World 11 Clockwork Cosmos: Gearwork Galaxy (rotating clock hands), Pendulum Planet, Time Freeze Tower (time-freeze switches), Hourglass Highway, The Final Second (CHRONO CURATOR final boss)
+  - World 12 The B-Side (secret): B-Side Boulevard, Static Speedway, Toy Box Overdrive, Echo Carnival, The Final Remix (GLITCH RETRO true final boss). These are remixes of mechanics from every world, with remixed music. Unlock it by beating the CHRONO CURATOR with all 165 golden carts from stages 1–55; the path then continues off the top of the World 11 map
   - Every stage has a harder second half; stages 6–55 (and the World 1 extensions) are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
 - `js/world1.js`, `js/world2.js`, `js/world3.js`, `js/world456.js`, `js/world711.js` — per-world mechanics and enemies (world456.js holds every World 4–6 mechanic, world711.js every World 7–11 mechanic)
+- `js/foes711.js` — the World 7–11 monsters each get their own behaviour: fish lunge, puffers spike up, squids ink, toy soldiers fire in squads on the beat, wind-up mice, popcorn bursts, balloon dogs, raptors that pounce when your back is turned, charging trikes, cuckoo clocks, orbiting gearbots and flipping hourglasses. From World 2 on, later stages add gold-glowing ELITE monsters (two stomps, +5 vinyls)
+- `js/minigames.js` — Arcade cabinets (one per stage from stage 2; stand on one and press Down): Vinyl Catch, Needle Drop and Tape Rewind. Also holds the Mixtape Bonus rhythm stage (unlock it per world with 15/15 golden carts and open it from the world map MENU; the first clear gives a 1UP)
+- `js/shop.js` — Retro's Record Shop (world map MENU): spend banked vinyls on extra lives, a Lucky Star, the Vinyl Magnet and jacket colours; the jukebox plays songs from every stage you've reached
 - `js/audio.js` — original chiptune soundtrack (a song for every level, world map, title and boss) and sound effects, synthesized live with WebAudio
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 

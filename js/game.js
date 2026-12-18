@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid', 'e_fish', 'e_puffer', 'e_squid', 'e_soldier', 'e_mouse', 'e_popcorn', 'e_balloondog', 'e_raptor', 'e_trike', 'e_cuckoo', 'e_gearbot', 'e_hourglass', 'e_tide', 'e_general', 'e_ringmaster', 'e_rex', 'e_curator', 'map7', 'map8', 'map9', 'map10', 'map11', 'l31_far', 'l31_mid', 'l32_far', 'l32_mid', 'l33_far', 'l33_mid', 'l34_far', 'l34_mid', 'l35_far', 'l35_mid', 'l36_far', 'l36_mid', 'l37_far', 'l37_mid', 'l38_far', 'l38_mid', 'l39_far', 'l39_mid', 'l40_far', 'l40_mid', 'l41_far', 'l41_mid', 'l42_far', 'l42_mid', 'l43_far', 'l43_mid', 'l44_far', 'l44_mid', 'l45_far', 'l45_mid', 'l46_far', 'l46_mid', 'l47_far', 'l47_mid', 'l48_far', 'l48_mid', 'l49_far', 'l49_mid', 'l50_far', 'l50_mid', 'l51_far', 'l51_mid', 'l52_far', 'l52_mid', 'l53_far', 'l53_mid', 'l54_far', 'l54_mid', 'l55_far', 'l55_mid'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid', 'e_fish', 'e_puffer', 'e_squid', 'e_soldier', 'e_mouse', 'e_popcorn', 'e_balloondog', 'e_raptor', 'e_trike', 'e_cuckoo', 'e_gearbot', 'e_hourglass', 'e_tide', 'e_general', 'e_ringmaster', 'e_rex', 'e_curator', 'map7', 'map8', 'map9', 'map10', 'map11', 'l31_far', 'l31_mid', 'l32_far', 'l32_mid', 'l33_far', 'l33_mid', 'l34_far', 'l34_mid', 'l35_far', 'l35_mid', 'l36_far', 'l36_mid', 'l37_far', 'l37_mid', 'l38_far', 'l38_mid', 'l39_far', 'l39_mid', 'l40_far', 'l40_mid', 'l41_far', 'l41_mid', 'l42_far', 'l42_mid', 'l43_far', 'l43_mid', 'l44_far', 'l44_mid', 'l45_far', 'l45_mid', 'l46_far', 'l46_mid', 'l47_far', 'l47_mid', 'l48_far', 'l48_mid', 'l49_far', 'l49_mid', 'l50_far', 'l50_mid', 'l51_far', 'l51_mid', 'l52_far', 'l52_mid', 'l53_far', 'l53_mid', 'l54_far', 'l54_mid', 'l55_far', 'l55_mid', 'map12', 'l56_far', 'l56_mid', 'l57_far', 'l57_mid', 'l58_far', 'l58_mid', 'l59_far', 'l59_mid', 'l60_far', 'l60_mid'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -50,7 +50,14 @@ function prepSprites() {
     } catch (e) { SPR.anc[k] = 0.5; }
   }
   SPR.anc.r_hurt = 1 - SPR.anc.r_hurt;
-  SPR.bossW = { e_boss: whiteOf(IMG.e_boss), e_king: whiteOf(IMG.e_king), e_mallbot: whiteOf(IMG.e_mallbot), e_captain: whiteOf(IMG.e_captain), e_null: whiteOf(IMG.e_null), e_tide: whiteOf(IMG.e_tide), e_general: whiteOf(IMG.e_general), e_ringmaster: whiteOf(IMG.e_ringmaster), e_rex: whiteOf(IMG.e_rex), e_curator: whiteOf(IMG.e_curator) };
+  // GLITCH RETRO, the World 12 boss: a giant photo-negative Retro facing left, plus RGB ghost copies
+  {
+    const src = IMG.r_idle, hh = 400, ww = Math.round(src.width * hh / src.height), c = mk(ww, hh), g = c.getContext('2d');
+    g.translate(ww, 0); g.scale(-1, 1); g.drawImage(src, 0, 0, ww, hh);
+    try { const d = g.getImageData(0, 0, ww, hh), p = d.data; for (let i = 0; i < p.length; i += 4) { if (!p[i + 3]) continue; const r = p[i], gg = p[i + 1], b = p[i + 2]; p[i] = Math.min(255, (255 - gg) * 0.8 + 50); p[i + 1] = (255 - r) * 0.45; p[i + 2] = Math.min(255, (255 - b) * 0.6 + 90); } g.putImageData(d, 0, 0); } catch (e) {}
+    IMG.e_glitch = c; SPR.glitchM = darkOf(c, 'rgba(255,40,200,1)'); SPR.glitchC = darkOf(c, 'rgba(40,240,255,1)');
+  }
+  SPR.bossW = { e_boss: whiteOf(IMG.e_boss), e_king: whiteOf(IMG.e_king), e_mallbot: whiteOf(IMG.e_mallbot), e_captain: whiteOf(IMG.e_captain), e_null: whiteOf(IMG.e_null), e_tide: whiteOf(IMG.e_tide), e_general: whiteOf(IMG.e_general), e_ringmaster: whiteOf(IMG.e_ringmaster), e_rex: whiteOf(IMG.e_rex), e_curator: whiteOf(IMG.e_curator), e_glitch: whiteOf(IMG.e_glitch) };
   ['e_crt', 'e_floppy', 'e_pad'].forEach(k => SPR[k + 'W'] = whiteOf(IMG[k]));
   SPR.glowRed = glowSprite(64, 'rgba(255,230,180,0.9)', 'rgba(255,70,20,0.45)');
   SPR.cassDark = darkOf(IMG.i_cassette, 'rgba(120,70,140,0.35)');
@@ -660,6 +667,13 @@ function updateBoss(dt) {
     if (B.y >= ground) { B.y = ground; B.state = 'walk'; B.t = 0; cam.shake = 16; Sound.fx('boom'); dust(B.x, B.y, 14); }
   } else if (B.state === 'walk') {
     B.dir = sgn(P.x - B.x) || B.dir; B.x += B.dir * (B.spd || 140) * dt;
+    if (B.glitch) {   // GLITCH RETRO blinks to the other side of you
+      B.tp = (B.tp || 0) + dt;
+      if (B.tp > (B.hp <= (B.hpMax || 6) / 2 ? 2.4 : 3.4) && !P.dead) {
+        B.tp = 0; const mid = (B.arena[0] + B.arena[1]) / 2, nx = clamp(P.x + (P.x < mid ? 430 : -430), B.arena[0] + 92, B.arena[1] - 92);
+        sparkle(B.x, B.y - 150, 26, '#ff3dd0', 420); B.x = nx; sparkle(B.x, B.y - 150, 26, '#3df0ff', 420); B.glitchT = 0.45; Sound.fx('zap'); cam.shake = Math.max(cam.shake, 6);
+      }
+    }
     if (B.t > (B.hp <= (B.hpMax || 6) / 2 ? 1.1 : 1.7)) { B.state = B.next === 'shoot' ? 'shoot' : 'jump'; B.t = 0; if (B.state === 'jump') { B.vy = -(B.jumpV || 1150); B.vx = clamp((P.x - B.x) * 1.1, -560, 560); } }
   } else if (B.state === 'jump') {
     B.vy += G * dt; B.y += B.vy * dt; B.x += B.vx * dt;
@@ -1212,7 +1226,22 @@ function drawBoss(B) {
   ctx.drawImage(SPR.glowPink, B.x - 220, B.y - 380, 440, 440); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const fl = B.flash > 0 && Math.floor(T * 24) % 2;
   const shake = B.state === 'dying' ? rnd(-6, 6) : 0;
+  if (B.img === 'e_glitch') {
+    B.glitchT = Math.max(0, (B.glitchT || 0) - 1 / 60); const o = 6 + B.glitchT * 50 + (Math.random() < 0.06 ? 18 : 0);
+    ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.45;
+    drawImg(SPR.glitchM, B.x - o, B.y - step, w, h, B.dir > 0); drawImg(SPR.glitchC, B.x + o, B.y - step, w, h, B.dir > 0);
+    ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    if (B.glitchT > 0 || Math.random() < 0.08) {   // torn scanline slices
+      const src = fl ? SPR.bossW.e_glitch : im, n = 7;
+      ctx.save(); if (B.dir > 0) { ctx.translate(B.x * 2, 0); ctx.scale(-1, 1); }
+      for (let i = 0; i < n; i++) { const sy = src.height * i / n, dx = rnd(-26, 26); ctx.drawImage(src, 0, sy, src.width, src.height / n, B.x - w / 2 + dx, B.y - step - h + h * i / n, w, h / n + 1); }
+      ctx.restore(); return drawBossRest(B);
+    }
+  }
   drawImg(fl ? SPR.bossW[B.img || 'e_boss'] : im, B.x + shake, B.y - step, w * (1 - breath), h * (1 + breath), B.dir > 0, B.state === 'jump' ? -B.dir * 0.08 : 0);
+  drawBossRest(B);
+}
+function drawBossRest(B) {
   if (B.state === 'shoot' && !B.fired) { ctx.globalCompositeOperation = 'lighter'; const r = 30 + B.t * 120; ctx.globalAlpha = 0.7; ctx.drawImage(SPR.glowBlue, B.x + B.dir * 40 - r, B.y - 200 - r, r * 2, r * 2); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
   for (const sh of B.shots) {
     ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowBlue, sh.x - 34, sh.y - 34, 68, 68); ctx.globalCompositeOperation = 'source-over';
@@ -1692,9 +1721,16 @@ const MAPS = [
   { img: 'map10', name: 'Dino Disc Valley', song: 'map10', nodes: [[16, 90], [31, 76], [50, 62], [53, 28], [72, 30]],
     paths: [[[24, 84]], [[38, 80], [46, 72]], [[52, 45]], [[60, 38], [66, 34]]], entry: [[-1, 98], [5, 96]], exit: [[80, 50], [90, 62], [101, 60]] },
   { img: 'map11', name: 'Clockwork Cosmos', song: 'map11', nodes: [[49, 92], [55, 64], [47, 34], [43, 13], [66, 14]],
-    paths: [[[52, 80]], [[54, 48]], [[43, 24]], [[52, 10], [60, 12]]], entry: [[48, 101], [48, 97]], exit: null }
+    paths: [[[52, 80]], [[54, 48]], [[43, 24]], [[52, 10], [60, 12]]], entry: [[48, 101], [48, 97]], exit: null },
+  { img: 'map12', name: 'The B-Side', song: 'map12', nodes: [[67, 74], [59, 62], [67, 51], [46, 41], [33, 25]],
+    paths: [[[62, 70], [58, 67]], [[62, 56], [66, 54]], [[58, 47], [52, 45]], [[40, 36], [35, 30]]], entry: [[80, 101], [74, 84]], exit: null }
 ];
-const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king', 20: 'e_mallbot', 25: 'e_captain', 30: 'e_null', 35: 'e_tide', 40: 'e_general', 45: 'e_ringmaster', 50: 'e_rex', 55: 'e_curator' };
+// the road from World 11 to the secret World 12 only appears once the B-Side is unlocked
+const W11_EXIT = [[78, 10], [90, 6], [101, 4]];
+// World 12 opens after the Chrono Curator falls with every golden cart of stages 1-55 found
+function secretOpen() { if (!save.beat) return false; let n = 0; for (let i = 1; i <= MAIN_STAGES; i++) n += Math.min(3, (save.golds || {})[i] || 0); return n >= MAIN_STAGES * 3; }
+function syncSecret() { const open = secretOpen(); MAPS[10].exit = open ? W11_EXIT : null; if (open && save.unlocked === MAIN_STAGES) { save.unlocked = MAIN_STAGES + 1; persist(); } }
+const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king', 20: 'e_mallbot', 25: 'e_captain', 30: 'e_null', 35: 'e_tide', 40: 'e_general', 45: 'e_ringmaster', 50: 'e_rex', 55: 'e_curator', 60: 'e_glitch' };
 const MAPV = { w: 1, stop: 0, walk: null, reveal: null, target: null, dir: 1, t: 0, after: null };
 const mapLevel = (w, i) => (w - 1) * 5 + i + 1;
 function mapPt(u, v) { const im = IMG[MAPS[MAPV.w - 1].img], sc = Math.max(W / im.width, H / im.height); return [(W - im.width * sc) / 2 + u / 100 * im.width * sc, (H - im.height * sc) / 2 + v / 100 * im.height * sc]; }
@@ -1722,6 +1758,7 @@ function curveAt(c, d) { d = clamp(d, 0, c.len); let i = 1; while (i < c.cum.len
 // is the segment from stop k to k+1 open?
 function segOpen(w, k) { if (k === -1) return true; if (k === 4) return MAPS[w - 1].exit && save.unlocked > mapLevel(w, 4); return save.unlocked >= mapLevel(w, k + 1); }
 function openMap(levelId, fresh) {
+  syncSecret();
   const w = Math.ceil(levelId / 5), i = (levelId - 1) % 5;
   MAPV.w = w; MAPV.stop = i; MAPV.walk = null; MAPV.target = null; MAPV.reveal = null; MAPV.after = null;
   if (fresh) { MAPV.reveal = { k: i, t: 0 }; MAPV.after = i + 1; }   // unlock animation, then walk on
@@ -1962,11 +1999,16 @@ function drawEnding() {
   drawMotes(T * 30, 0);
   const hero = IMG.retro_hero, hh = H * 0.8, hw = hero.width * hh / hero.height;
   ctx.drawImage(hero, W * 0.78 - hw / 2, H - hh + 10, hw, hh);
-  txt('Nostalgia restored!', W * 0.36, H * 0.3, 52, { align: 'center', fill: '#ffd447', lw: 11 });
-  txt('Time ticks on! The CHRONO CURATOR is beaten and all ' + LEVELS.length + ' stages sing again!', W * 0.36, H * 0.3 + 56, 24, { align: 'center', lw: 5 });
+  const fin = game.level >= LEVELS.length;
+  txt(fin ? 'The B-Side is fixed!' : 'Nostalgia restored!', W * 0.36, H * 0.3, 52, { align: 'center', fill: '#ffd447', lw: 11 });
+  txt(fin ? 'GLITCH RETRO was only a scratched copy. Every one of the ' + LEVELS.length + ' stages plays perfectly!' : 'Time ticks on! The CHRONO CURATOR is beaten and all ' + MAIN_STAGES + ' stages sing again!', W * 0.36, H * 0.3 + 56, 24, { align: 'center', lw: 5 });
   txt('Score ' + game.score, W * 0.36, H * 0.52, 40, { align: 'center', fill: '#9ff3ff', lw: 8 });
-  txt('TO BE CONTINUED', W * 0.36, H * 0.68, 64, { align: 'center', fill: '#fff', lw: 12 });
-  txt('Thanks for playing the Retro demo', W * 0.36, H * 0.68 + 46, 22, { align: 'center', lw: 5 });
+  if (fin) txt('100% COMPLETE', W * 0.36, H * 0.68, 64, { align: 'center', fill: '#ff8af0', lw: 12 });
+  else {
+    let n = 0; for (let i = 1; i <= MAIN_STAGES; i++) n += Math.min(3, (save.golds || {})[i] || 0);
+    txt(n >= MAIN_STAGES * 3 ? 'A SECRET WORLD HAS OPENED…' : 'A SECRET WORLD SLEEPS…', W * 0.36, H * 0.68, 50, { align: 'center', fill: '#fff', lw: 11 });
+    txt(n >= MAIN_STAGES * 3 ? 'Head past the Clockwork Cosmos on the world map' : 'Find every golden cart to wake it   (' + n + ' / ' + MAIN_STAGES * 3 + ')', W * 0.36, H * 0.68 + 46, 22, { align: 'center', lw: 5 });
+  }
   if (stT > 2) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt('Press jump for the title screen', W * 0.36, H - 30, 22, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
 }
 function drawPause() {
@@ -2032,13 +2074,14 @@ function update(dt) {
   } else if (state === 'clear') {
     if (stT > 3.8 && inp.any && transition === 0) {
       game.score += clearInfo.total; save.best = Math.max(save.best, game.score); save.bank = (save.bank || 0) + game.vinyl;
-      if (game.level < LEVELS.length) { const nx = game.level + 1, fresh = nx > save.unlocked; save.unlocked = Math.max(save.unlocked, nx); persist(); game.cp = null; game.vinyl = 0; fade(() => openMap(game.level, fresh)); }
+      if (game.level === MAIN_STAGES) save.beat = true;
+      if (game.level !== MAIN_STAGES && game.level < LEVELS.length) { const nx = game.level + 1, fresh = nx > save.unlocked; save.unlocked = Math.max(save.unlocked, nx); persist(); game.cp = null; game.vinyl = 0; fade(() => openMap(game.level, fresh)); }
       else { persist(); fade(() => { setState('ending'); Sound.play('title'); }); }
     }
   } else if (state === 'gameover') {
     if (stT > 2 && inp.any && transition === 0) { save.best = Math.max(save.best, game.score); persist(); fade(() => { setState('title'); menuMode = 'menu'; Sound.play('title'); }); }
   } else if (state === 'ending') {
-    if (stT > 2 && inp.any && transition === 0) { save.unlocked = LEVELS.length; persist(); fade(() => { setState('title'); menuMode = 'menu'; }); }
+    if (stT > 2 && inp.any && transition === 0) { save.beat = true; save.unlocked = Math.max(save.unlocked, game.level >= LEVELS.length ? LEVELS.length : MAIN_STAGES); syncSecret(); persist(); fade(() => { setState('title'); menuMode = 'menu'; }); }
   }
 }
 let acc = 0;
