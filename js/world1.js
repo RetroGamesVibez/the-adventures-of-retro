@@ -203,7 +203,7 @@ const W1 = (() => {
     if (i.st === 'shake') x += Math.sin(clock * 70) * 2.5;
     if (i.st === 'grow') len *= i.t / 0.8;
     if (i.st === 'fall') top = i.ty - i.len;
-    const g = ctx.createLinearGradient(0, top, 0, top + len); g.addColorStop(0, '#ffffff'); g.addColorStop(1, '#7fc8ff');
+    const g = ctx.createLinearGradient(0, top, 0, top + len); g.addColorStop(0, i.rock ? '#9a8a7a' : '#ffffff'); g.addColorStop(1, i.rock ? '#3a2a24' : '#7fc8ff');
     ctx.fillStyle = g; ctx.beginPath(); ctx.moveTo(x - 15, top); ctx.lineTo(x + 15, top); ctx.lineTo(x + 2, top + len); ctx.lineTo(x - 1, top + len); ctx.closePath(); ctx.fill();
     ctx.strokeStyle = 'rgba(40,90,160,.5)'; ctx.lineWidth = 2; ctx.stroke();
     ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(x - 8, top + 4, 3, len * 0.5);

@@ -105,11 +105,123 @@ const THEMES = {
     top: '#4a1a4a', topHi: '#ff6aa0', topLo: '#22082a', lip: '#ff2a5a', glowEdge: true,
     sky: ['#14021a', '#5a0a2a'], haze: 'rgba(255,40,110,', hills: ['#3a0a2a', '#1a0414'],
     sun: [0.5, 0.36], sunCol: 'rgba(255,60,120,', fg: '#0a020a', grade: 'rgba(255,20,80,0.08)', flora: 'lights'
+  },
+  // ---------------- World 4: Neo Retro City ----------------
+  skate: {
+    far: 'l16_far', mid: 'l16_mid', music: 'lv16',
+    earth: '#b8b4c8', band: '#8a86a0', bandHi: '#e8e4f4', speck: '#6a6680',
+    top: '#d8d4e4', topHi: '#ffffff', topLo: '#9a96b0', lip: '#ff4ab0',
+    sky: ['#3ab0ff', '#c8f0ff'], haze: 'rgba(210,240,255,', hills: ['#8ad0e8', '#5ab0d0'],
+    sun: [0.8, 0.12], sunCol: 'rgba(255,250,220,', fg: '#2a3a5a', grade: 'rgba(255,220,170,0.05)', flora: 'pebbles'
+  },
+  metro: {
+    far: 'l17_far', mid: 'l17_mid', music: 'lv17', pattern: 'bricks',
+    earth: '#4a3a4a', band: '#2a2030', bandHi: '#ffb02e', speck: '#1a1420',
+    top: '#e8e0d0', topHi: '#ffffff', topLo: '#a09888', lip: '#ffb02e',
+    sky: ['#1a1428', '#4a3048'], haze: 'rgba(255,200,140,', hills: ['#3a2a3a', '#1a1220'],
+    sun: [0.5, 0.2], sunCol: 'rgba(255,220,160,', fg: '#0a0610', grade: 'rgba(255,170,60,0.06)', flora: 'rubble'
+  },
+  rooftop: {
+    far: 'l18_far', mid: 'l18_mid', music: 'lv18', pattern: 'grid',
+    earth: '#3a2a5a', band: '#ff3d9e', bandHi: '#ffb0e0', speck: '#1a1030',
+    top: '#5a4a7a', topHi: '#c8b0ff', topLo: '#2a1a4a', lip: '#ff3d9e', glowEdge: true,
+    sky: ['#1a0a3a', '#ff5a9e'], haze: 'rgba(255,120,200,', hills: ['#3a1a5a', '#1a0a30'],
+    sun: [0.7, 0.3], sunCol: 'rgba(255,140,200,', fg: '#08041a', grade: 'rgba(160,40,200,0.07)', flora: 'lights'
+  },
+  disco: {
+    far: 'l19_far', mid: 'l19_mid', music: 'lv19', pattern: 'grid',
+    earth: '#1a0a2a', band: '#ffd447', bandHi: '#fff3b0', speck: '#0a0414',
+    top: '#3a1a5a', topHi: '#ff8af0', topLo: '#1a0a2a', lip: '#7af6ff', glowEdge: true,
+    sky: ['#0a0418', '#4a0a5a'], haze: 'rgba(200,90,255,', hills: ['#2a0a3a', '#14041e'],
+    sun: [0.5, 0.15], sunCol: 'rgba(255,200,255,', fg: '#04020a', grade: 'rgba(200,40,255,0.08)', flora: 'lights'
+  },
+  mall: {
+    far: 'l20_far', mid: 'l20_mid', music: 'lv20', pattern: 'bricks',
+    earth: '#e8c8a8', band: '#c89878', bandHi: '#fff0dc', speck: '#a87858',
+    top: '#f4ece0', topHi: '#ffffff', topLo: '#c8b8a0', lip: '#ff7a5a',
+    sky: ['#5ac0ff', '#e0f4ff'], haze: 'rgba(255,240,220,', hills: ['#e8d0b8', '#c8a888'],
+    sun: [0.5, 0.08], sunCol: 'rgba(255,250,230,', fg: '#5a3a2a', grade: 'rgba(255,230,200,0.05)', flora: 'none'
+  },
+  // ---------------- World 5: Wild Frontier ----------------
+  cavern: {
+    far: 'l21_far', mid: 'l21_mid', music: 'lv21',
+    earth: '#3a3048', band: '#2a2038', bandHi: '#6af0e0', speck: '#1a1428',
+    top: '#4a4060', topHi: '#8ae8ff', topLo: '#2a2040', lip: '#3ad0c0', glowEdge: true,
+    sky: ['#0a1a24', '#1a4a50'], haze: 'rgba(90,220,220,', hills: ['#1a3040', '#0a1820'],
+    sun: [0.75, 0.3], sunCol: 'rgba(120,255,240,', fg: '#04080c', grade: 'rgba(40,200,200,0.07)', flora: 'rubble'
+  },
+  volcano: {
+    far: 'l22_far', mid: 'l22_mid', music: 'lv22', weather: 'embers',
+    earth: '#3a1a1a', band: '#ff5a1a', bandHi: '#ffb05a', speck: '#1a0808',
+    top: '#4a2a2a', topHi: '#ff8a4a', topLo: '#2a1010', lip: '#ff5a1a', glowEdge: true,
+    sky: ['#3a0a0a', '#ff6a2a'], haze: 'rgba(255,110,50,', hills: ['#5a1a10', '#2a0a08'],
+    sun: [0.3, 0.25], sunCol: 'rgba(255,120,40,', fg: '#100404', grade: 'rgba(255,60,20,0.08)', flora: 'rubble'
+  },
+  thunder: {
+    far: 'l23_far', mid: 'l23_mid', music: 'lv23', weather: 'snow',
+    earth: '#5a6070', band: '#3a4050', bandHi: '#a8b8d0', speck: '#2a3040',
+    top: '#6a9a6a', topHi: '#b0e0a0', topLo: '#3a6a4a', lip: '#4a7a5a',
+    sky: ['#1a2a40', '#5a7090'], haze: 'rgba(180,200,230,', hills: ['#3a4a60', '#1a2a3a'],
+    sun: [0.6, 0.1], sunCol: 'rgba(220,240,255,', fg: '#0a1420', grade: 'rgba(120,150,220,0.07)', flora: 'pebbles'
+  },
+  pyramid: {
+    far: 'l24_far', mid: 'l24_mid', music: 'lv24', pattern: 'bricks',
+    earth: '#d8a85a', band: '#a8783a', bandHi: '#ffe0a0', speck: '#8a5a2a',
+    top: '#f0c87a', topHi: '#fff0c0', topLo: '#b88a4a', lip: '#c8904a',
+    sky: ['#ff9a4a', '#ffe0a0'], haze: 'rgba(255,210,150,', hills: ['#e0a860', '#b87838'],
+    sun: [0.7, 0.2], sunCol: 'rgba(255,240,180,', fg: '#4a2a10', grade: 'rgba(255,180,80,0.06)', flora: 'pebbles'
+  },
+  sky: {
+    far: 'l25_far', mid: 'l25_mid', music: 'lv25', pattern: 'bricks',
+    earth: '#8a5a2a', band: '#5a3a14', bandHi: '#f0c87a', speck: '#3a2410',
+    top: '#c8955a', topHi: '#ffe0a0', topLo: '#8a5a2a', lip: '#ffd447',
+    sky: ['#ffb05a', '#fff0c8'], haze: 'rgba(255,230,190,', hills: ['#ffe0c0', '#f0c090'],
+    sun: [0.55, 0.12], sunCol: 'rgba(255,245,200,', fg: '#3a2410', grade: 'rgba(255,200,120,0.06)', flora: 'none'
+  },
+  // ---------------- World 6: The Source ----------------
+  badlands: {
+    far: 'l26_far', mid: 'l26_mid', music: 'lv26', pattern: 'grid',
+    earth: '#c8603a', band: '#8a3a20', bandHi: '#ffa060', speck: '#6a2a14',
+    top: '#3ad07a', topHi: '#a0ffb0', topLo: '#1a8a4a', lip: '#2ab060',
+    sky: ['#ff7a5a', '#ffd0a0'], haze: 'rgba(255,170,120,', hills: ['#c0603f', '#8a3a24'],
+    sun: [0.3, 0.2], sunCol: 'rgba(255,220,150,', fg: '#3a1408', grade: 'rgba(255,120,60,0.06)', flora: 'pebbles'
+  },
+  circuit: {
+    far: 'l27_far', mid: 'l27_mid', music: 'lv27', pattern: 'grid',
+    earth: '#2a1a4a', band: '#ff4ad8', bandHi: '#7af6ff', speck: '#140a2a',
+    top: '#3a2a6a', topHi: '#a0f0ff', topLo: '#1a0a3a', lip: '#7af6ff', glowEdge: true,
+    sky: ['#2a0a5a', '#ff7ad0'], haze: 'rgba(200,120,255,', hills: ['#4a2a7a', '#2a1050'],
+    sun: [0.65, 0.3], sunCol: 'rgba(255,170,220,', fg: '#0a0420', grade: 'rgba(160,60,255,0.07)', flora: 'lights'
+  },
+  tapes: {
+    far: 'l28_far', mid: 'l28_mid', music: 'lv28', pattern: 'bricks',
+    earth: '#6a4a2a', band: '#3a2a1a', bandHi: '#ffd447', speck: '#2a1a0a',
+    top: '#a07a4a', topHi: '#ffe08a', topLo: '#5a3a1a', lip: '#ffd447',
+    sky: ['#1a1030', '#6a3a5a'], haze: 'rgba(255,200,140,', hills: ['#3a2a3a', '#1a1220'],
+    sun: [0.5, 0.15], sunCol: 'rgba(255,210,140,', fg: '#0a0608', grade: 'rgba(255,180,80,0.06)', flora: 'rubble'
+  },
+  paint: {
+    far: 'l29_far', mid: 'l29_mid', music: 'lv29',
+    earth: '#f4e8d8', band: '#ff4ab0', bandHi: '#ffe066', speck: '#3ad0ff',
+    top: '#ffffff', topHi: '#ffffff', topLo: '#d8c8b8', lip: '#7dff8a',
+    sky: ['#ffb0d0', '#fff0c0'], haze: 'rgba(255,230,240,', hills: ['#ffd0e0', '#f0a8c8'],
+    sun: [0.7, 0.15], sunCol: 'rgba(255,250,220,', fg: '#5a2a4a', grade: 'rgba(255,200,230,0.05)', flora: 'flowers'
+  },
+  source: {
+    far: 'l30_far', mid: 'l30_mid', music: 'lv30', pattern: 'grid', weather: 'embers',
+    earth: '#140a2a', band: '#7af6ff', bandHi: '#ffffff', speck: '#0a0418',
+    top: '#2a1a4a', topHi: '#7af6ff', topLo: '#140a2a', lip: '#ff4ad8', glowEdge: true,
+    sky: ['#05020f', '#2a0a4a'], haze: 'rgba(120,200,255,', hills: ['#1a0a3a', '#0a0420'],
+    sun: [0.5, 0.3], sunCol: 'rgba(160,240,255,', fg: '#02010a', grade: 'rgba(80,40,200,0.08)', flora: 'lights'
   }
+
 };
 const LEVELS = ['Groove Hills', 'Cassette Canyon', 'Neon Arcade', 'Frosty Floppy Peaks', 'Cartridge Castle',
   'Boombox Beach', 'Walkman Waves', 'Jukebox Jungle', 'Bassline Bayou', 'Pressing Plant',
-  'VHS Haunt', 'Rewind Manor', 'Synth Space Station', 'Starfield Stereo', 'Glitch Core'];
+  'VHS Haunt', 'Rewind Manor', 'Synth Space Station', 'Starfield Stereo', 'Glitch Core',
+  'Skate Park Plaza', 'Mixtape Metro', 'Rooftop Radio', 'Laser Disco', 'Mega Mall Mayhem',
+  'Crystal Caverns', 'Volcano Vinyl', 'Thunder Tape Peaks', 'Pyramid of Pong', 'Sky Fortress Fidelity',
+  '8-Bit Badlands', 'Speedrun Circuit', 'Tower of Tapes', 'Pixel Paint Studio', 'The Source Code'];
 const levelZone = id => 'World ' + (Math.floor((id - 1) / 5) + 1) + '-' + ((id - 1) % 5 + 1);
 // Recipes for the generated levels (6+). Each word is a hand-tested section type.
 const GEN = {
@@ -126,13 +238,34 @@ const GEN = {
   13: { theme: 'space', d: 4, seq: 'start flat flipzone cp ufos stairs cp flipzone movers goal', deco: ['crystal', 'lamp', 'crystal', 'vinylprop'], foes: ['hop', 'crt', 'pad'] },
   14: { theme: 'starfield', d: 5, seq: 'start flat cannons cp asteroids high cp cannons asteroids goal', deco: ['crystal', 'crystal', 'lamp', 'cab'], foes: ['hop', 'pad', 'crt'] },
   15: { theme: 'core', d: 5, lava: true, seq: 'start flat lasers cp chase cp lasers pits chase boss', deco: ['crystal', 'pillar', 'cab', 'torch'], foes: ['virus', 'virus', 'hop', 'pad'],
-    boss: { name: 'GLITCH KING MAX', img: 'e_king', spd: 215, shotN: 3, double: true, jumpV: 1300, hp: 12 } }
+    boss: { name: 'GLITCH KING MAX', img: 'e_king', spd: 215, shotN: 3, double: true, jumpV: 1300, hp: 12 } },
+  // World 4: Neo Retro City
+  16: { theme: 'skate', d: 3, seq: 'start flat grind cp halfpipe stairrail cp grind ramp goal', deco: ['palm', 'rock', 'bush', 'cassette'], foes: ['skater', 'skater', 'crt'] },
+  17: { theme: 'metro', d: 3, seq: 'start flat tracks cp commuter flat cp tracks commuter goal', deco: ['lamp', 'cab', 'pillar', 'lamp'], foes: ['rat', 'rat', 'crt'] },
+  18: { theme: 'rooftop', d: 3, seq: 'start flat zips cp pits high cp zips movers goal', deco: ['lamp', 'cab', 'vinylprop', 'lamp'], foes: ['crt', 'pigeon', 'hop'] },
+  19: { theme: 'disco', d: 4, seq: 'start flat portals cp lasers stairs cp portals loop goal', deco: ['cab', 'lamp', 'vinylprop', 'crystal'], foes: ['dancer', 'dancer', 'crt'] },
+  20: { theme: 'mall', d: 4, seq: 'start flat carts cp belts fort cp carts boss', deco: ['palm', 'lamp', 'bush', 'cab'], foes: ['crt', 'bot', 'pad'],
+    boss: { name: 'MALL-BOT 3000', img: 'e_mallbot', spd: 200, shotN: 2, double: true, hp: 9 } },
+  // World 5: Wild Frontier
+  21: { theme: 'cavern', d: 4, seq: 'start flat ropes cp mines pits cp ropes mines goal', deco: ['crystal', 'mushroom', 'rock', 'torch'], foes: ['mole', 'hop', 'crt'] },
+  22: { theme: 'volcano', d: 4, lava: true, seq: 'start flat rafts cp meteors stairs cp rafts meteors goal', deco: ['rock', 'deadtree', 'torch', 'rock'], foes: ['lizard', 'lizard', 'hop'] },
+  23: { theme: 'thunder', d: 5, seq: 'start flat windy cp bolts pits cp windy bolts goal', deco: ['pine', 'rock', 'pine', 'tree'], foes: ['kite', 'hop', 'crt'] },
+  24: { theme: 'pyramid', d: 5, seq: 'start flat gates cp gates2 cp gates fort goal', deco: ['palm', 'pillar', 'torch', 'cactus'], foes: ['mummy', 'mummy', 'hop'] },
+  25: { theme: 'sky', d: 5, seq: 'start flat wheel cp deck high cp wheel deck boss', deco: ['gear', 'lamp', 'pillar', 'gear'], foes: ['propbot', 'crt', 'pad'],
+    boss: { name: 'CAPTAIN STATIC', img: 'e_captain', spd: 220, shotN: 3, jumpV: 1250, hp: 11 } },
+  // World 6: The Source
+  26: { theme: 'badlands', d: 5, seq: 'start flat rifts cp hills riftclimb cp rifts movers goal', deco: ['cactus', 'rock', 'cactus', 'cab'], foes: ['pixel', 'pixel', 'hop'] },
+  27: { theme: 'circuit', d: 5, seq: 'start flat rings cp loop ramp cp rings loop goal', deco: ['lamp', 'cab', 'crystal', 'lamp'], foes: ['rc', 'rc', 'crt'] },
+  28: { theme: 'tapes', d: 6, seq: 'start flat tower cp stairs tower cp pits tower goal', deco: ['cassette', 'pillar', 'torch', 'vinylprop'], foes: ['crt', 'hop', 'pad'] },
+  29: { theme: 'paint', d: 6, seq: 'start flat paint cp paintpit hills cp paint paintpit goal', deco: ['flowers', 'bush', 'vinylprop', 'tree'], foes: ['brush', 'brush', 'hop'] },
+  30: { theme: 'source', d: 6, lava: true, seq: 'start flat rifts cp rings lasers cp tower chase cp paintpit boss', deco: ['crystal', 'cab', 'pillar', 'crystal'], foes: ['virus', 'pixel', 'rc'],
+    boss: { name: 'NULL EMPEROR', img: 'e_null', spd: 235, shotN: 3, double: true, jumpV: 1320, hp: 14 } }
 };
 
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], rails: [], zips: [], ropes: [], trains: [], portals: [], carts: [], rafts: [], meteorZones: [], meteors: [], winds: [], boltZones: [], bolts: [], switches: [], wheels: [], rifts: [], rings: [], paints: [], grips: [], walls: [], wind: 0, dimB: false, goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -196,6 +329,32 @@ function buildLevel(id) {
   const BUMP = (x, y, r = 40, col = '#ff4ad8') => L.bumpers.push({ x, y, r, col, hit: 0 });
   const ICE = (x, y, len = 70) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0 });
   const TIP = (x, text, col) => L.tips.push({ x, text, col });
+  // ---- Worlds 4-6 ----
+  const RAIL = (x0, y0, x1, y1) => L.rails.push({ x0, y0, x1, y1 });
+  const ZIP = (x0, y0, x1, y1) => L.zips.push({ x0, y0, x1, y1 });
+  const ROPE = (x, y0, y1) => L.ropes.push({ x, y0, y1 });
+  const TRAIN = (x0, x1, per = 6, ph = 0, warn = 1.6) => L.trains.push({ x0, x1, y: gy(x0), per, ph, warn, head: null });
+  const PORTAL = (a, b, col = '#7af6ff') => L.portals.push({ a: { x: a[0], y: a[1], ex: a[2] || 0, ey: a[3] || 0 }, b: { x: b[0], y: b[1], ex: b[2] || 0, ey: b[3] || 0 }, col });
+  const CART = x => L.carts.push({ x, y: gy(x) });
+  const RAFT = (x, y, w = 170) => { const p = { x, y, w, h: 34, col: 'pink', skin: 'raft', by: y }; L.plats.push(p); L.rafts.push(p); };
+  const METEORS = (x0, x1, every = 1.3) => L.meteorZones.push({ x0, x1, every });
+  const WIND = (x0, x1, per = 4.5, ph = 0, f = 600) => L.winds.push({ x0, x1, per, ph, f, u: 0 });
+  const BOLTS = (x0, x1, every = 1.7) => L.boltZones.push({ x0, x1, every });
+  const GATE = (x, h = 380) => { const g = { x: x - 30, y: gy(x) - h, w: 60, h, open: 0 }; L.solids.push(g); return g; };
+  const SWITCH = (x, time, gates) => L.switches.push({ x, y: gy(x), time, gates, on: false, left: 0 });
+  const WHEEL = (cx, cy, r = 240, n = 6, per = 14) => {
+    const cars = [];
+    for (let i = 0; i < n; i++) { const a = i * Math.PI * 2 / n, m = { w: 140, h: 26, bx: cx + Math.cos(a) * r - 70, by: cy + Math.sin(a) * r, dx: 0, dy: 0, per: 1, ph: 0, vx: 0, vy: 0, skin: 'gond' }; m.x = m.bx; m.y = m.by; L.movers.push(m); cars.push(m); }
+    L.wheels.push({ cx, cy, r, per, cars });
+  };
+  const FAN = (x, w, top) => L.drafts.push({ x, w, top, fan: true, base: gy(x + w / 2) });
+  const RIFT = (x, y, r = 36) => L.rifts.push({ x, y, r, in: false });
+  const DIM = (x, y, w, k) => L.plats.push({ x, y, w, h: 34, col: 'blue', skin: 'dim', dim: k, off: k === 'B' });
+  const RING = (x, y, a, sp = 1500) => { const r = { x, y, a, sp, cd: 0, hit: 0 }; L.rings.push(r); return r; };
+  const ringTrail = (r, n, dt = 0.08) => { let px = r.x, py = r.y, vx = Math.cos(r.a) * r.sp, vy = Math.sin(r.a) * r.sp; for (let i = 0; i < n; i++) { for (let k = 0; k < 8; k++) { px += vx * dt / 8; py += vy * dt / 8; vy += 2150 * dt / 8; } it(px, py); } };
+  const PAINT = (x0, x1, kind) => L.paints.push({ x0, x1, kind });
+  const GRIP = (x0, x1, y0, y1, face) => L.grips.push({ x0, x1, y0, y1, face });
+  const ROCK = (x, y, len = 60) => L.icicles.push({ x, y, len, st: 'hang', t: 0, vy: 0, ty: 0, rock: true });
   const T = (x, type, s = 1, y) => L.decor.push({ x, y: y ?? gy(x) + 6, type, s, ph: Math.random() * 6 });
 
   if (id === 1) {
@@ -656,6 +815,177 @@ function buildLevel(id) {
         for (let i = 0; i < 5; i++) { cx += 160; const len = 380 + (i * 97) % 140, h = 600 - (i % 2) * 40; G([[cx, h], [cx + len, h]]); row(cx + 60, 4, 70, 'v', 0, h - 64); if (i === 2) E('virus', cx + len - 80); if (i === 3) golds.push([cx - 80, h - 220]); cx += len; }
         cx += 160; G([[cx, 600], [cx + 700, 600]]); L.chases.push({ x0, x1: cx + 300, wx: 0, on: false, done: false });
         x = cx + 700; y = 600;
+      },
+      // ======== World 4: Neo Retro City ========
+      // ---- Skate Park Plaza: grind rails across the gaps ----
+      grind() {
+        G([[x, y], [x + 450, 600]]); TIP(x + 40, 'Land on a rail to GRIND!', '#ffe27a'); row(x + 150, 3, 60); deco(x, x + 300);
+        RAIL(x + 330, 470, x + 1330, 560); for (let i = 0; i < 8; i++) { const ix = x + 420 + i * 115; it(ix, 470 + (ix - x - 330) * 0.09 - 60); }
+        RAIL(x + 700, 300, x + 1200, 350); row(x + 760, 4, 110, 'v', 0, 250); golds.push([x + 980, 190]);
+        if (d > 2) foe(x + 900, true);
+        x += 1400; G([[x, 600], [x + 500, 600]]); foes(x + 250, x + 480, 1); deco(x + 50, x + 500); x += 500; y = 600;
+      },
+      stairrail() {
+        G([[x, y], [x + 300, 600], [x + 310, 400, 'l'], [x + 700, 400]]); S(x + 200, 1250); deco(x, x + 150);
+        row(x + 360, 5, 64, 'v', 0, 340); foe(x + 560); golds.push([x + 500, 210]);
+        RAIL(x + 720, 430, x + 1500, 580); for (let i = 0; i < 6; i++) { const ix = x + 800 + i * 120; it(ix, 430 + (ix - x - 720) * 0.192 - 60); }
+        G([[x + 700, 640], [x + 1500, 640], [x + 1600, 600], [x + 1900, 600]]); deco(x + 1550, x + 1900);
+        x += 1900; y = 600;
+      },
+      // ---- Mixtape Metro: express trains thunder through, commuter cars ferry you over the tracks ----
+      tracks() {
+        const len = 1900; G([[x, y], [x + len, 600]]); TIP(x + 40, 'Train coming? Get up on a platform!', '#ff8a8a');
+        TRAIN(x + 250, x + 1650, 6.2, rr(0, 2));
+        [[350, 400], [800, 410], [1250, 400]].forEach(([dx, py], i) => { P(x + dx, py, 200, 34, cols[i % 4]); row(x + dx + 40, 3, 60, 'v', 0, py - 50); });
+        E('rat', x + 600); E('rat', x + 1100); golds.push([x + 900, 240]);
+        deco(x, x + 200); deco(x + 1700, x + len); x += len; y = 600;
+      },
+      commuter() {
+        G([[x, y], [x + 300, 600]]); deco(x, x + 250); x += 300;
+        M(x + 60, 470, 380, 440, 0, 5.2); M(x + 940, 420, 380, 380, 0, 4.6, 1.2);
+        for (const m of L.movers.slice(-2)) m.skin = 'car';
+        row(x + 100, 4, 80, 'v', 0, 410); row(x + 980, 4, 80, 'v', 0, 360); golds.push([x + 900, 220]);
+        if (d > 2) foe(x + 700, true);
+        x += 1800; G([[x, 600], [x + 400, 600]]); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      // ---- Rooftop Radio: zip lines between the antenna towers ----
+      zips() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Jump up and grab the zip line!', '#ffe27a'); deco(x, x + 200);
+        ZIP(x + 220, 360, x + 1320, 470); for (let i = 0; i < 9; i++) { const ix = x + 350 + i * 110; it(ix, 360 + (ix - x - 220) * 0.1 + 60); }
+        golds.push([x + 770, 290]); E('pigeon', x + 1000, 250);
+        x += 1350; G([[x, 600], [x + 450, 600]]); foes(x + 250, x + 430, 1); deco(x + 100, x + 450); x += 450; y = 600;
+      },
+      // ---- Laser Disco: portals fold the dance floor ----
+      portals() {
+        G([[x, y], [x + 650, 600], [x + 660, 200, 'l'], [x + 1150, 200], [x + 1160, 600, 'l'], [x + 1800, 600]]);
+        TIP(x + 40, 'Dive into the portal!', '#7af6ff'); deco(x, x + 300);
+        PORTAL([x + 520, 545, -1, 0], [x + 760, 140, 1, 0], '#7af6ff');
+        row(x + 860, 4, 64, 'v', 0, 140); E('dancer', x + 1000, 200); golds.push([x + 980, 60]);
+        PORTAL([x + 1420, 545, -1, 0], [x + 1620, 380, 0, -1], '#ff6ad8');
+        for (let i = 0; i < 3; i++) it(x + 1620, 300 - i * 60); golds.push([x + 1620, 140]);
+        foes(x + 1300, x + 1380, 1); deco(x + 1250, x + 1800); x += 1800; y = 600;
+      },
+      // ---- Mega Mall Mayhem: shopping-cart rampage ----
+      carts() {
+        const len = 2600; G([[x, y], [x + 1450, 600]]); G([[x + 1650, 600], [x + len, 600]]);
+        TIP(x + 40, 'Hop in a cart and SMASH through! (Down to bail)', '#ffd447'); CART(x + 240); deco(x, x + 180);
+        for (const dx of [700, 1250, 1950]) { B(x + dx, 536, 'brick'); B(x + dx, 472, 'brick'); }
+        row(x + 450, 4, 64); row(x + 1000, 3, 64); arc(x + 1400, x + 1700, 150, 5, 'v'); row(x + 2150, 3, 64);
+        E('crt', x + 1000); E('bot', x + 1800); E('pad', x + 2250); golds.push([x + 1282, 360]);
+        B(x + len - 150, 536, 'stone'); B(x + len - 150, 472, 'stone'); B(x + len - 150, 408, 'stone');
+        x += len; y = 600;
+      },
+      // ======== World 5: Wild Frontier ========
+      // ---- Crystal Caverns: ropes over the chasms, rockfalls, moles ----
+      ropes() {
+        G([[x, y], [x + 250, 600]]); TIP(x + 20, 'Grab a rope! Up and Down to climb.', '#7af6ff'); deco(x, x + 200); x += 250;
+        const n = 3; for (let i = 0; i < n; i++) { const rx = x + 200 + i * 340; ROPE(rx, 60, 540); it(rx, 300); it(rx, 380); arc(rx + 60, rx + 280, 60, 3, 'v', 420); }
+        golds.push([x + 540, 140]); if (d > 3) foe(x + 500, true);
+        x += 200 + (n - 1) * 340 + 260; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      mines() {
+        const len = 1600; G(flatPts(x, len, 30));
+        for (let i = 0; i < 4; i++) ROCK(x + 300 + i * 320, 150 + (i % 2) * 40);
+        E('mole', x + 500); E('mole', x + 1150); P(x + 700, 420, 200, 34, 'blue'); row(x + 720, 3, 70, 'v', 0, 370); golds.push([x + 800, 250]);
+        row(x + 200, 4, 64); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Volcano Vinyl: sinking obsidian rafts, meteor showers ----
+      rafts() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Rafts sink in the lava - keep moving!', '#ff9a5a'); deco(x, x + 250); x += 300;
+        const n = 5; for (let i = 0; i < n; i++) { const rx = x + 80 + i * 300, ry = 540 - (i % 2) * 50; RAFT(rx, ry, 170); row(rx + 40, 2, 60, 'v', 0, ry - 50); }
+        golds.push([x + 765, 300]); if (d > 3) foe(x + 700, true);
+        x += 80 + n * 300 + 40; G([[x, 600], [x + 400, 600]]); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      meteors() {
+        const len = 1800; G(flatPts(x, len, 40)); METEORS(x + 100, x + len - 100, 1.3); TIP(x + 40, 'Meteors! Dodge the red targets!', '#ff9a5a');
+        E('lizard', x + 600); E('lizard', x + 1350); P(x + 900, 420, 200, 34, 'pink'); row(x + 920, 3, 70, 'v', 0, 370); golds.push([x + 1000, 260]);
+        row(x + 200, 5, 64); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Thunder Tape Peaks: gusting wind and lightning ----
+      windy() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Mind the wind gauge!', '#d8f0ff'); x += 300;
+        WIND(x - 300, x + 1900, 4.5, rr(0, 2));
+        for (let i = 0; i < 4; i++) { const py = 520 - (i % 2) * 60; P(x + 110 + i * 330, py, 220, 34, cols[i % 4]); row(x + 150 + i * 330, 3, 60, 'v', 0, py - 50); }
+        golds.push([x + 705, 300]); if (d > 3) foe(x + 600, true);
+        x += 120 + 4 * 330; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      bolts() {
+        const len = 1700; G(flatPts(x, len, 40)); BOLTS(x + 100, x + len - 100, 1.6); TIP(x + 40, 'Lightning! Keep on the move!', '#d8f0ff');
+        E('kite', x + 700); E('kite', x + 1300); blockRow(x + 900, 376); golds.push([x + 1028, 250]);
+        row(x + 200, 5, 64); deco(x, x + len); x += len; y = 600;
+      },
+      // ---- Pyramid of Pong: pressure switches open the temple gates for a few seconds ----
+      gates() {
+        const len = 1800; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Step on the switch, then race the gates!', '#ffe27a');
+        const g1 = GATE(x + 700), g2 = GATE(x + 1200); SWITCH(x + 250, 5, [g1, g2]);
+        E('mummy', x + 950); row(x + 350, 5, 64); row(x + 1300, 4, 64); golds.push([x + 950, 380]);
+        deco(x, x + 180); deco(x + 1400, x + len); x += len; y = 600;
+      },
+      gates2() {
+        const len = 2000; G([[x, y], [x + 700, 600], [x + 1000, 450], [x + 1500, 450], [x + 1700, 600], [x + len, 600]]);
+        const g1 = GATE(x + 1100), g2 = GATE(x + 1400); SWITCH(x + 200, 7, [g1, g2]);
+        E('mummy', x + 600); E('mummy', x + 1250); stair(x + 400, 2, 600); row(x + 800, 4, 64); golds.push([x + 1250, 230]);
+        deco(x, x + 150); deco(x + 1550, x + len); x += len; y = 600;
+      },
+      // ---- Sky Fortress Fidelity: Ferris wheels, propeller fans, deck cannons ----
+      wheel() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'All aboard the Ferris wheel!', '#ffd447'); deco(x, x + 250); x += 300;
+        WHEEL(x + 330, 300, 240, 6, 14); P(x + 500, 90, 220, 34, 'yellow'); row(x + 530, 3, 60, 'v', 0, 40); golds.push([x + 610, -40]);
+        ring(x + 330, 300, 150, 8, 'v');
+        x += 900; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      deck() {
+        const len = 1700; G([[x, y], [x + len, 600]]); TIP(x + 20, 'Ride the fans up!', '#ffd447');
+        FAN(x + 300, 120, 160); P(x + 460, 200, 260, 34, 'yellow'); row(x + 490, 3, 70, 'v', 0, 150); golds.push([x + 590, 80]);
+        CANNON(x + 1000, 540, { sweep: [-1.3, -0.3], per: 2.6 }); E('propbot', x + 800); E('propbot', x + 1450);
+        row(x + 1150, 5, 64); deco(x, x + 200); x += len; y = 600;
+      },
+      // ======== World 6: The Source ========
+      // ---- 8-Bit Badlands: rifts flip between two dimensions ----
+      rifts() {
+        G([[x, y], [x + 300, 600]]); TIP(x + 20, 'Touch a rift to flip dimensions!', '#7af6ff'); deco(x, x + 250); x += 300;
+        [['A', 80, 520], ['B', 420, 470], ['A', 760, 520], ['B', 1100, 460]].forEach(([k, dx, py]) => { DIM(x + dx, py, 200, k); row(x + dx + 40, 3, 60, 'v', 0, py - 50); });
+        RIFT(x + 350, 330); RIFT(x + 690, 280); RIFT(x + 1030, 300); golds.push([x + 860, 300]);
+        x += 1450; G([[x, 600], [x + 400, 600]]); foes(x + 200, x + 380, 1); deco(x + 50, x + 400); x += 400; y = 600;
+      },
+      riftclimb() {
+        const len = 1700; G([[x, y], [x + len, 600]]);
+        DIM(x + 100, 480, 180, 'A'); DIM(x + 400, 380, 180, 'B'); DIM(x + 700, 280, 180, 'A'); DIM(x + 1000, 180, 180, 'B');
+        RIFT(x + 340, 300); RIFT(x + 640, 200); RIFT(x + 940, 100);
+        it(x + 190, 430); it(x + 490, 330); it(x + 790, 230); it(x + 1090, 130); golds.push([x + 1090, 30]);
+        foes(x + 1250, x + 1650, 2); deco(x + 1250, x + len); x += len; y = 600;
+      },
+      // ---- Speedrun Circuit: boost rings ----
+      rings() {
+        G([[x, y], [x + 500, 600]]); TIP(x + 20, 'Boost rings launch you!', '#ffd447'); deco(x, x + 300);
+        const r1 = RING(x + 430, 540, -0.62); ringTrail(r1, 8);
+        G([[x + 1300, 600], [x + 2000, 600]]);
+        const r2 = RING(x + 1640, 520, -Math.PI / 2, 1500); ringTrail(r2, 4, 0.07); P(x + 1720, 180, 220, 34, 'pink'); row(x + 1750, 3, 60, 'v', 0, 130); golds.push([x + 1830, 60]);
+        foes(x + 1350, x + 1550, 1); deco(x + 1300, x + 2000); x += 2000; y = 600;
+      },
+      // ---- Tower of Tapes: wall-jump shafts ----
+      tower() {
+        G([[x, y], [x + 460, 600]]); G([[x + 460, -150], [x + 800, -150], [x + 2100, 600], [x + 2400, 600]]);
+        for (let yy = 320; yy >= -460; yy -= 64) B(x + 216, yy, 'stone');
+        GRIP(x + 240, x + 480, -500, 600, x + 460);
+        TIP(x + 20, 'Wall jump: jump while touching a wall!', '#ffd447');
+        for (let i = 0; i < 8; i++) it(x + 370, 500 - i * 90); golds.push([x + 370, -230]);
+        E('spider', x + 1250, -200); Object.assign(L.enemies[L.enemies.length - 1], { range: 210, thread: true });
+        for (let i = 0; i < 8; i++) { const ix = x + 900 + i * 140; it(ix, -150 + (ix - x - 800) * 750 / 1300 - 60); }
+        x += 2400; y = 600;
+      },
+      // ---- Pixel Paint Studio: speed gel and bounce gel ----
+      paint() {
+        G([[x, y], [x + 900, 600]]); PAINT(x + 150, x + 850, 'speed'); TIP(x + 20, 'Blue paint = SPEED, pink paint = BOUNCE!', '#3ad0ff');
+        row(x + 200, 6, 100); arc(x + 950, x + 1500, 180, 7, 'v', 450);
+        G([[x + 1550, 600], [x + 2300, 600]]); PAINT(x + 1750, x + 1900, 'bounce'); P(x + 1650, 300, 300, 34, 'pink'); row(x + 1680, 4, 70, 'v', 0, 250); golds.push([x + 1800, 170]);
+        foes(x + 2000, x + 2250, 1); deco(x + 1950, x + 2300); x += 2300; y = 600;
+      },
+      paintpit() {
+        G([[x, y], [x + 200, 600], [x + 230, 740, 'l'], [x + 430, 740], [x + 460, 600, 'l'], [x + 700, 600], [x + 730, 740, 'l'], [x + 930, 740], [x + 960, 600, 'l'], [x + 1300, 600]]);
+        PAINT(x + 240, x + 420, 'bounce'); PAINT(x + 740, x + 920, 'bounce');
+        arc(x + 230, x + 430, 200, 4, 'v', 600); E('brush', x + 580); golds.push([x + 830, 300]);
+        deco(x + 980, x + 1300); x += 1300; y = 600;
       },
       cp() { G([[x, y], [x + 500, 600]]); if (L.dark) LANT(x + 160); C(x + 250); row(x + 100, 4, 64); deco(x, x + 500); x += 500; y = 600; },
       goal() {

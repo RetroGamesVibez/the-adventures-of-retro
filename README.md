@@ -25,11 +25,15 @@ Then open http://localhost:8000.
 ## Layout
 - `index.html` — page shell, loader, touch controls
 - `js/game.js` — engine, physics, rendering, HUD, menus and game flow
-- `js/levels.js` — level builder + 15 stages in 3 worlds:
+- `js/levels.js` — level builder + 30 stages in 6 worlds:
   - World 1: Groove Hills, Cassette Canyon (Arcade Brute boss), Neon Arcade, Frosty Floppy Peaks (ice physics), Cartridge Castle (lava, Glitch King boss)
   - World 2: Boombox Beach, Walkman Waves, Jukebox Jungle, Bassline Bayou, Pressing Plant (lava, Press-O-Tron boss)
   - World 3: VHS Haunt, Rewind Manor, Synth Space Station (low gravity), Starfield Stereo (low gravity), Glitch Core (lava, Glitch King MAX final boss)
-  - Stages 6–15 are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
+  - World 4 Neo Retro City: Skate Park Plaza (grind rails), Mixtape Metro (zip-lines, subway trains, commuter cars), Rooftop Radio, Laser Disco (portals), Mega Mall Mayhem (mine carts, MALL-BOT 3000 boss)
+  - World 5 Wild Frontier: Crystal Caverns (ropes), Volcano Vinyl (sinking rafts, meteor showers), Thunder Tape Peaks (gusting wind, lightning), Pyramid of Pong (timed switch gates), Sky Fortress Fidelity (Ferris wheels, fans, CAPTAIN STATIC boss)
+  - World 6 The Source: 8-Bit Badlands (dimension rifts), Speedrun Circuit (launch rings), Tower of Tapes (wall jumps), Pixel Paint Studio (speed and bounce paint), The Source Code (lava, NULL EMPEROR final boss)
+  - Stages 6–30 are built from a per-stage recipe of tested sections (`GEN` in levels.js) with a fixed seed, so they are the same every time
+- `js/world1.js`, `js/world2.js`, `js/world3.js`, `js/world456.js` — per-world mechanics and enemies (world456.js holds every World 4–6 mechanic)
 - `js/audio.js` — original chiptune soundtrack (a song for every level, world map, title and boss) and sound effects, synthesized live with WebAudio
 - `assets/` — generated art (fal.ai FLUX schnell / nano-banana edit, background-removed with BiRefNet)
 

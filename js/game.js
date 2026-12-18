@@ -22,7 +22,7 @@ addEventListener('resize', resize);
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
   'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
-  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight'];
+  'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
   LIST.forEach(k => {
@@ -50,7 +50,7 @@ function prepSprites() {
     } catch (e) { SPR.anc[k] = 0.5; }
   }
   SPR.anc.r_hurt = 1 - SPR.anc.r_hurt;
-  SPR.bossW = { e_boss: whiteOf(IMG.e_boss), e_king: whiteOf(IMG.e_king) };
+  SPR.bossW = { e_boss: whiteOf(IMG.e_boss), e_king: whiteOf(IMG.e_king), e_mallbot: whiteOf(IMG.e_mallbot), e_captain: whiteOf(IMG.e_captain), e_null: whiteOf(IMG.e_null) };
   ['e_crt', 'e_floppy', 'e_pad'].forEach(k => SPR[k + 'W'] = whiteOf(IMG[k]));
   SPR.glowRed = glowSprite(64, 'rgba(255,230,180,0.9)', 'rgba(255,70,20,0.45)');
   SPR.cassDark = darkOf(IMG.i_cassette, 'rgba(120,70,140,0.35)');
@@ -403,6 +403,7 @@ function updatePlayer(dt) {
 
   if (P.loop) return updateLoop(dt, R_);
   if (P.vine) return W2.vineUpdate(dt, L_, R_, D_);
+  const pr = W4.pre(dt, L_, R_, D_); if (pr === true) return; if (pr === 'lock') { L_ = R_ = 0; }
   if (P.cannon || P.flip || P.blast > 0) return W3.playerUpdate(dt, L_, R_, D_);
 
   if (P.ground) {
@@ -560,7 +561,7 @@ function collect(it) {
 }
 
 // ---------------- enemies ----------------
-const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40], ghost: [30, 40], book: [32, 32], ufo: [40, 30], comet: [30, 30], virus: [28, 60], bee: [30, 30], tumble: [30, 60], dice: [30, 60], snowy: [32, 76], knight: [32, 78] };
+const EBOX = { crt: [34, 72], pad: [30, 50], bat: [34, 46], hop: [30, 56], crab: [36, 50], gator: [44, 48], bot: [30, 66], jelly: [30, 40], snake: [24, 40], ghost: [30, 40], book: [32, 32], ufo: [40, 30], comet: [30, 30], virus: [28, 60], bee: [30, 30], tumble: [30, 60], dice: [30, 60], snowy: [32, 76], knight: [32, 78], skater: [30, 62], rat: [30, 36], pigeon: [30, 30], dancer: [26, 70], mole: [30, 56], lizard: [36, 40], kite: [30, 34], mummy: [28, 72], propbot: [30, 34], pixel: [32, 44], rc: [36, 38], spider: [30, 30], brush: [24, 66] };
 const EIMG = t => IMG[t === 'bat' ? 'e_floppy' : 'e_' + t];
 function killEnemy(e, flip) {
   if (!e.alive) return; e.alive = false; e.dead = 0; e.flip = flip;
@@ -594,7 +595,7 @@ function updateEnemies(dt) {
       if (!e.init) { e.init = 1; e.ground = true; e.cd = rnd(0.4, 1.4); }
       if (e.ground) { e.vx = 0; e.cd = Math.max(0, e.cd - dt); if (e.cd <= 0 && Math.abs(P.x - e.x) < 650 && !P.dead) { e.dir = sgn(P.x - e.x) || -1; e.vy = -820; e.vx = e.dir * 230; e.ground = false; e.cd = 1.35; } }
       const w = bodyMove(e, dt, 22, 52, 0); if (w) e.vx = -e.vx;
-    } else if (e.type !== 'bat') { W2.enemy(e, dt); W3.enemy(e, dt); W1.enemy(e, dt);
+    } else if (e.type !== 'bat') { W2.enemy(e, dt); W3.enemy(e, dt); W1.enemy(e, dt); W4.enemy(e, dt);
     } else if (e.type === 'bat') {
       if (!e.mode) { e.mode = 'fly'; e.cd = 1; }
       e.cd -= dt;
@@ -613,7 +614,8 @@ function updateEnemies(dt) {
     }
     if (e.y > L.deathY) e.alive = false;
     // collide with player
-    if (P.dead || state !== 'play') continue;
+    if (P.dead || state !== 'play' || e.hidden) continue;
+    if (e.hitT > 0) { e.hitT -= dt; continue; }
     const [hw, hh] = EBOX[e.type];
     const cen = W2.CENTRED[e.type], top = cen ? e.y - hh / 2 : e.y - hh, bot = cen ? e.y + hh / 2 : e.y;
     const h = ph();
@@ -628,10 +630,11 @@ function updateEnemies(dt) {
       const stomp = !P.ground && P.vy > 40 && P.y - top < 34;
       if (e.snap && !P.ball) { hurt(e); continue; }
       if (e.shield && P.ball && !stomp && (sgn(P.x - e.x) || 1) === e.dir) { W1.clang(e); continue; }
-      if (P.ball || stomp) {
+      if (P.ball || stomp || P.cart || P.rail) {
         if (!P.ground) { P.vy = inp.j ? -830 : -520; P.jumping = inp.j ? true : false; P.airSpun = false; }
         if (e.type === 'pad' && !P.ball) { e.state = 'shell'; e.st = 6; Sound.fx('stomp'); combo++; addScore(100 * combo, e.x, e.y - 60); dust(e.x, e.y, 4); }
         else if (e.type === 'pad' && e.state === 'slide') { e.state = 'shell'; e.st = 6; Sound.fx('stomp'); }
+        else if (e.hp > 1) { e.hp--; Sound.fx('stomp'); W4.hit(e); }
         else { Sound.fx('stomp'); killEnemy(e, false); }
         hitStop = 0.035;
       } else hurt(e);
@@ -712,6 +715,7 @@ function step(dt) {
   W2.update(dt);
   W3.update(dt);
   W1.update(dt);
+  W4.update(dt);
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
@@ -1177,7 +1181,7 @@ function drawEnemy(e) {
     const im = IMG.e_floppy, w = im.width * 0.36, h = im.height * 0.36, flap = Math.sin(e.t * (e.mode === 'dive' ? 26 : 14));
     ctx.save(); ctx.translate(e.x, e.y); if (e.dir > 0) ctx.scale(-1, 1); ctx.rotate(e.mode === 'dive' ? -0.35 : 0); ctx.scale(1, 1 - flap * 0.13);
     ctx.drawImage(im, -w / 2, -h / 2, w, h); ctx.restore();
-  } else { W2.drawEnemy(e); W3.drawEnemy(e); W1.drawEnemy(e); }
+  } else { W2.drawEnemy(e); W3.drawEnemy(e); W1.drawEnemy(e); W4.drawEnemy(e); }
 }
 function drawBoss(B) {
   if (!B || (!B.alive && B.state !== 'dying') || B.state === 'wait') return;
@@ -1316,6 +1320,7 @@ function drawGoal(g) {
   ctx.restore();
 }
 function drawMover(m) {
+  if (m.skin && m.skin !== 'rock') return W4.drawMover(m);
   if (m.skin) return W3.drawRock(m);
   ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.35; ctx.drawImage(SPR.glowBlue, m.x - 10, m.y + 10, m.w + 20, 70); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
   const im = IMG.i_cassette, h = m.w * im.height / im.width;
@@ -1402,7 +1407,9 @@ function renderWorld() {
   W2.drawBack();
   W3.drawBack();
   W1.drawBack();
+  W4.drawBack();
   for (const c of L.chunks) drawChunk(c);
+  W4.drawGround();
   if (L.lava) drawLava();
   for (const c of L.cps) if (c.x > vx0 && c.x < vx1) drawCP(c);
   if (L.goal) drawGoal(L.goal);
@@ -1439,6 +1446,7 @@ function renderWorld() {
   W2.drawFront();
   W3.drawFront();
   W1.drawFront();
+  W4.drawFront();
   drawParticles();
   W3.drawDark();
   for (const p of pops) { ctx.globalAlpha = 1 - p.t; txt(p.txt, p.x, p.y - p.t * 60, 24, { align: 'center', fill: p.col, lw: 5 }); ctx.globalAlpha = 1; }
@@ -1584,24 +1592,24 @@ function menuOpts() {
 }
 // stage select grid: one column per world, 5 stages each, Back underneath
 function stageCell(i) {
-  const cw = Math.min(W * 0.31, 330), x0 = W / 2 - cw * 1.5, y0 = H * 0.36, rh = Math.min(64, H * 0.085);
+  const NW = LEVELS.length / 5, cw = Math.min(W * 0.96 / NW, 330), x0 = W / 2 - cw * NW / 2, y0 = H * 0.36, rh = Math.min(64, H * 0.085);
   if (i >= LEVELS.length) return { x: W / 2 - 110, y: y0 + rh * 5 + 34, w: 220, h: 46 };
   return { x: x0 + Math.floor(i / 5) * cw + 8, y: y0 + (i % 5) * rh, w: cw - 16, h: rh - 10 };
 }
 function drawStageGrid() {
-  const opts = menuOpts(), cw = Math.min(W * 0.31, 330);
+  const opts = menuOpts(), NW = LEVELS.length / 5, cw = Math.min(W * 0.96 / NW, 330);
   txt('Stage select', W / 2, H * 0.29, 34, { align: 'center', fill: '#ffd447', lw: 8 });
-  for (let w = 0; w < 3; w++) txt('World ' + (w + 1), W / 2 - cw * 1.5 + w * cw + cw / 2, H * 0.345, 22, { align: 'center', fill: '#9ff3ff', lw: 5 });
+  for (let w = 0; w < NW; w++) txt('World ' + (w + 1), W / 2 - cw * NW / 2 + w * cw + cw / 2, H * 0.345, Math.min(22, cw * 0.13), { align: 'center', fill: '#9ff3ff', lw: 5 });
   opts.forEach((o, i) => {
     const c = stageCell(i), sel = i === menuSel, back = i >= LEVELS.length;
     ctx.fillStyle = sel ? 'rgba(255,61,110,.9)' : o.dis ? 'rgba(20,10,40,.55)' : 'rgba(40,20,80,.75)';
     rr(ctx, c.x, c.y, c.w, c.h, 14); ctx.fill();
     if (sel) { ctx.strokeStyle = '#fff'; ctx.lineWidth = 3; ctx.stroke(); }
-    const fs = Math.min(22, c.h * 0.42);
+    const fs = Math.min(22, c.h * 0.42, c.w / 10), nm = back ? '' : o.dis ? 'Locked' : LEVELS[i], nfs = Math.min(fs, (c.w - 22 - fs * 2.4) / (nm.length * 0.56));
     if (back) txt('Back', c.x + c.w / 2, c.y + c.h * 0.68, 24, { align: 'center', lw: 6 });
     else {
       txt(levelZone(i + 1).slice(6), c.x + 14, c.y + c.h * 0.66, fs, { fill: o.dis ? 'rgba(255,255,255,.35)' : '#ffd447', lw: 5 });
-      txt(o.dis ? 'Locked' : LEVELS[i], c.x + 14 + fs * 2.4, c.y + c.h * 0.66, fs, { fill: o.dis ? 'rgba(255,255,255,.35)' : '#fff', lw: 5 });
+      txt(nm, c.x + 14 + fs * 2.4, c.y + c.h * 0.66, nfs, { fill: o.dis ? 'rgba(255,255,255,.35)' : '#fff', lw: 5 });
     }
   });
   txt(isTouch ? 'Tap a stage to play' : 'Arrows to choose  ·  Enter or Space to play', W / 2, H - 46, 18, { align: 'center', fill: 'rgba(255,255,255,.7)', lw: 4 });
@@ -1609,7 +1617,7 @@ function drawStageGrid() {
 const MENU_ROWS = 7, menuGap = n => n > 3 ? 40 : 50, menuY0 = n => n > 3 ? H * 0.5 : H * 0.7;
 const menuTop = n => n <= MENU_ROWS ? 0 : Math.max(0, Math.min(n - MENU_ROWS, menuSel - 3));
 function fade(fn) { transition = 0.001; nextAction = fn; }
-const STORY = ['Nostalgia is fading.', 'The Glitch King has scattered every vinyl, cassette', 'and cartridge across the land, and the colours are draining away.', 'Only one hero still remembers how it all felt...', 'RETRO!'];
+const STORY = ['Nostalgia is fading.', 'The Glitch King has scattered every vinyl, cassette', 'and cartridge across the land, and the colours are draining away.', 'Behind him, something older stirs in The Source...', 'Only one hero still remembers how it all felt...', 'RETRO!'];
 function drawStory() {
   coverImg(IMG.title_bg, 1.2, W * (0.05 - 0.1 * Math.min(1, stT / 14)), 0); // slow pan that stays inside the image
   ctx.fillStyle = 'rgba(14,4,30,.78)'; ctx.fillRect(0, 0, W, H);
@@ -1631,9 +1639,15 @@ const MAPS = [
   { img: 'map2', name: 'Mixtape Coast', song: 'map2', nodes: [[16, 54], [45, 27], [45, 64], [84, 60], [75, 32]],
     paths: [[[20, 38], [33, 31]], [[53, 30], [57, 40], [49, 53]], [[47, 77], [64, 78], [77, 71]], [[90, 52], [86, 41], [80, 37]]], entry: [[-1, 50], [8, 52]], exit: [[84, 24], [93, 19], [101, 17]] },
   { img: 'map3', name: 'Glitch Frontier', song: 'map3', nodes: [[22, 72], [20, 42], [40, 13], [55, 56], [77, 28]],
-    paths: [[[19, 58]], [[22, 30], [32, 17]], [[52, 25], [46, 38], [47, 50]], [[66, 50], [70, 38]]], entry: [[-1, 62], [12, 68]], exit: null }
+    paths: [[[19, 58]], [[22, 30], [32, 17]], [[52, 25], [46, 38], [47, 50]], [[66, 50], [70, 38]]], entry: [[-1, 62], [12, 68]], exit: [[85, 20], [93, 14], [101, 10]] },
+  { img: 'map4', name: 'Neo Retro City', song: 'map4', nodes: [[35, 92], [51, 72], [70, 79], [90, 55], [82, 27]],
+    paths: [[[40, 82], [46, 75]], [[57, 80], [64, 84]], [[77, 66], [85, 57]], [[90, 45], [85, 34]]], entry: [[27, 102], [32, 96]], exit: [[80, 18], [88, 8], [101, 4]] },
+  { img: 'map5', name: 'Wild Frontier', song: 'map5', nodes: [[20, 50], [37, 44], [56, 26], [84, 62], [82, 24]],
+    paths: [[[25, 56], [33, 64], [37, 54]], [[46, 40], [52, 32]], [[64, 36], [74, 48]], [[94, 48], [90, 32]]], entry: [[33, 101], [31, 87], [17, 80], [19, 64]], exit: [[80, 14], [86, 6], [101, 3]] },
+  { img: 'map6', name: 'The Source', song: 'map6', nodes: [[66, 84], [55, 33], [13, 45], [54, 74], [86, 45]],
+    paths: [[[64, 68], [63, 52], [58, 42]], [[48, 45], [36, 60], [22, 66], [14, 56]], [[20, 70], [36, 67], [47, 70]], [[62, 62], [75, 58], [83, 52]]], entry: [[71, 101], [68, 94]], exit: null }
 ];
-const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king' };
+const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king', 20: 'e_mallbot', 25: 'e_captain', 30: 'e_null' };
 const MAPV = { w: 1, stop: 0, walk: null, reveal: null, target: null, dir: 1, t: 0, after: null };
 const mapLevel = (w, i) => (w - 1) * 5 + i + 1;
 function mapPt(u, v) { const im = IMG[MAPS[MAPV.w - 1].img], sc = Math.max(W / im.width, H / im.height); return [(W - im.width * sc) / 2 + u / 100 * im.width * sc, (H - im.height * sc) / 2 + v / 100 * im.height * sc]; }
@@ -1850,7 +1864,7 @@ function drawEnding() {
   const hero = IMG.retro_hero, hh = H * 0.8, hw = hero.width * hh / hero.height;
   ctx.drawImage(hero, W * 0.78 - hw / 2, H - hh + 10, hw, hh);
   txt('Nostalgia restored!', W * 0.36, H * 0.3, 52, { align: 'center', fill: '#ffd447', lw: 11 });
-  txt('Glitch King MAX is beaten and all 15 stages sing again!', W * 0.36, H * 0.3 + 56, 24, { align: 'center', lw: 5 });
+  txt('The NULL EMPEROR is deleted and all ' + LEVELS.length + ' stages sing again!', W * 0.36, H * 0.3 + 56, 24, { align: 'center', lw: 5 });
   txt('Score ' + game.score, W * 0.36, H * 0.52, 40, { align: 'center', fill: '#9ff3ff', lw: 8 });
   txt('TO BE CONTINUED', W * 0.36, H * 0.68, 64, { align: 'center', fill: '#fff', lw: 12 });
   txt('Thanks for playing the Retro demo', W * 0.36, H * 0.68 + 46, 22, { align: 'center', lw: 5 });
@@ -1880,7 +1894,7 @@ function update(dt) {
         const n = LEVELS.length, back = menuSel >= n, col = back ? stageCol : Math.floor(menuSel / 5), row = back ? 5 : menuSel % 5;
         let nc = col, nr = row;
         if (inp.dp) nr = Math.min(5, row + 1); if (inp.up) nr = Math.max(0, row - 1);
-        if (inp.rp && !back) nc = Math.min(2, col + 1); if (inp.lp && !back) nc = Math.max(0, col - 1);
+        if (inp.rp && !back) nc = Math.min(LEVELS.length / 5 - 1, col + 1); if (inp.lp && !back) nc = Math.max(0, col - 1);
         if (nc !== col || nr !== row) { stageCol = nc; menuSel = nr === 5 ? n : nc * 5 + nr; Sound.fx('select'); }
       } else {
         if (inp.dp || inp.rp) { do { menuSel = (menuSel + 1) % o.length; } while (o[menuSel].dis); Sound.fx('select'); }
