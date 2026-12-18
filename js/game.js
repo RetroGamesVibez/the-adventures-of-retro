@@ -254,6 +254,7 @@ function startLevel(n, fromCP) {
   game.time = L.time;
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
   Sound.play('lv' + L.id, L.theme.music);
+  if (!fromCP && save.luckyStar > 0) { save.luckyStar--; persist(); L.luckyStar = true; }
   setState('card');
 }
 
@@ -719,15 +720,17 @@ function step(dt) {
   W3.update(dt);
   W1.update(dt);
   W4.update(dt);
-  W7.update(dt); F7.update(dt);
+  W7.update(dt); F7.update(dt); MG.levelUpdate();
   updateEnemies(dt);
   updateBoss(dt);
   if (P.dead) return;
   let cx = P.x, cy = P.flip ? P.y + ph() / 2 : P.y - ph() / 2;
   if (P.loop) { const lp = P.loop, k = ph() / 2 / lp.r; cx = P.x + (lp.cx - P.x) * k; cy = P.y + (lp.cy - P.y) * k; } // body centre follows the loop
   // items
+  const magnet = save.own && save.own.magnet;
   for (const it of L.items) {
     if (it.got) continue;
+    if (magnet && (it.t === 'v' || it.t === 'c')) { const mx = cx - it.x, my = cy - it.y, md = Math.hypot(mx, my); if (md < 190 && md > 1) { const k = Math.min(md, 700 * dt) / md; it.x += mx * k; it.y += my * k; } }
     if (Math.abs(it.x - cx) < 44 && Math.abs(it.y - cy) < (ph() / 2 + 26)) collect(it);
   }
   // dropped vinyls (scatter)
@@ -1467,7 +1470,7 @@ function renderWorld() {
   W3.drawFront();
   W1.drawFront();
   W4.drawFront();
-  W7.drawFront(); F7.drawShots();
+  W7.drawFront(); F7.drawShots(); MG.levelDraw();
   drawParticles();
   W3.drawDark();
   for (const p of pops) { ctx.globalAlpha = 1 - p.t; txt(p.txt, p.x, p.y - p.t * 60, 24, { align: 'center', fill: p.col, lw: 5 }); ctx.globalAlpha = 1; }
@@ -1736,9 +1739,57 @@ function mapArrive() {
   else Sound.fx('select');
 }
 function mapPlay() { const id = mapLevel(MAPV.w, MAPV.stop); if (id > save.unlocked) return; Sound.fx('confirm'); game.level = id; fade(() => startLevel(id)); }
+// ---- world map menu: Mixtape Bonus, Record Shop ----
+const worldGolds = w => { let n = 0; for (let i = 1; i <= 5; i++) n += Math.min(3, (save.golds || {})[(w - 1) * 5 + i] || 0); return n; };
+function mapMenuOpts() {
+  const w = MAPV.w, g = worldGolds(w), best = (save.mix || {})[w];
+  return [
+    { label: 'Mixtape Bonus', sub: g >= 15 ? (best ? 'Best grade: ' + best : 'Unlocked!') : g + ' / 15 golden carts to unlock', dis: g < 15, go: () => startMixtape(w) },
+    { label: 'Record Shop', sub: (save.bank || 0) + ' vinyls in the bank', go: () => SHOP.open() },
+    { label: 'Back', sub: '', go: () => { MAPV.menu = null; } },
+  ];
+}
+function startMixtape(w) {
+  MAPV.menu = null;
+  MG.start('mixtape', { world: w, onDone: (won, mm) => {
+    if (!mm.quit) {
+      save.bank = (save.bank || 0) + won; save.mix = save.mix || {};
+      const order = 'CBAS', first = !save.mix[w];
+      if (!save.mix[w] || order.indexOf(mm.grade) > order.indexOf(save.mix[w])) save.mix[w] = mm.grade;
+      if (first) { game.lives++; Sound.fx('oneup'); }
+      persist();
+    }
+    setState('map'); Sound.play(MAPS[MAPV.w - 1].song);
+  } });
+}
+function updateMapMenu() {
+  const o = mapMenuOpts(), M = MAPV.menu;
+  if (inp.dp) { M.sel = (M.sel + 1) % o.length; Sound.fx('select'); }
+  if (inp.up) { M.sel = (M.sel - 1 + o.length) % o.length; Sound.fx('select'); }
+  if (inp.cp) { if (o[M.sel].dis) Sound.fx('bump'); else { Sound.fx('confirm'); o[M.sel].go(); } }
+  else if (KD_back() || inp.fp || inp.pp) { MAPV.menu = null; Sound.fx('select'); }
+}
+const MENU_BTN = () => ({ x: W - 160, y: 66, w: 140, h: 40 });
+function menuRowRect(i) { const bw = Math.min(560, W - 40); return { x: W / 2 - bw / 2, y: H * 0.3 + i * 92, w: bw, h: 78 }; }
+function drawMapMenu() {
+  const b = MENU_BTN(); ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, b.x, b.y, b.w, b.h, 18); ctx.fill(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 3; ctx.stroke();
+  txt('☰ MENU', b.x + b.w / 2, b.y + 29, 22, { align: 'center', fill: '#ffd447', lw: 4 });
+  if (!MAPV.menu) return;
+  ctx.fillStyle = 'rgba(14,4,30,.75)'; ctx.fillRect(0, 0, W, H);
+  txt('World ' + MAPV.w + ' Menu', W / 2, H * 0.22, 44, { align: 'center', fill: '#ffd447', lw: 8 });
+  mapMenuOpts().forEach((o, i) => {
+    const r = menuRowRect(i), sel = i === MAPV.menu.sel;
+    ctx.fillStyle = sel ? 'rgba(255,61,110,.9)' : 'rgba(27,11,46,.92)'; rr(ctx, r.x, r.y, r.w, r.h, 20); ctx.fill(); ctx.strokeStyle = o.dis ? '#5a5468' : '#ffd447'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.globalAlpha = o.dis ? 0.55 : 1;
+    txt(o.label, r.x + 28, r.y + (o.sub ? 36 : 50), 30, { lw: 6 }); if (o.sub) txt(o.sub, r.x + 28, r.y + 64, 18, { fill: '#9ff3ff', lw: 4 });
+    ctx.globalAlpha = 1;
+  });
+}
 function updateMap(dt) {
   MAPV.t += dt;
   if (transition) return;
+  if (MAPV.menu) { updateMapMenu(); return; }
+  if (inp.fp && !MAPV.walk && !MAPV.reveal) { MAPV.menu = { sel: worldGolds(MAPV.w) >= 15 ? 0 : 1 }; Sound.fx('confirm'); return; }
   if (MAPV.reveal) { MAPV.reveal.t += dt / 1.1; if (MAPV.reveal.t >= 1) { MAPV.reveal = null; if (MAPV.after != null) { MAPV.target = MAPV.after; MAPV.after = null; } } return; }
   if (MAPV.walk) {
     const W_ = MAPV.walk; W_.d += dt * 330;
@@ -1754,7 +1805,10 @@ function updateMap(dt) {
   else if (KD_back() || (inp.pp && !inp.cp)) { fade(() => { setState('title'); menuMode = 'menu'; menuSel = 0; Sound.play('title'); }); }
 }
 function mapTap(x, y) {
-  if (MAPV.walk || MAPV.reveal || transition) return;
+  if (transition) return;
+  if (MAPV.menu) { mapMenuOpts().forEach((o, i) => { const r = menuRowRect(i); if (x > r.x && x < r.x + r.w && y > r.y && y < r.y + r.h) { MAPV.menu.sel = i; if (!o.dis) { Sound.fx('confirm'); o.go(); } } }); return; }
+  { const b = MENU_BTN(); if (x > b.x && x < b.x + b.w && y > b.y && y < b.y + b.h && !MAPV.walk) { MAPV.menu = { sel: 1 }; Sound.fx('confirm'); return; } }
+  if (MAPV.walk || MAPV.reveal) return;
   const M = MAPS[MAPV.w - 1];
   for (let i = 0; i < 5; i++) { const [px, py] = mapPt(...M.nodes[i]); if (Math.hypot(x - px, y - py) < 46) { if (i === MAPV.stop) mapPlay(); else MAPV.target = i; return; } }
   if (y > H - 110) { if (MAPV.stop >= 0 && MAPV.stop <= 4) mapPlay(); }
@@ -1811,7 +1865,8 @@ function drawMap() {
     for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.28; ctx.drawImage(IMG.i_gold, W / 2 + 150 + k * 52, by + 22, 46, 34); } ctx.globalAlpha = 1;
     txt(id < save.unlocked ? 'CLEARED' : 'NEW!', W / 2 + 228, by + 82, 18, { align: 'center', fill: id < save.unlocked ? '#7dff8a' : '#ff8ab0', lw: 4 });
   } else txt(at === 5 || (MAPV.walk && MAPV.walk.to === 5) ? 'On to the next world…' : '…', W / 2, by + 60, 30, { align: 'center', lw: 6 });
-  ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage to walk there · tap it again to play' : 'Arrows: walk  ·  Enter / Jump: play  ·  Esc: title', W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
+  ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage to walk there · tap it again to play' : 'Arrows: walk  ·  Enter / Jump: play  ·  Throw: menu  ·  Esc: title', W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
+  drawMapMenu();
 }
 
 // ---------------- controls screen ----------------
@@ -1924,7 +1979,7 @@ function drawPause() {
 
 // ---------------- flow ----------------
 function update(dt) {
-  stT += dt;
+  stT += dt; SHOP.apply();
   if (transition > 0) {
     transition += dt * 2.2;
     if (transition >= 1 && nextAction) { const f = nextAction; nextAction = null; f(); transition = 1.0001; }
@@ -1947,12 +2002,14 @@ function update(dt) {
       if ((inp.cp || TOUCH.tapSel) && !o[menuSel].dis && transition === 0) { Sound.fx('confirm'); o[menuSel].go(); }
     }
     if (!Sound.current && menuMode === 'menu') Sound.play('title');
-  } else if (state === 'controls') updateControls();
+  } else if (state === 'mini') MG.update(dt);
+  else if (state === 'shop') SHOP.update(dt);
+  else if (state === 'controls') updateControls();
   else if (state === 'map') updateMap(dt);
   else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => openMap(1, false)); }
   else if (state === 'card') {
     updateParticles(dt);
-    if (stT > 1.4) { setState('play'); }
+    if (stT > 1.4) { setState('play'); if (L.luckyStar) { L.luckyStar = false; giveStar(); } }
   } else if (state === 'play') {
     if (inp.pp) { setState('pause'); Sound.fx('pause'); return; }
     if (inp.jp) P.jumpBuf = 0.13;
@@ -1974,7 +2031,7 @@ function update(dt) {
     }
   } else if (state === 'clear') {
     if (stT > 3.8 && inp.any && transition === 0) {
-      game.score += clearInfo.total; save.best = Math.max(save.best, game.score);
+      game.score += clearInfo.total; save.best = Math.max(save.best, game.score); save.bank = (save.bank || 0) + game.vinyl;
       if (game.level < LEVELS.length) { const nx = game.level + 1, fresh = nx > save.unlocked; save.unlocked = Math.max(save.unlocked, nx); persist(); game.cp = null; game.vinyl = 0; fade(() => openMap(game.level, fresh)); }
       else { persist(); fade(() => { setState('ending'); Sound.play('title'); }); }
     }
@@ -1993,6 +2050,8 @@ function render() {
   else if (state === 'controls') drawControls();
   else if (state === 'map') drawMap();
   else if (state === 'ending') drawEnding();
+  else if (state === 'mini') MG.draw();
+  else if (state === 'shop') SHOP.draw();
   else if (L) {
     renderWorld();
     if (state === 'dying' && P.dead) {
@@ -2020,11 +2079,12 @@ const touchEl = document.getElementById('touch');
 function frame(now) {
   const dt = Math.min(0.05, (now - last) / 1000); last = now; T += dt;
   pollInput();
-  if (isTouch) { const show = ['play', 'pause', 'card', 'dying'].includes(state); if (show !== touchShown) { touchShown = show; touchEl.classList.toggle('off', !show); } }
+  if (isTouch) { const show = ['play', 'pause', 'card', 'dying', 'mini'].includes(state); if (show !== touchShown) { touchShown = show; touchEl.classList.toggle('off', !show); } }
   try { update(dt); render(); } catch (e) { console.error(e); }
   requestAnimationFrame(frame);
 }
 cv.addEventListener('pointerup', e => {
+  if (state === 'shop') { const r = cv.getBoundingClientRect(); SHOP.tap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); return; }
   if (state === 'map') { if (Math.hypot(e.clientX - (TOUCH.dx ?? e.clientX), e.clientY - (TOUCH.dy ?? e.clientY)) <= 14) { const r = cv.getBoundingClientRect(); mapTap((e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H); } return; }
   if (state === 'controls' && !rebind) {
     const r = cv.getBoundingClientRect(), x = (e.clientX - r.left) / r.width * W, y = (e.clientY - r.top) / r.height * H;

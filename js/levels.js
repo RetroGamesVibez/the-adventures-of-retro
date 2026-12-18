@@ -388,7 +388,7 @@ const GEN = {
 function buildLevel(id) {
   const L = {
     id, chunks: [], rects: [], plats: [], movers: [], items: [], enemies: [], springs: [], pads: [],
-    loops: [], decor: [], cps: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], rails: [], zips: [], ropes: [], trains: [], portals: [], carts: [], rafts: [], meteorZones: [], meteors: [], winds: [], boltZones: [], bolts: [], switches: [], wheels: [], rifts: [], rings: [], paints: [], grips: [], walls: [], wind: 0, dimB: false, currents: [], mines: [], geysers: [], jacks: [], dominos: [], windups: [], poppers: [], balloons: [], pteros: [], tars: [], boulderZones: [], boulders: [], quakes: [], hands: [], freezes: [], frozenT: 0, goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
+    loops: [], decor: [], cps: [], cabinets: [], booms: [], water: [], vines: [], beatPlats: [], crushers: [], eshots: [], solids: [], lanterns: [], crumbles: [], pendulums: [], flipZones: [], cannons: [], lasers: [], chases: [], bombs: [], tramps: [], drafts: [], bumpers: [], icicles: [], snowballs: [], rises: [], tips: [], rails: [], zips: [], ropes: [], trains: [], portals: [], carts: [], rafts: [], meteorZones: [], meteors: [], winds: [], boltZones: [], bolts: [], switches: [], wheels: [], rifts: [], rings: [], paints: [], grips: [], walls: [], wind: 0, dimB: false, currents: [], mines: [], geysers: [], jacks: [], dominos: [], windups: [], poppers: [], balloons: [], pteros: [], tars: [], boulderZones: [], boulders: [], quakes: [], hands: [], freezes: [], frozenT: 0, goal: null, boss: null, start: { x: 120, y: 560 }, width: 10000,
     deathY: 1150, camBottom: 780, camTop: -900
   };
   const step = 8;
@@ -1324,6 +1324,18 @@ function buildLevel(id) {
   for (const e of L.enemies) if (e.type === 'bat') e.ay = Math.max(e.ay, gy(e.ax) - 200);
   L.gy = gy;
   F7.makeElites(id);
+  // one playable arcade cabinet per stage, up on a ledge a little off the main path
+  if (id > 1) {
+    const onChunk = x => L.chunks.some(c => x >= c.x0 && x <= c.x1), kinds = ['catch', 'blow', 'rewind'];
+    for (let pass = 0; pass < 2 && !L.cabinets.length; pass++) for (let f = pass ? 0.15 : 0.36; f < (pass ? 0.92 : 0.8); f += 0.01) {
+      const cx = Math.round(L.width * f / 10) * 10, y0 = gy(cx), R = pass ? 170 : 280; let ok = y0 < 700;
+      for (let dx = -200; ok && dx <= 200; dx += 40) if (!onChunk(cx + dx) || Math.abs(gy(cx + dx) - y0) > 4) ok = false;
+      const near = o => o.x < cx + R && o.x + (o.w || 64) > cx - R && o.y > y0 - 520 && o.y < y0 + 40;
+      if (!ok || L.plats.some(near) || L.rects.some(near) || L.movers.some(o => Math.abs(o.bx - cx) < R + 200) || L.cps.some(c => Math.abs(c.x - cx) < 200)) continue;
+      if ((L.water || []).some(w => cx > w.x0 - (pass ? 60 : 260) && cx < w.x1 + (pass ? 60 : 260)) || (L.boss && cx > L.boss.trigger - 600)) continue;
+      P(cx - 120, y0 - 205, 240, 28); L.cabinets.push({ x: cx, y: y0 - 205, kind: kinds[id % 3], used: false }); break;
+    }
+  }
   // mark chunk ends that butt seamlessly against a neighbour (no cliff shading there)
   for (const c of L.chunks) for (const o of L.chunks) if (o !== c) {
     if (Math.abs(o.x0 - c.x1) <= 8 && Math.abs(o.ys[0] - c.ys[c.ys.length - 1]) < 6) { c.joinR = true; o.joinL = true; }
