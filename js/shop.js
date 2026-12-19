@@ -13,7 +13,7 @@ const SHOP = (() => {
     { id: 'black', name: 'Midnight', price: 250, hue: 0, dark: true },
     { id: 'gold', name: 'Solid Gold', price: 400, hue: 46, gold: true },
   ];
-  const RSPR = ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt', 'r_thumb', 'r_idleG', 'r_idleX'];
+  const RSPR = ['r_idle', 'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_jump', 'r_run4', 'r_ball', 'r_hurt', 'r_thumb', 'r_idleG', 'r_idleX', 'r_climbA', 'r_climbB'];
   const ORIG = {}; let applied = 'red', S = null;
   const cache = {};
 

@@ -21,7 +21,7 @@ addEventListener('resize', resize);
 // ---------------- assets ----------------
 const IMG = {};
 const LIST = ['title_bg', 'retro_hero', 'l1_far', 'l1_mid', 'l2_far', 'l2_mid', 'l3_far', 'l3_mid', 'l4_far', 'l4_mid', 'l5_far', 'l5_mid', 'l6_far', 'l6_mid', 'l7_far', 'l7_mid', 'l8_far', 'l8_mid', 'l9_far', 'l9_mid', 'l10_far', 'l10_mid', 'l11_far', 'l11_mid', 'l12_far', 'l12_mid', 'l13_far', 'l13_mid', 'l14_far', 'l14_mid', 'l15_far', 'l15_mid', 'map1', 'map2', 'map3', 'r_idle', 'r_run4', 'r_jump', 'r_ball', 'r_hurt',
-  'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX',
+  'r_runA', 'r_runB', 'r_runC', 'r_runD', 'r_thumb', 'r_idleG', 'r_idleX', 'r_climbA', 'r_climbB',
   'i_vinyl', 'i_cassette', 'i_cart', 'i_gold', 'i_mixtape', 'i_glasses', 'e_crt', 'e_floppy', 'e_pad', 'e_hop', 'e_boss', 'e_king', 'e_crab', 'e_jelly', 'e_snake', 'e_gator', 'e_bot', 'e_ghost', 'e_book', 'e_ufo', 'e_comet', 'e_virus', 'e_bee', 'e_tumble', 'e_dice', 'e_snowy', 'e_knight', 'e_skater', 'e_rat', 'e_pigeon', 'e_dancer', 'e_mole', 'e_lizard', 'e_kite', 'e_mummy', 'e_propbot', 'e_pixel', 'e_rc', 'e_spider', 'e_brush', 'e_mallbot', 'e_captain', 'e_null', 'map4', 'map5', 'map6', 'l16_far', 'l16_mid', 'l17_far', 'l17_mid', 'l18_far', 'l18_mid', 'l19_far', 'l19_mid', 'l20_far', 'l20_mid', 'l21_far', 'l21_mid', 'l22_far', 'l22_mid', 'l23_far', 'l23_mid', 'l24_far', 'l24_mid', 'l25_far', 'l25_mid', 'l26_far', 'l26_mid', 'l27_far', 'l27_mid', 'l28_far', 'l28_mid', 'l29_far', 'l29_mid', 'l30_far', 'l30_mid', 'e_fish', 'e_puffer', 'e_squid', 'e_soldier', 'e_mouse', 'e_popcorn', 'e_balloondog', 'e_raptor', 'e_trike', 'e_cuckoo', 'e_gearbot', 'e_hourglass', 'e_tide', 'e_general', 'e_ringmaster', 'e_rex', 'e_curator', 'map7', 'map8', 'map9', 'map10', 'map11', 'l31_far', 'l31_mid', 'l32_far', 'l32_mid', 'l33_far', 'l33_mid', 'l34_far', 'l34_mid', 'l35_far', 'l35_mid', 'l36_far', 'l36_mid', 'l37_far', 'l37_mid', 'l38_far', 'l38_mid', 'l39_far', 'l39_mid', 'l40_far', 'l40_mid', 'l41_far', 'l41_mid', 'l42_far', 'l42_mid', 'l43_far', 'l43_mid', 'l44_far', 'l44_mid', 'l45_far', 'l45_mid', 'l46_far', 'l46_mid', 'l47_far', 'l47_mid', 'l48_far', 'l48_mid', 'l49_far', 'l49_mid', 'l50_far', 'l50_mid', 'l51_far', 'l51_mid', 'l52_far', 'l52_mid', 'l53_far', 'l53_mid', 'l54_far', 'l54_mid', 'l55_far', 'l55_mid', 'map12', 'l56_far', 'l56_mid', 'l57_far', 'l57_mid', 'l58_far', 'l58_mid', 'l59_far', 'l59_mid', 'l60_far', 'l60_mid', 'shop_room', 'p_counter', 'p_jukebox', 'p_arcade', 'p_rack', 'p_store', 'k_rocco_a', 'k_rocco_b', 'k_angel_a', 'k_angel_b', 'k_katelyn_a', 'k_katelyn_b', 'retroitis_logo'];
 function loadAll(done) {
   let n = 0; const bar = document.querySelector('#bar i');
@@ -50,6 +50,7 @@ function prepSprites() {
     } catch (e) { SPR.anc[k] = 0.5; }
   }
   SPR.anc.r_hurt = 1 - SPR.anc.r_hurt;
+  SPR.anc.r_climbA = 0.183; SPR.anc.r_climbB = 0.158; // anchored on the rope in the art
   // GLITCH RETRO, the World 12 boss: a giant photo-negative Retro facing left, plus RGB ghost copies
   {
     const src = IMG.r_idle, hh = 400, ww = Math.round(src.width * hh / src.height), c = mk(ww, hh), g = c.getContext('2d');
@@ -1300,6 +1301,7 @@ function playerFrame() {
   if (P.dead || (P.hurtT > 0 && !P.ground)) return 'r_hurt';
   if (P.ball || P.crouch) return 'r_ball';
   if (P.vine) return 'r_jump';
+  if (P.rope) return Math.floor(P.anim) % 2 ? 'r_climbB' : 'r_climbA';
   if (P.inWater && !P.ground) return Math.floor(T * 4) % 2 ? 'r_jump' : 'r_run4';
   if (!P.ground && !P.loop) return P.vy < 120 ? 'r_jump' : 'r_run4';
   const sp = Math.abs(P.gs);
@@ -1313,7 +1315,7 @@ function drawRetroSprite(key, x, y, th, dir, spin, alpha = 1, sq = 1) {
   if (key === 'r_ball') {
     ctx.translate(0, -36); ctx.rotate(spin * dir); const k = 0.8, ax = (SPR.anc && SPR.anc[key]) || 0.5; ctx.drawImage(im, -w * k * ax, -h * k / 2, w * k, h * k);
   } else {
-    ctx.rotate(th); if ((key === 'r_hurt') ? dir > 0 : dir < 0) ctx.scale(-1, 1);
+    ctx.rotate(th); if ((key === 'r_hurt' || key === 'r_climbA' || key === 'r_climbB') ? dir > 0 : dir < 0) ctx.scale(-1, 1);
     ctx.scale(1 / Math.sqrt(sq), sq);
     const ax = (SPR.anc && SPR.anc[key]) || 0.5; ctx.drawImage(im, -w * ax, -h, w, h);
   }

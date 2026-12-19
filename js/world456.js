@@ -68,7 +68,7 @@ const W4 = (() => {
     const r = P.rope; P.ground = false; P.ball = false; P.vx = 0; P.vy = 0;
     if (inp.u) { P.y -= 280 * dt; P.anim += dt * 6; }
     if (inp.d) { P.y += 340 * dt; P.anim += dt * 6; }
-    P.y = Math.max(P.y, r.y0 + 112);
+    P.y = Math.max(P.y, r.y0 + 170);
     if (R_) P.dir = 1; else if (L_) P.dir = -1;
     P.x = r.x + Math.sin(clock * 2 + r.x) * 3;
     if (P.jumpBuf > 0 && !inp.u) {
