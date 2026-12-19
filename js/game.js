@@ -265,9 +265,10 @@ function startLevel(n, fromCP) {
   L.items = L.items.filter(i => !(i.t === 'g' && game.golds[n + ':' + Math.round(i.x)]));
   parts = []; pops = []; drops = []; shots = []; powers = []; popItems = []; trail = [];
   const sx = fromCP && game.cp ? game.cp.x : L.start.x;
+  if (fromCP && game.cp && game.cp.placed) L.cps.push({ x: game.cp.x, y: game.cp.y, on: true, placed: true });
   if (fromCP && game.cp) L.cps.forEach(c => { if (c.x <= game.cp.x + 1) c.on = true; });
   P = {
-    x: sx, y: L.gy(sx), vx: 0, vy: 0, gs: 0, theta: 0, dth: 0, ground: true, dir: 1, rolling: false, ball: false, crouch: false,
+    x: sx, y: fromCP && game.cp && game.cp.placed ? game.cp.y : L.gy(sx), vx: 0, vy: 0, gs: 0, theta: 0, dth: 0, ground: true, dir: 1, rolling: false, ball: false, crouch: false,
     charge: 0, jumping: false, airSpun: false, jumpBuf: 0, fireBuf: 0, coyote: 0, inv: 0, hurtT: 0, groove: false, star: 0,
     turbo: 0, anim: 0, spin: 0, loop: null, phi: 0, trav: 0, onM: null, dead: false, sq: 1, ctl: 0, auto: false, pose: 0, idleT: 0, skid: 0, trailT: 0
   };
@@ -275,6 +276,9 @@ function startLevel(n, fromCP) {
   cam.look = 0; cam.x = clamp(P.x - W * 0.42, 0, L.width - W); cam.y = clamp(P.y - H * 0.64, L.camTop, L.camBottom - H);
   Sound.play('lv' + L.id, L.theme.music);
   if (!fromCP && save.luckyStar > 0) { save.luckyStar--; persist(); L.luckyStar = true; }
+  if (!fromCP && save.spareMix > 0) { save.spareMix--; persist(); P.groove = true; }
+  if (!fromCP && save.shield > 0) { save.shield--; persist(); P.shield = 1; }
+  L.picker = (save.picker || 0) > 0;
   setState('card');
 }
 
@@ -354,6 +358,7 @@ function hurt(src) {
   if (P.inv > 0 || P.star > 0 || P.dead || state !== 'play') return;
   const kx = sgn(P.x - (src ? src.x : P.x - P.dir)) || -P.dir;
   const knock = () => { P.ground = false; P.loop = null; P.vine = null; P.cannon = null; P.blast = 0; P.vy = -560; P.vx = kx * 300; P.hurtT = 0.4; P.ball = false; P.rolling = false; P.crouch = false; P.inv = 2.2; cam.shake = 10; hitStop = 0.06; };
+  if (P.shield) { P.shield = 0; Sound.fx('pop'); knock(); sparkle(P.x, P.y - 56, 22, '#9ff3ff', 380); popup(P.x, P.y - 130, 'SHIELD!', '#9ff3ff'); return; }
   if (P.groove) { P.groove = false; Sound.fx('hurt'); knock(); sparkle(P.x, P.y - 50, 14, '#ff6fa8'); return; }
   if (game.vinyl > 0) {
     const n = Math.min(game.vinyl, 24); game.vinyl = 0; Sound.fx('scatter'); Sound.fx('hurt');
@@ -809,14 +814,24 @@ function step(dt) {
       if (d.cd <= 0) { Sound.fx('dash'); d.cd = 0.5; for (let i = 0; i < 6; i++) part({ x: P.x, y: P.y - rnd(10, 80), vx: -d.dir * rnd(300, 600), vy: 0, life: 0.3, s: rnd(20, 50), col: '#9ff3ff', k: 'streak' }); }
     }
   }
+  // Checkpoint Tape: hold DOWN for a second while standing still on the ground
+  if ((save.cpTape || 0) > 0 && inp.d && !P.ctl && P.ground && !P.ball && !P.onM && Math.abs(P.gs) < 30 && !P.auto && !P.dead && !(L.boss && L.boss.alive && L.boss.state !== 'wait')) {
+    P.tapeT = (P.tapeT || 0) + dt;
+    if (P.tapeT >= 1) {
+      P.tapeT = 0; save.cpTape--; persist();
+      const c = { x: P.x, y: P.y, on: true, placed: true }; L.cps.push(c); game.cp = { x: c.x, y: c.y, placed: true };
+      Sound.fx('check'); sparkle(c.x, c.y - 130, 18, '#ff9fd0', 300); popup(P.x, P.y - 150, 'CHECKPOINT SAVED!', '#ff9fd0');
+    }
+  } else P.tapeT = 0;
   // checkpoints
   for (const c of L.cps) if (!c.on && Math.abs(P.x - c.x) < 40) { c.on = true; game.cp = { x: c.x, y: c.y }; Sound.fx('check'); sparkle(c.x, c.y - 130, 18, '#9ff3ff', 300); addScore(500); }
   // goal
   const g = L.goal;
   if (g) {
-    g.t += dt; if (g.drop !== undefined && g.drop < 0) { g.drop = Math.min(0, g.drop + 900 * dt); }
+    g.t += dt; if (!g.hit) { const slow = L.picker && Math.abs(P.x - g.x) < 1400; g.ph = (g.ph || 0) + dt * (slow ? 1.6 : 9); }
+    if (g.drop !== undefined && g.drop < 0) { g.drop = Math.min(0, g.drop + 900 * dt); }
     if (!g.hit && P.x > g.x - 30 && (g.drop === undefined || g.drop >= 0)) {
-      g.hit = true; g.card = Math.floor(g.t * 9) % 3; P.auto = true; Sound.play('clear'); Sound.fx('card');
+      g.hit = true; g.card = Math.floor(g.ph || 0) % 3; if (L.picker) { save.picker = Math.max(0, (save.picker || 0) - 1); persist(); } P.auto = true; Sound.play('clear'); Sound.fx('card');
       sparkle(g.x, g.y - 250, 40, '#fff3b0', 520); hitStop = 0.1;
       game.cardBonus.push(g.card);
       { const n = [5, 15, 30][g.card]; addVinyl(n); popup(g.x, g.y - 380, '+' + n + ' VINYLS', ['#fff3b0', '#8ff6ff', '#ffb0ff'][g.card]); }
@@ -1374,6 +1389,7 @@ function drawCP(c) {
   const y = c.y; ctx.fillStyle = '#4a4466'; ctx.fillRect(c.x - 4, y - 120, 8, 120);
   ctx.fillStyle = '#2b2440'; rr(ctx, c.x - 16, y - 12, 32, 12, 4); ctx.fill();
   if (c.on) { ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.6 + 0.2 * Math.sin(T * 6); ctx.drawImage(SPR.glowBlue, c.x - 60, y - 190, 120, 120); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over'; }
+  if (c.placed) { const im = IMG.i_cassette, w = 58, h = w * im.height / im.width; ctx.drawImage(im, c.x - w / 2, y - 130 - h / 2 + Math.sin(T * 4) * 3, w, h); return; }
   drawImg(c.on ? IMG.i_vinyl : SPR.vinylDark, c.x, y - 130, 50, 50, false, c.on ? T * 8 : 0, 0.5, 0.5);
 }
 function drawGoal(g) {
@@ -1386,11 +1402,11 @@ function drawGoal(g) {
   // roulette card
   let cy = y - 290, cw = 96, chh = 118;
   if (g.hit) { const k = Math.min(1, (T - (g.hitT ?? (g.hitT = T))) * 0.6); cy -= k * k * 600; }
-  const flip = g.hit ? 1 : Math.abs(Math.cos(T * 5));
+  const flip = g.hit ? 1 : Math.abs(Math.cos(((g.ph || 0) % 1) * Math.PI));
   ctx.save(); ctx.translate(x, cy); ctx.scale(Math.max(0.1, flip), 1);
   ctx.fillStyle = '#fff'; rr(ctx, -cw / 2, -chh / 2, cw, chh, 12); ctx.fill(); ctx.lineWidth = 5; ctx.strokeStyle = '#1b0b2e'; ctx.stroke();
   ctx.fillStyle = '#ffd447'; rr(ctx, -cw / 2 + 7, -chh / 2 + 7, cw - 14, chh - 14, 8); ctx.fill();
-  const k = g.hit ? g.card : Math.floor(T * 9) % 3, im = [IMG.i_vinyl, IMG.i_cassette, IMG.i_cart][k];
+  const k = g.hit ? g.card : Math.floor(g.ph || 0) % 3, im = [IMG.i_vinyl, IMG.i_cassette, IMG.i_cart][k];
   const s = 64 / Math.max(im.width, im.height); ctx.drawImage(im, -im.width * s / 2, -im.height * s / 2, im.width * s, im.height * s);
   ctx.restore();
 }
@@ -1523,6 +1539,9 @@ function renderWorld() {
   drawBoss(L.boss);
   for (const s of shots) { ctx.globalCompositeOperation = 'lighter'; ctx.drawImage(SPR.glowPink, s.x - 30, s.y - 30, 60, 60); ctx.globalCompositeOperation = 'source-over'; drawImg(IMG.i_vinyl, s.x, s.y, 30, 30, false, s.rot, 0.5, 0.5); }
   drawPlayer();
+  if (P.shield && !P.dead) { const cy = P.y - 58, r = 74 + Math.sin(T * 5) * 3; ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = 0.5; ctx.drawImage(SPR.glowBlue, P.x - r * 1.3, cy - r * 1.3, r * 2.6, r * 2.6); ctx.globalAlpha = 1; ctx.globalCompositeOperation = 'source-over';
+    ctx.strokeStyle = 'rgba(160,240,255,.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(P.x, cy, r, 0, TAU); ctx.stroke(); ctx.strokeStyle = 'rgba(255,255,255,.7)'; ctx.lineWidth = 4; ctx.beginPath(); ctx.arc(P.x, cy, r - 8, -2.4, -1.7); ctx.stroke(); ctx.restore(); }
+  if (P.tapeT > 0.08) { const cy = P.y - 150; ctx.lineWidth = 7; ctx.strokeStyle = 'rgba(20,8,34,.6)'; ctx.beginPath(); ctx.arc(P.x, cy, 20, 0, TAU); ctx.stroke(); ctx.strokeStyle = '#ff9fd0'; ctx.beginPath(); ctx.arc(P.x, cy, 20, -Math.PI / 2, -Math.PI / 2 + TAU * P.tapeT); ctx.stroke(); }
   W2.drawFront();
   W3.drawFront();
   W1.drawFront();
@@ -1551,6 +1570,16 @@ function drawHUD() {
     ctx.globalAlpha = got ? 1 : 0.25; ctx.drawImage(IMG.i_gold, m + 170 + i * 26, m + 14, 24, 24 * IMG.i_gold.height / IMG.i_gold.width); ctx.globalAlpha = 1;
   }
   txt(String(game.score).padStart(7, '0'), m + 18, m + 86, 24, { fill: '#ffe27a', lw: 5 });
+  if (save.own && save.own.radar && !P.dead) {
+    let d = 1e9; for (const it of L.items) if (it.t === 'g' && !it.got) d = Math.min(d, Math.hypot(it.x - P.x, it.y - (P.y - 50)));
+    if (d < 2600) {
+      const iv = 0.12 + (d / 2600) * 1.1;
+      const now = T; if (!L.radarAt || now - L.radarAt > iv) { L.radarAt = now; if (state === 'play') Sound.fx('ping'); }
+      const k = Math.min(1, (now - L.radarAt) / iv), cx = m + 222, cy = m + 74;
+      ctx.strokeStyle = `rgba(255,212,71,${1 - k})`; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(cx, cy, 6 + k * 16, 0, TAU); ctx.stroke();
+      ctx.fillStyle = '#ffd447'; ctx.beginPath(); ctx.arc(cx, cy, 5, 0, TAU); ctx.fill();
+    }
+  }
   // right side
   panel(W - m - 210, m, 210, 98);
   ctx.drawImage(SPR.head, W - m - 200, m + 6, 52, 52);

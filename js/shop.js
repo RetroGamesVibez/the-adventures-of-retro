@@ -56,6 +56,11 @@ const SHOP = (() => {
     return [
       { name: 'Extra Life', desc: 'One more try for Retro · have ' + game.lives, price: 60, buy: () => { game.lives++; Sound.fx('oneup'); } },
       { name: 'Lucky Star', desc: 'Start your next stage in 3D MODE · have ' + (save.luckyStar || 0), price: 100, buy: () => { save.luckyStar = (save.luckyStar || 0) + 1; } },
+      { name: 'Card Picker', desc: 'Goal card spins slow on your next clear · have ' + (save.picker || 0), price: 150, buy: () => { save.picker = (save.picker || 0) + 1; } },
+      { name: 'Checkpoint Tape', desc: 'Hold DOWN 1s to save anywhere · have ' + (save.cpTape || 0), price: 150, buy: () => { save.cpTape = (save.cpTape || 0) + 1; } },
+      { name: 'Spare Mixtape', desc: 'Start your next stage in GROOVE · have ' + (save.spareMix || 0), price: 200, buy: () => { save.spareMix = (save.spareMix || 0) + 1; } },
+      { name: 'Shield Cassette', desc: 'Bubble that blocks one hit next stage · have ' + (save.shield || 0), price: 250, buy: () => { save.shield = (save.shield || 0) + 1; } },
+      { name: 'Gold Cart Radar', desc: own.radar ? 'Owned · beeps near golden carts' : 'Beeps faster near hidden golden carts', price: 500, owned: own.radar, buy: () => { own.radar = 1; } },
       { name: 'Vinyl Magnet', desc: own.magnet ? 'Owned · records fly to you' : 'Nearby records fly to you, forever', price: 400, owned: own.magnet, buy: () => { own.magnet = 1; } },
     ];
   }
@@ -87,7 +92,7 @@ const SHOP = (() => {
     { id: 'arcade', x: 0.91, label: 'Mixtape Bonus' },
   ];
   const LINES = {
-    rocco: { hi: ['Welcome to Retroitis!', 'Hey Retro! Good to see ya!', 'Fresh stock just came in!'], open: ['What can I get ya?', 'Lives, stars, magnets. Take your pick!'],
+    rocco: { hi: ['Welcome to Retroitis!', 'Hey Retro! Good to see ya!', 'Fresh stock just came in!'], open: ['What can I get ya?', 'Lives, stars, shields, radars. Take your pick!'],
       buy: ['Pleasure doing business!', 'Great pick!', 'Enjoy, buddy!'], poor: ["Come back with more vinyls, buddy!", 'Not enough vinyls yet!'], bye: ['See ya, Retro!', 'Come back soon!'] },
     angel: { hi: ['Enjoy your game system, sir!', 'Look who it is!', 'Retro! My favorite customer!'], open: ['Need a fresh jacket?', 'These just came off the rack!'],
       buy: ['Lookin\' sharp, my friend!', 'Enjoy your new jacket, sir!', 'Now THAT is style!'], poor: ['Ooh, not enough vinyls, my friend.', 'Save up a little more!'],

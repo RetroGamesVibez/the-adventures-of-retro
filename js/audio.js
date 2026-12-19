@@ -739,6 +739,7 @@ const Sound = (() => {
     shoot: t => osc('p12', 900, t, 0.1, 0.22, sfx, { to: 300 }),
     check: t => { [784, 1046, 1318, 1568].forEach((f, i) => osc('triangle', f, t + i * 0.07, 0.15, 0.3, sfx)); },
     select: t => osc('p25', 880, t, 0.06, 0.2, sfx),
+    ping: t => osc('sine', 1760, t, 0.08, 0.12, sfx, { to: 1500 }),
     confirm: t => { osc('p25', 660, t, 0.07, 0.25, sfx); osc('p25', 1320, t + 0.07, 0.14, 0.25, sfx); },
     card: t => { for (let i = 0; i < 4; i++) osc('triangle', 1200 + i * 200, t + i * 0.03, 0.05, 0.2, sfx); },
     boom: t => { hit(t, 0.6, 0.6, sfx, 'lowpass', 600); osc('sine', 120, t, 0.5, 0.5, sfx, { to: 30, slide: 0.5 }); },
