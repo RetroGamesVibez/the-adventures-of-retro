@@ -1733,7 +1733,19 @@ function syncSecret() { const open = secretOpen(); MAPS[10].exit = open ? W11_EX
 const BOSS_ICON = { 5: 'e_king', 10: 'e_boss', 15: 'e_king', 20: 'e_mallbot', 25: 'e_captain', 30: 'e_null', 35: 'e_tide', 40: 'e_general', 45: 'e_ringmaster', 50: 'e_rex', 55: 'e_curator', 60: 'e_glitch' };
 const MAPV = { w: 1, stop: 0, walk: null, reveal: null, target: null, dir: 1, t: 0, after: null };
 const mapLevel = (w, i) => (w - 1) * 5 + i + 1;
-function mapPt(u, v) { const im = IMG[MAPS[MAPV.w - 1].img], sc = Math.max(W / im.width, H / im.height); return [(W - im.width * sc) / 2 + u / 100 * im.width * sc, (H - im.height * sc) / 2 + v / 100 * im.height * sc]; }
+// The map image covers the screen; when the screen is narrower (or taller) than the art, slide it so the
+// world's stops and its store sit in the middle of the free area instead of cropping evenly from both sides.
+function mapView() {
+  const w = MAPV.w, im = IMG[MAPS[w - 1].img], sc = Math.max(W / im.width, H / im.height), iw = im.width * sc, ih = im.height * sc;
+  const key = w + ':' + W + ':' + H; if (MAPV.view && MAPV.view.key === key) return MAPV.view;
+  const pts = MAPS[w - 1].nodes.concat(typeof storeOf === 'function' ? [storeOf(w)[1]] : []);
+  const us = pts.map(p => p[0]), vs = pts.map(p => p[1]);
+  const cu = (Math.min(...us) + Math.max(...us)) / 2 / 100 * iw, cv_ = (Math.min(...vs) + Math.max(...vs)) / 2 / 100 * ih;
+  const top = 70, bot = H - 120;   // leave room for the title and the stage banner
+  const x0 = clamp(W / 2 - cu, W - iw, 0), y0 = clamp((top + bot) / 2 - cv_, H - ih, 0);
+  return (MAPV.view = { key, x0, y0, iw, ih });
+}
+function mapPt(u, v) { const m = mapView(); return [m.x0 + u / 100 * m.iw, m.y0 + v / 100 * m.ih]; }
 function stopPt(w, k) { const M = MAPS[w - 1]; return k === -1 ? M.entry[0] : k === 5 ? M.exit[M.exit.length - 1] : M.nodes[k]; }
 // polyline (in % coords) for the segment from stop k to stop k+1
 function segPts(w, k) {
@@ -1848,7 +1860,7 @@ function mapTap(x, y) {
 }
 function drawMap() {
   const w = MAPV.w, M = MAPS[w - 1], im = IMG[M.img];
-  coverImg(im, 1, 0, 0);
+  { const m = mapView(); ctx.drawImage(im, m.x0, m.y0, m.iw, m.ih); }
   // drifting cloud shadows
   ctx.save(); for (let i = 0; i < 5; i++) { const cx = ((MAPV.t * (12 + i * 3) + i * 420) % (W + 700)) - 350, cy = H * (0.15 + i * 0.19), r = 260 + i * 40;
     const g = ctx.createRadialGradient(cx, cy, 10, cx, cy, r); g.addColorStop(0, 'rgba(10,0,40,.16)'); g.addColorStop(1, 'rgba(10,0,40,0)'); ctx.fillStyle = g; ctx.fillRect(cx - r, cy - r, r * 2, r * 2); } ctx.restore();
@@ -1904,21 +1916,27 @@ function drawMap() {
   txt('World ' + w + '  ·  ' + M.name, 24, 44, 30, { fill: '#ffd447', lw: 7 });
   ctx.drawImage(SPR.head, W - 150, 14, 44, 44); txt('× ' + game.lives, W - 100, 48, 28, { lw: 6 });
   // banner
-  const at = MAPV.walk ? null : MAPV.stop, bh = 96, by = H - bh - 14;
-  ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, W / 2 - 330, by, 660, bh, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,212,71,.8)'; ctx.lineWidth = 3; ctx.stroke();
+  const at = MAPV.walk ? null : MAPV.stop, bh = 96;
+  // the banner sits at the bottom unless a stop, the store or Retro would end up hidden behind it
+  const pts = M.nodes.map(n => mapPt(...n)).concat([mapPt(...storeOf(w)[1]), [rx, ry]]);
+  const hidden = (cx, y0) => pts.filter(([px, py]) => px > cx - 360 && px < cx + 360 && py > y0 - 30 && py < y0 + bh + 40).length;
+  const yB = H - bh - 14, yT = 62, cL = Math.min(W / 2, 344), cR = Math.max(W / 2, W - 344);
+  const spots = [[W / 2, yB], [W / 2, yT], [cL, yB], [cR, yB], [cL, yT], [cR, yT]].map(([cx, y]) => [cx, y, hidden(cx, y)]);
+  const best = spots.find(s => s[2] === 0) || spots.reduce((a, s) => s[2] < a[2] ? s : a), BX = best[0], by = best[1];
+  ctx.fillStyle = 'rgba(27,11,46,.86)'; rr(ctx, BX - 330, by, 660, bh, 22); ctx.fill(); ctx.strokeStyle = 'rgba(255,212,71,.8)'; ctx.lineWidth = 3; ctx.stroke();
   if (MAPV.inShop || (MAPV.walk && MAPV.walk.shop && MAPV.walk.fwd)) {
-    const lg = IMG.retroitis_logo; ctx.drawImage(lg, W / 2 - 316, by + 8, 80, 80);
-    txt('Rocco & ' + (w === 2 ? 'Katelyn' : 'Angel') + "'s game store", W / 2 - 222, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
-    txt('RETROITIS', W / 2 - 222, by + 76, 40, { fill: '#ff8ad0', lw: 8 });
-    ctx.drawImage(IMG.i_vinyl, W / 2 + 150, by + 26, 34, 34); txt((save.bank || 0) + '', W / 2 + 192, by + 54, 30, { fill: '#ffd447', lw: 6 });
-    txt(isTouch ? 'Tap to go in' : 'Enter: go in', W / 2 + 222, by + 84, 17, { align: 'center', fill: '#7dff8a', lw: 4 });
+    const lg = IMG.retroitis_logo; ctx.drawImage(lg, BX - 316, by + 8, 80, 80);
+    txt('Rocco & ' + (w === 2 ? 'Katelyn' : 'Angel') + "'s game store", BX - 222, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
+    txt('RETROITIS', BX - 222, by + 76, 40, { fill: '#ff8ad0', lw: 8 });
+    ctx.drawImage(IMG.i_vinyl, BX + 150, by + 26, 34, 34); txt((save.bank || 0) + '', BX + 192, by + 54, 30, { fill: '#ffd447', lw: 6 });
+    txt(isTouch ? 'Tap to go in' : 'Enter: go in', BX + 222, by + 84, 17, { align: 'center', fill: '#7dff8a', lw: 4 });
   } else if (at != null && at >= 0 && at <= 4) {
     const id = mapLevel(w, at), g = (save.golds || {})[id] || 0;
-    txt(levelZone(id), W / 2 - 300, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
-    txt(LEVELS[id - 1] + '!', W / 2 - 300, by + 74, 38, { fill: '#ffd447', lw: 8 });
-    for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.28; ctx.drawImage(IMG.i_gold, W / 2 + 150 + k * 52, by + 22, 46, 34); } ctx.globalAlpha = 1;
-    txt(id < save.unlocked ? 'CLEARED' : 'NEW!', W / 2 + 228, by + 82, 18, { align: 'center', fill: id < save.unlocked ? '#7dff8a' : '#ff8ab0', lw: 4 });
-  } else txt(at === 5 || (MAPV.walk && MAPV.walk.to === 5) ? 'On to the next world…' : '…', W / 2, by + 60, 30, { align: 'center', lw: 6 });
+    txt(levelZone(id), BX - 300, by + 34, 20, { fill: '#9ff3ff', lw: 4 });
+    txt(LEVELS[id - 1] + '!', BX - 300, by + 74, 38, { fill: '#ffd447', lw: 8 });
+    for (let k = 0; k < 3; k++) { ctx.globalAlpha = k < g ? 1 : 0.28; ctx.drawImage(IMG.i_gold, BX + 150 + k * 52, by + 22, 46, 34); } ctx.globalAlpha = 1;
+    txt(id < save.unlocked ? 'CLEARED' : 'NEW!', BX + 228, by + 82, 18, { align: 'center', fill: id < save.unlocked ? '#7dff8a' : '#ff8ab0', lw: 4 });
+  } else txt(at === 5 || (MAPV.walk && MAPV.walk.to === 5) ? 'On to the next world…' : '…', BX, by + 60, 30, { align: 'center', lw: 6 });
   ctx.globalAlpha = 0.75; txt(isTouch ? 'Tap a stage or the store to walk there · tap it again to go in' : (MAPV.inShop ? 'Enter / Jump: go inside  ·  Arrows: back to the trail  ·  Esc: title' : 'Arrows: walk  ·  Enter / Jump: play  ·  Esc: title'), W / 2, H - 4, 16, { align: 'center', lw: 4 }); ctx.globalAlpha = 1;
 }
 
