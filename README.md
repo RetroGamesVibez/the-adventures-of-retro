@@ -1,8 +1,11 @@
 # The Adventures of Retro
 
 An HD-2D side-scrolling platformer: Sonic-style momentum (slopes, loops, spin dash, springs, dash pads)
-meets SMB3-style structure (mystery boxes, bricks, power-ups, stompable enemies, goal roulette card).
+meets SMB3-style structure (Play blocks, record crates, power-ups, stompable enemies, goal roulette card).
 Retro the werewolf must save Nostalgia by recovering vinyls, cassettes and cartridges.
+
+**Goal card:** the card on the goal pole cycles vinyl / cassette / cartridge. It pays 5 / 15 / 30 vinyls,
+and every 3 cards form a set shown on the results screen: three of a kind = 2 extra lives, one of each = 1 extra life.
 
 ## Run locally
 Any static server works:

@@ -819,6 +819,7 @@ function step(dt) {
       g.hit = true; g.card = Math.floor(g.t * 9) % 3; P.auto = true; Sound.play('clear'); Sound.fx('card');
       sparkle(g.x, g.y - 250, 40, '#fff3b0', 520); hitStop = 0.1;
       game.cardBonus.push(g.card);
+      { const n = [5, 15, 30][g.card]; addVinyl(n); popup(g.x, g.y - 380, '+' + n + ' VINYLS', ['#fff3b0', '#8ff6ff', '#ffb0ff'][g.card]); }
       setTimeout(() => { if (state === 'play') finishLevel(); }, 3600);
     }
   }
@@ -843,7 +844,17 @@ function step(dt) {
 function finishLevel() {
   const time = Math.ceil(game.time), card = game.cardBonus[game.cardBonus.length - 1];
   const golds = Object.keys(game.golds).filter(k => k.startsWith(L.id + ':')).length;
-  clearInfo = { rows: [['Nostalgia', game.vinyl * 100], ['Time bonus', time * 50], ['Golden carts', golds * 5000], ['Goal card', [2000, 5000, 10000][card]]], shown: 0, total: 0, card };
+  // card tray: every 3 goal cards make a set (kept in the save so it carries across sessions)
+  const tray = (save.cards = (save.cards || []).concat(card)).slice(0, 3); let set = null;
+  if (tray.length === 3) {
+    save.cards = [];
+    if (tray[0] === tray[1] && tray[1] === tray[2]) set = { lives: 2, msg: 'THREE OF A KIND!  2UP' };
+    else if (new Set(tray).size === 3) set = { lives: 1, msg: 'FULL COLLECTION!  1UP' };
+    else set = { lives: 0, msg: 'No set this time' };
+    game.lives += set.lives;
+  }
+  persist();
+  clearInfo = { rows: [['Nostalgia', game.vinyl * 100], ['Time bonus', time * 50], ['Golden carts', golds * 5000], ['Goal card', [2000, 5000, 10000][card]]], shown: 0, total: 0, card, tray, set };
   setState('clear');
 }
 
@@ -2036,6 +2047,19 @@ function drawClear() {
   ci.total = ci.rows.reduce((a, r) => a + r[1], 0);
   const cardIm = [IMG.i_vinyl, IMG.i_cassette, IMG.i_cart][ci.card];
   if (cardIm) { const s = 90 / Math.max(cardIm.width, cardIm.height); ctx.drawImage(cardIm, W / 2 + 300, H * 0.36 + 3 * 54 - 60, cardIm.width * s, cardIm.height * s); }
+  if (stT > 2.6 && ci.tray) {
+    const ty = H * 0.36 + 4 * 54 + 50, cx = W / 2, sz = 58;
+    txt('CARD SET', cx - 170, ty + sz / 2 + 10, 24, { align: 'right', fill: '#ffd447', lw: 5 });
+    for (let i = 0; i < 3; i++) {
+      const x = cx - 145 + i * 74, c = ci.tray[i], lit = ci.set && ci.set.lives;
+      ctx.fillStyle = c === undefined ? 'rgba(255,255,255,.12)' : '#ffd447'; rr(ctx, x, ty, sz, sz + 12, 8); ctx.fill();
+      ctx.lineWidth = 3; ctx.strokeStyle = lit && Math.sin(T * 8) > 0 ? '#fff' : '#1b0b2e'; ctx.stroke();
+      if (c !== undefined) { const im = [IMG.i_vinyl, IMG.i_cassette, IMG.i_cart][c], s2 = 42 / Math.max(im.width, im.height); ctx.drawImage(im, x + sz / 2 - im.width * s2 / 2, ty + (sz + 12) / 2 - im.height * s2 / 2, im.width * s2, im.height * s2); }
+    }
+    const msg = ci.set ? ci.set.msg : (3 - ci.tray.length) + ' more for a set';
+    txt(msg, cx + 92, ty + sz / 2 + 10, 24, { fill: ci.set && ci.set.lives ? '#7dff8a' : '#fff', lw: 5 });
+    if (ci.set && ci.set.lives && !ci.setFx) { ci.setFx = 1; Sound.fx('oneup'); }
+  }
   if (stT > 3.8) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt(isTouch ? 'Tap to continue' : 'Press jump or Enter to continue', W / 2, H - 50, 26, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
 }
 function drawCenterMsg(a, b, col = '#ffd447') {
