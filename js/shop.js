@@ -1,4 +1,4 @@
-// The Adventures of Retro - RETROITIS, Rocco & Angel's game store (Rocco & Katelyn's in World 2).
+// The Adventures of Retro - RETROITIS, Rocco & Angel's game store (Rocco & Katelyn's in World 2, Damien & Katelyn's in World 3).
 // Every world map has a side trail to the store. Inside, Retro walks around and talks to
 // Rocco at the counter (lives and power-ups), Angel (Katelyn in World 2) at the jacket rack (new jacket colours),
 // plays the Jukebox or the Mixtape Bonus arcade cabinet. Banked vinyls pay for everything.
@@ -86,7 +86,7 @@ const SHOP = (() => {
   // x positions are fractions of the screen width
   const ST = [
     { id: 'exit', x: 0.05, label: '◀ Exit' },
-    { id: 'rocco', x: 0.27, label: 'Talk to Rocco' },
+    { id: 'rocco', x: 0.27, get label() { return 'Talk to ' + P1().name; } },
     { id: 'angel', x: 0.5, get label() { return 'Talk to ' + P2().name; } },   // the jacket-rack keeper's spot
     { id: 'jukebox', x: 0.755, label: 'Jukebox' },
     { id: 'arcade', x: 0.91, label: 'Mixtape Bonus' },
@@ -97,27 +97,33 @@ const SHOP = (() => {
     angel: { hi: ['Enjoy your game system, sir!', 'Look who it is!', 'Retro! My favorite customer!'], open: ['Need a fresh jacket?', 'These just came off the rack!'],
       buy: ['Lookin\' sharp, my friend!', 'Enjoy your new jacket, sir!', 'Now THAT is style!'], poor: ['Ooh, not enough vinyls, my friend.', 'Save up a little more!'],
       wear: ['Classic look!', 'Suits you!'], arcade: ['That cabinet needs all 15 golden carts of this world!'], bye: ['Take care out there!', 'Enjoy your game system, sir!'] },
+    damien: { hi: ['Hey Retro, welcome in!', 'Oh nice, Retro\'s here!', 'What\'s up, Retro?'], open: ['What are you looking for today?', 'Lives, shields, radars... got it all.'],
+      buy: ['Good call, man!', 'Nice, that one\'s great!', 'Enjoy it!'], poor: ['Not enough vinyls yet, man.', 'Grab a few more vinyls and come back!'], bye: ['Later, Retro!', 'Good luck out there!'] },
     katelyn: { hi: ['Hi Retro! Welcome in!', 'Oh hey, Retro!', 'Love the jacket!'], open: ['Wanna try a new look?', 'Fresh jackets, just for you!'],
       buy: ['Oh, that looks SO good on you!', 'Great choice!', 'Totally your color!'], poor: ['Aww, not enough vinyls yet!', 'Save up a little more, okay?'],
       wear: ['Cute!', 'Love that one!'], arcade: ['That cabinet needs all 15 golden carts of this world!'], bye: ['Bye Retro! Come back soon!', 'See you next time!'] },
   };
   // who runs the jacket rack: Katelyn in World 2, Angel everywhere else
   const KEEP2 = { angel: { id: 'angel', name: 'Angel', h: 1.1 }, katelyn: { id: 'katelyn', name: 'Katelyn', h: 0.86 } };
-  const P2 = () => (typeof MAPV !== 'undefined' && MAPV.w === 2 ? KEEP2.katelyn : KEEP2.angel);
-  const LN = who => LINES[who === 'angel' ? P2().id : who];
+  const KEEP1 = { rocco: { id: 'rocco', name: 'Rocco', h: 0.94 }, damien: { id: 'damien', name: 'Damien', h: 0.98 } };
+  const WN = () => (typeof MAPV !== 'undefined' ? MAPV.w : 1);
+  // who runs the counter (Damien in World 3) and the jacket rack (Katelyn in Worlds 2 and 3)
+  const P1 = () => (WN() === 3 ? KEEP1.damien : KEEP1.rocco);
+  const P2 = () => (WN() === 2 || WN() === 3 ? KEEP2.katelyn : KEEP2.angel);
+  const LN = who => LINES[who === 'angel' ? P2().id : who === 'rocco' ? P1().id : who];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const FY = () => H * 0.94, KH = () => H * 0.46, RH = () => H * 0.27;
-  const HS = { rocco: 0.94, get angel() { return P2().h; } };   // Angel stands a head taller than Rocco
+  const HS = { get rocco() { return P1().h; }, get angel() { return P2().h; } };   // Angel stands a head taller than Rocco
   const sx = st => W * (typeof st === 'string' ? ST.find(s => s.id === st).x : st.x);
 
   function open() {
     S = { x: W * 0.1, dir: 1, dist: 0, moving: false, t: 0, panel: null, walkTo: null, said: {}, say: { rocco: null, angel: null }, wave: { rocco: 1.6, angel: 1.6 }, playing: null };
     setState('shop'); Sound.fx('confirm');
-    say('rocco', pick(LINES.rocco.hi)); setTimeout(() => S && say('angel', pick(LN('angel').hi)), 900);
+    say('rocco', pick(LN('rocco').hi)); setTimeout(() => S && say('angel', pick(LN('angel').hi)), 900);
   }
   function leave() {
     if (!S || S.leaving) return; S.leaving = true; persist(); Sound.fx('select');
-    say('rocco', pick(LINES.rocco.bye)); say('angel', pick(LN('angel').bye));
+    say('rocco', pick(LN('rocco').bye)); say('angel', pick(LN('angel').bye));
     fade(() => { S = null; setState('map'); Sound.stop(); Sound.play(MAPS[MAPV.w - 1].song); });
   }
   function say(who, text, t = 2.6) { if (!S) return; S.say[who] = { text, t }; S.wave[who] = Math.max(S.wave[who], 0.9); }
@@ -198,7 +204,7 @@ const SHOP = (() => {
   function prop(k, cx, baseY, h, alpha = 1) { const i = im(k); if (!i) return; const w = i.width * h / i.height; ctx.globalAlpha = alpha; ctx.drawImage(i, cx - w / 2, baseY - h, w, h); ctx.globalAlpha = 1; return w; }
   function shadow(cx, y, rx) { ctx.fillStyle = 'rgba(20,8,20,.35)'; ctx.beginPath(); ctx.ellipse(cx, y, rx, rx * 0.22, 0, 0, TAU); ctx.fill(); }
   function keeper(who, cx, baseY) {
-    const talking = S.wave[who] > 0, i = im('k_' + (who === 'angel' ? P2().id : who) + (talking ? '_b' : '_a')); if (!i) return;
+    const talking = S.wave[who] > 0, i = im('k_' + (who === 'angel' ? P2().id : P1().id) + (talking ? '_b' : '_a')); if (!i) return;
     const h = KH() * HS[who], w = i.width * h / i.height, br = 1 + Math.sin(S.t * 2.3 + (who === 'angel' ? 1.3 : 0)) * 0.012;
     shadow(cx, baseY, w * 0.42);
     ctx.save(); ctx.translate(cx, baseY); ctx.scale(1 / br, br); ctx.drawImage(i, -w / 2, -h, w, h); ctx.restore();
@@ -213,7 +219,7 @@ const SHOP = (() => {
     ctx.fillStyle = '#fff'; ctx.strokeStyle = '#1b0b2e'; ctx.lineWidth = 4; rr(ctx, bx, by, bw, bh, 16); ctx.fill(); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx - 10, by + bh - 2); ctx.lineTo(cx + 4, by + bh + 18); ctx.lineTo(cx + 14, by + bh - 2); ctx.fill(); ctx.stroke();
     ctx.fillRect(cx - 12, by + bh - 6, 28, 6);
-    ctx.fillStyle = '#ff3d6e'; ctx.font = `15px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText(who === 'rocco' ? 'ROCCO' : P2().name.toUpperCase(), bx + 14, by + 16);
+    ctx.fillStyle = '#ff3d6e'; ctx.font = `15px ${FONT}`; ctx.textAlign = 'left'; ctx.fillText((who === 'rocco' ? P1() : P2()).name.toUpperCase(), bx + 14, by + 16);
     lines.forEach((l, i) => txt(l, bx + 17, by + 38 + i * 26, 20, { fill: '#1b0b2e', stroke: false }));
     ctx.globalAlpha = 1;
   }
@@ -258,14 +264,14 @@ const SHOP = (() => {
     if (S.panel) drawPanel();
     ctx.globalAlpha = 0.8;
     txt(S.panel ? (isTouch ? 'Tap to choose · tap again to buy · tap outside to close' : '▲▼ choose · Enter / Jump buy · Esc close')
-      : (isTouch ? 'Tap Rocco, ' + P2().name + ', the jukebox or the arcade' : '◀▶ walk · ▲ / Enter talk · Esc leave'), W / 2, H - 8, 17, { align: 'center', lw: 4 });
+      : (isTouch ? 'Tap ' + P1().name + ', ' + P2().name + ', the jukebox or the arcade' : '◀▶ walk · ▲ / Enter talk · Esc leave'), W / 2, H - 8, 17, { align: 'center', lw: 4 });
     ctx.globalAlpha = 1;
   }
   function drawPanel() {
     const P_ = S.panel, b = panelBox(), L_ = list(), k = P_.kind;
     ctx.fillStyle = 'rgba(20,8,34,.93)'; rr(ctx, b.x, b.y, b.w, b.h, 24); ctx.fill(); ctx.strokeStyle = '#ffd447'; ctx.lineWidth = 4; ctx.stroke();
     const lg = im('retroitis_logo'); if (lg) ctx.drawImage(lg, b.x + 14, b.y + 10, 62, 62);
-    txt(k === 'rocco' ? "Rocco's Counter" : k === 'angel' ? P2().name + "'s Jacket Rack" : 'Jukebox', b.x + 88, b.y + 46, 32, { fill: '#ffd447', lw: 7 });
+    txt(k === 'rocco' ? P1().name + "'s Counter" : k === 'angel' ? P2().name + "'s Jacket Rack" : 'Jukebox', b.x + 88, b.y + 46, 32, { fill: '#ffd447', lw: 7 });
     txt(k === 'jukebox' ? 'Pick a song to play' : 'Bank: ' + (save.bank || 0) + ' vinyls', b.x + 90, b.y + 70, 17, { fill: '#9ff3ff', lw: 4 });
     for (let i = 0; i < ROWS; i++) {
       const kk = P_.top + i, it = L_[kk]; if (!it) break; const r = rowRect(i), sel = kk === P_.sel;
