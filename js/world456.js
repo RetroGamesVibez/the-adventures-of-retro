@@ -213,7 +213,7 @@ const W4 = (() => {
       if (tr.head !== null) {
         if (!tr.honk) { tr.honk = true; if (Math.abs(P.x - (tr.x0 + tr.x1) / 2) < (tr.x1 - tr.x0) / 2 + 800) { Sound.fx('boom'); cam.shake = Math.max(cam.shake, 6); } }
         const a = tr.head - 1200, b = tr.head;
-        if (live && P.x > a && P.x < b && P.x > tr.x0 - 200 && P.x < tr.x1 + 200 && P.y > tr.y - 170) hurt({ x: P.x - 1 });
+        if (live && P.x > a && P.x < b && P.x > tr.x0 - TUN && P.x < tr.x1 + TUN && P.y > tr.y - 170) hurt({ x: P.x - 1 });
         for (const e of L.enemies) if (e.alive && e.x > a && e.x < b && e.y > tr.y - 170 && e.x > tr.x0 && e.x < tr.x1) killEnemy(e, true);
       } else tr.honk = false;
     }
@@ -351,8 +351,9 @@ const W4 = (() => {
   }
   function drawTrack(tr) {
     const y = tr.y;
-    ctx.fillStyle = '#3a2e2a'; for (let x = tr.x0; x < tr.x1; x += 46) ctx.fillRect(x, y - 6, 26, 8);
-    ctx.fillStyle = '#b8b8c8'; ctx.fillRect(tr.x0, y - 10, tr.x1 - tr.x0, 4);
+    const t0 = tr.x0 - TUN, t1 = tr.x1 + TUN;
+    ctx.fillStyle = '#3a2e2a'; for (let x = t0; x < t1; x += 46) ctx.fillRect(x, y - 6, 26, 8);
+    ctx.fillStyle = '#b8b8c8'; ctx.fillRect(t0, y - 10, t1 - t0, 4);
     for (const x of [tr.x0 - 40, tr.x1 + 40]) {
       ctx.fillStyle = '#2a2436'; ctx.fillRect(x - 5, y - 210, 10, 210); rr(ctx, x - 16, y - 250, 32, 50, 8); ctx.fill();
       const on = tr.warning && Math.floor(clock * 8) % 2, lit = tr.head !== null;
@@ -362,8 +363,26 @@ const W4 = (() => {
     }
     if (tr.warning && Math.floor(clock * 4) % 2 && Math.abs(P.x - (tr.x0 + tr.x1) / 2) < (tr.x1 - tr.x0) / 2 + 400) txt('TRAIN COMING!', cam.x + W / 2, cam.y + 150, 34, { align: 'center', fill: '#ff5a5a', lw: 7 });
   }
+  // the express only exists between its two tunnels, so it never shows over the gaps next to the tracks
+  const TUN = 230;
+  function drawTunnel(x, y, side) {
+    // dark mouth, then a brick archway Retro walks under
+    const g = ctx.createLinearGradient(x, 0, x - side * 70, 0); g.addColorStop(0, 'rgba(8,4,14,.95)'); g.addColorStop(1, 'rgba(8,4,14,0)');
+    ctx.fillStyle = g; ctx.fillRect(side > 0 ? x - 70 : x, y - 230, 70, 230);
+    ctx.fillStyle = '#5a3a48'; ctx.strokeStyle = '#2a1424'; ctx.lineWidth = 4;
+    ctx.fillRect(x - 24, y - 236, 48, 236); ctx.strokeRect(x - 24, y - 236, 48, 236);
+    rr(ctx, x - 40, y - 270, 80, 44, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#ff3d6e'; ctx.fillRect(x - 30, y - 256, 60, 6);
+    ctx.strokeStyle = 'rgba(30,14,30,.6)'; ctx.lineWidth = 2; for (let yy = y - 210; yy < y; yy += 28) { ctx.beginPath(); ctx.moveTo(x - 24, yy); ctx.lineTo(x + 24, yy); ctx.stroke(); }
+  }
   function drawTrain(tr) {
-    if (tr.head === null) return;
+    const y = tr.y, t0 = tr.x0 - TUN, t1 = tr.x1 + TUN;
+    if (tr.head !== null && tr.head > t0 && tr.head - 3 * 410 < t1) {
+      ctx.save(); ctx.beginPath(); ctx.rect(t0, y - 420, t1 - t0, 460); ctx.clip(); drawTrainCars(tr); ctx.restore();
+    }
+    drawTunnel(t0, y, 1); drawTunnel(t1, y, -1);
+  }
+  function drawTrainCars(tr) {
     const y = tr.y, b = tr.head, n = 3;
     for (let k = 0; k < n; k++) {
       const x1 = b - k * 410, x0 = x1 - 400; if (x1 < cam.x - 50 || x0 > cam.x + W + 50) continue;
