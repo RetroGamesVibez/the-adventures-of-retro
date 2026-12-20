@@ -1,4 +1,4 @@
-// The Adventures of Retro - RETROITIS, Rocco & Angel's game store (Rocco & Katelyn's in World 2, Damien & Katelyn's in World 3).
+// The Adventures of Retro - RETROITIS, Rocco & Angel's game store (Rocco & Katelyn's in World 2, Damien & Katelyn's in World 3, Rocco & Michael's in World 4).
 // Every world map has a side trail to the store. Inside, Retro walks around and talks to
 // Rocco at the counter (lives and power-ups), Angel (Katelyn in World 2) at the jacket rack (new jacket colours),
 // plays the Jukebox or the Mixtape Bonus arcade cabinet. Banked vinyls pay for everything.
@@ -99,17 +99,20 @@ const SHOP = (() => {
       wear: ['Classic look!', 'Suits you!'], arcade: ['That cabinet needs all 15 golden carts of this world!'], bye: ['Take care out there!', 'Enjoy your game system, sir!'] },
     damien: { hi: ['Hey Retro, welcome in!', 'Oh nice, Retro\'s here!', 'What\'s up, Retro?'], open: ['What are you looking for today?', 'Lives, shields, radars... got it all.'],
       buy: ['Good call, man!', 'Nice, that one\'s great!', 'Enjoy it!'], poor: ['Not enough vinyls yet, man.', 'Grab a few more vinyls and come back!'], bye: ['Later, Retro!', 'Good luck out there!'] },
+    michael: { hi: ['Yo Retro! Welcome in!', 'There he is!', 'Hey buddy, good to see ya!'], open: ['Check out these jackets, man!', 'Fresh threads right here!'],
+      buy: ['Ohh, that\'s a good look!', 'Nice pick, buddy!', 'Spooky good!'], poor: ['Need a few more vinyls, buddy.', 'Almost there, keep collecting!'],
+      wear: ['Lookin\' good!', 'That\'s the one!'], arcade: ['That cabinet needs all 15 golden carts of this world!'], bye: ['Catch ya later, Retro!', 'Stay spooky!'] },
     katelyn: { hi: ['Hi Retro! Welcome in!', 'Oh hey, Retro!', 'Love the jacket!'], open: ['Wanna try a new look?', 'Fresh jackets, just for you!'],
       buy: ['Oh, that looks SO good on you!', 'Great choice!', 'Totally your color!'], poor: ['Aww, not enough vinyls yet!', 'Save up a little more, okay?'],
       wear: ['Cute!', 'Love that one!'], arcade: ['That cabinet needs all 15 golden carts of this world!'], bye: ['Bye Retro! Come back soon!', 'See you next time!'] },
   };
   // who runs the jacket rack: Katelyn in World 2, Angel everywhere else
-  const KEEP2 = { angel: { id: 'angel', name: 'Angel', h: 1.1 }, katelyn: { id: 'katelyn', name: 'Katelyn', h: 0.86 } };
+  const KEEP2 = { angel: { id: 'angel', name: 'Angel', h: 1.1 }, katelyn: { id: 'katelyn', name: 'Katelyn', h: 0.86 }, michael: { id: 'michael', name: 'Michael', h: 0.93 } };
   const KEEP1 = { rocco: { id: 'rocco', name: 'Rocco', h: 0.94 }, damien: { id: 'damien', name: 'Damien', h: 0.98 } };
   const WN = () => (typeof MAPV !== 'undefined' ? MAPV.w : 1);
-  // who runs the counter (Damien in World 3) and the jacket rack (Katelyn in Worlds 2 and 3)
+  // who runs the counter (Damien in World 3) and the jacket rack (Katelyn in Worlds 2 and 3, Michael in World 4)
   const P1 = () => (WN() === 3 ? KEEP1.damien : KEEP1.rocco);
-  const P2 = () => (WN() === 2 || WN() === 3 ? KEEP2.katelyn : KEEP2.angel);
+  const P2 = () => (WN() === 2 || WN() === 3 ? KEEP2.katelyn : WN() === 4 ? KEEP2.michael : KEEP2.angel);
   const LN = who => LINES[who === 'angel' ? P2().id : who === 'rocco' ? P1().id : who];
   const pick = a => a[Math.floor(Math.random() * a.length)];
   const FY = () => H * 0.94, KH = () => H * 0.46, RH = () => H * 0.27;
