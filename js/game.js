@@ -1768,11 +1768,11 @@ function playIntro() {
   v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:4';
   const h = document.createElement('div'); introHint = h;
   h.textContent = isTouch ? 'Tap to skip' : 'Press any key to skip';
-  h.style.cssText = "position:fixed;right:18px;bottom:14px;z-index:5;color:#fff;opacity:.55;font:20px 'Lilita One',sans-serif;text-shadow:0 2px 0 #000;pointer-events:none";
+  h.style.cssText = "position:fixed;right:18px;bottom:14px;z-index:5;color:#fff;opacity:0;transition:opacity .6s;font:20px 'Lilita One',sans-serif;text-shadow:0 2px 0 #000;pointer-events:none";
   v.addEventListener('ended', () => endIntro());
   v.addEventListener('error', () => endIntro(true));
   v.lastElementChild.addEventListener('error', () => endIntro(true)); // every source failed
-  v.addEventListener('pointerdown', () => endIntro());
+  v.addEventListener('pointerdown', () => { if (stT >= 5) endIntro(); });
   document.body.append(v, h);
   const p = v.play(); if (p && p.catch) p.catch(() => endIntro(true));
 }
@@ -2175,13 +2175,13 @@ function update(dt) {
       }
       if ((inp.cp || TOUCH.tapSel) && !o[menuSel].dis && transition === 0) { Sound.fx('confirm'); o[menuSel].go(); }
     }
-    if (!Sound.current && menuMode === 'menu') Sound.play('title');
+    if (state === 'title' && !Sound.current && menuMode === 'menu') Sound.play('title');
   } else if (state === 'mini') MG.update(dt);
   else if (state === 'shop') SHOP.update(dt);
   else if (state === 'controls') updateControls();
   else if (state === 'map') updateMap(dt);
   else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => openMap(1, false)); }
-  else if (state === 'intro') { if (stT > 0.6 && (inp.any || inp.p || inp.lp || inp.rp) && transition === 0) endIntro(); }
+  else if (state === 'intro') { if (Sound.current) Sound.stop(); if (introHint) introHint.style.opacity = stT >= 5 ? '.55' : '0'; if (stT >= 5 && (inp.any || inp.p || inp.lp || inp.rp) && transition === 0) endIntro(); }
   else if (state === 'card') {
     updateParticles(dt);
     if (stT > 1.4) { setState('play'); if (L.luckyStar) { L.luckyStar = false; giveStar(); } }
