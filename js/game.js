@@ -1697,7 +1697,7 @@ function menuOpts() {
   if (menuMode === 'stages') return LEVELS.map((n, i) => ({ label: (save.unlocked > i ? '' : 'Locked: ') + levelZone(i + 1).slice(6) + '  ' + n, dis: save.unlocked <= i, go: () => { newGame(i + 1); fade(() => startLevel(i + 1)); } }))
     .concat([{ label: 'Back', go: () => { menuMode = 'menu'; menuSel = 1; } }]);
   return [
-    { label: 'Start adventure', go: () => { newGame(1); setState('story'); } },
+    { label: 'Start adventure', go: () => { newGame(1); playIntro(); } },
     { label: 'World map', dis: save.unlocked < 2, go: () => { newGame(1); fade(() => openMap(Math.min(LEVELS.length, save.unlocked), false)); } },
     { label: 'Controls', go: () => { ctrlSel = 0; ctrlSlot = 0; rebind = null; setState('controls'); } }
   ];
@@ -1755,6 +1755,32 @@ function drawStory() {
   }
   ctx.globalAlpha = 1;
   if (stT > 1.2) { ctx.globalAlpha = 0.5 + 0.5 * Math.sin(T * 4); txt(isTouch ? 'Tap to continue' : 'Press jump to continue', W / 2, H - 40, 22, { align: 'center', lw: 5 }); ctx.globalAlpha = 1; }
+}
+// Story intro video: plays when a new adventure starts; any key or tap skips it.
+// If the video can't play (no file, blocked autoplay), the text story above is shown instead.
+let introVid = null, introHint = null;
+function playIntro() {
+  if (CAP) { setState('story'); return; }
+  Sound.stop(); setState('intro');
+  const v = document.createElement('video'); introVid = v;
+  for (const [src, type] of [['assets/intro.webm', 'video/webm'], ['assets/intro.mp4', 'video/mp4']]) { const so = document.createElement('source'); so.src = src; so.type = type; v.append(so); }
+  v.playsInline = true; v.muted = Sound.muted;
+  v.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;object-fit:contain;background:#000;z-index:4';
+  const h = document.createElement('div'); introHint = h;
+  h.textContent = isTouch ? 'Tap to skip' : 'Press any key to skip';
+  h.style.cssText = "position:fixed;right:18px;bottom:14px;z-index:5;color:#fff;opacity:.55;font:20px 'Lilita One',sans-serif;text-shadow:0 2px 0 #000;pointer-events:none";
+  v.addEventListener('ended', () => endIntro());
+  v.addEventListener('error', () => endIntro(true));
+  v.lastElementChild.addEventListener('error', () => endIntro(true)); // every source failed
+  v.addEventListener('pointerdown', () => endIntro());
+  document.body.append(v, h);
+  const p = v.play(); if (p && p.catch) p.catch(() => endIntro(true));
+}
+function endIntro(failed) {
+  if (!introVid) return;
+  introVid.pause(); introVid.remove(); introHint.remove(); introVid = introHint = null;
+  if (failed) { setState('story'); Sound.play('title'); return; }
+  setState('introOut'); fade(() => openMap(1, false));
 }
 // ---------------- world map ----------------
 // Node and path coordinates are percentages of the painted map image.
@@ -2155,6 +2181,7 @@ function update(dt) {
   else if (state === 'controls') updateControls();
   else if (state === 'map') updateMap(dt);
   else if (state === 'story') { if (stT > 1.2 && inp.any && transition === 0) fade(() => openMap(1, false)); }
+  else if (state === 'intro') { if (stT > 0.6 && (inp.any || inp.p || inp.lp || inp.rp) && transition === 0) endIntro(); }
   else if (state === 'card') {
     updateParticles(dt);
     if (stT > 1.4) { setState('play'); if (L.luckyStar) { L.luckyStar = false; giveStar(); } }
@@ -2196,6 +2223,7 @@ function render() {
   ctx.imageSmoothingEnabled = true; ctx.imageSmoothingQuality = 'medium';
   if (state === 'title') drawTitle();
   else if (state === 'story') drawStory();
+  else if (state === 'intro' || state === 'introOut') { ctx.fillStyle = '#000'; ctx.fillRect(0, 0, W, H); }
   else if (state === 'controls') drawControls();
   else if (state === 'map') drawMap();
   else if (state === 'ending') drawEnding();

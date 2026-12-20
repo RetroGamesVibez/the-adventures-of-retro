@@ -7,6 +7,8 @@ Retro the werewolf must save Nostalgia by recovering vinyls, cassettes and cartr
 **Goal card:** the card on the goal pole cycles vinyl / cassette / cartridge. It pays 5 / 15 / 30 vinyls,
 and every 3 cards form a set shown on the results screen: three of a kind = 2 extra lives, one of each = 1 extra life.
 
+**Story intro:** *Start adventure* plays a 97-second narrated cinematic (`assets/intro.webm`, with `assets/intro.mp4` as fallback). Any key or tap skips it; if the video can't play, the text story is shown instead. The 1080p cut is `promo/intro.mp4`, and the tools that made it are in `promo/tools/intro/`.
+
 ## Run locally
 Any static server works:
 
