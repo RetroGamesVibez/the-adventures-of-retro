@@ -26,7 +26,7 @@ for f, t, g in [('scratch', 24.95, 0.8), ('glitch', 25.05, 0.7), ('glitch', 26.9
                 ('whoosh', 72.65, 0.5), ('riser', 70.8, 0.6), ('boom', 75.0, 0.6), ('impact', 86.4, 0.9)]:
     place(sfx, load(M + f + '.mp3'), t, g)
 # narration
-for n, t in [('n01', 1.0), ('n02', 12.6), ('n03', 20.9), ('n04', 29.5), ('n05', 39.3), ('n06', 50.6), ('n07', 64.0), ('n08', 69.2), ('n09', 75.4), ('n10', 83.8)]:
+for n, t in [('n01', 1.0), ('n02', 12.6), ('n03', 20.9), ('n04', 29.5), ('n05', 39.3), ('n06', 49.85), ('n07', 64.0), ('n08', 69.2), ('n09', 75.4), ('n10', 83.8)]:
     place(vo, load(f'vo/d/{n}.wav'), t, 1.0)
 # duck music under the voice (smoothed envelope, -9 dB when talking)
 env = np.abs(vo).max(axis=1)
