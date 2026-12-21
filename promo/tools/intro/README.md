@@ -12,3 +12,9 @@ Builds `promo/intro.mp4` (1080p) and the in-game copies `assets/intro.webm` / `a
 
 The shot list and timings are at the top of `render.py`; narration and cue times are in `mix.py`.
 The scripts expect the fal helper `fal.py` (`run(model, payload, out)`) one folder up.
+
+## "Coming soon" ad cut
+For advertising only; the game keeps the PRESS PLAY intro.
+1. Record the last line with `[["n10cs", "[heroic, excited] Nostalgia needs a hero. [big, triumphant] Coming soon!"]]` as the lines file (into `vo_cs/d/`).
+2. `TAG="COMING SOON" python3 render.py video 2550 2910 tail_cs.mp4` re-renders only the ending (85–97 s) with the COMING SOON pill.
+3. `python3 mix_coming_soon.py` makes `mix_cs.wav`. Then join the first 2550 frames of the 1080p intro with `tail_cs.mp4` and add `mix_cs.wav` (crf 21, AAC 192k).

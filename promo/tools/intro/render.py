@@ -1,3 +1,4 @@
+import os
 # Renders the story intro video frames (1920x1080, 30 fps) in parallel chunks.
 import sys, os, math, subprocess, numpy as np
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
@@ -136,8 +137,9 @@ def make_logo():
     # PRESS PLAY tag with a play triangle
     T = Image.new('RGBA', (700, 120), (0, 0, 0, 0)); td = ImageDraw.Draw(T)
     td.rounded_rectangle((10, 10, 690, 110), 50, fill=(255, 61, 110, 235), outline=(255, 212, 71, 255), width=6)
-    td.polygon([(70, 34), (70, 86), (116, 60)], fill=(255, 255, 255, 255))
-    td.text((400, 60), 'PRESS PLAY', font=tag, anchor='mm', fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(120, 10, 50, 255))
+    TAGTXT = os.environ.get('TAG', 'PRESS PLAY')
+    if TAGTXT == 'PRESS PLAY': td.polygon([(70, 34), (70, 86), (116, 60)], fill=(255, 255, 255, 255))
+    td.text((400 if TAGTXT == 'PRESS PLAY' else 350, 60), TAGTXT, font=tag, anchor='mm', fill=(255, 255, 255, 255), stroke_width=4, stroke_fill=(120, 10, 50, 255))
     return np.asarray(L).astype(np.float32), np.asarray(T).astype(np.float32)
 
 def over(f, im, cx, cy, sc=1.0, alpha=1.0):
